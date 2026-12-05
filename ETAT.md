@@ -37,4 +37,4 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-S04 : renommage fluide.training (D-12), barre d'onglets (D-13), tableau de bord, liste d'exercices avec état. Plan détaillé : PASSATIONS/S03.md, bloc 0. S05 : boutons trop facile / trop dur, export/import, re-test UI.
+S04 : renommage fluide.training (D-12), barre d'onglets (D-13), tableau de bord, liste d'exercices avec état. Plan détaillé : PASSATIONS/S03.md, bloc 0. S05 : boutons trop facile / trop dur, export/import, re-test UI, thème Sombre · Clair · Auto avec schéma v2 (D-14), accent orange (D-15).

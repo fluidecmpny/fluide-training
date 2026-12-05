@@ -92,3 +92,17 @@
 - **Options** : barre d'onglets en bas · accueil unique avec des liens
 - **Retenue** : barre d'onglets en bas (Accueil · Exercices · Réglages), masquée pendant le bilan et le mode séance.
 - **Écartée nommée** : accueil unique avec des liens, qui grossit à chaque écran ajouté.
+
+## D-14 — Thème : bouton Sombre · Clair · Auto, Sombre par défaut ; schéma v2
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « B, schéma v2 ok, en S05 »
+- **Contexte** : fluideadmin demande un bouton pour passer du thème sombre au thème clair. Mémoriser le choix ajoute un champ aux réglages stockés : changement de schéma.
+- **Options** : (A) suivre le réglage du téléphone, sans bouton ni changement de schéma · (B) bouton à 3 positions Sombre · Clair · Auto · (C) bouton à 2 positions Sombre · Clair
+- **Retenue** : (B), dans l'onglet Réglages. Le défaut reste Sombre, comme le veut le MANDAT (« un thème sombre par défaut »). Le schéma de stockage passe en v2 (`settings.theme`) : migration v1 → v2 qui ajoute `theme: 'dark'`, avec un test. Livré en S05, avec l'export/import, pour tester l'aller-retour en v2 une seule fois. Si une autre case doit entrer dans le schéma d'ici là, on la regroupe dans la même migration.
+- **Écartée nommée** : (A), qui ne répond pas à la demande d'un bouton ; (C), qui se prive du suivi automatique pour un gain de coût négligeable.
+
+## D-15 — Couleur d'accent : orange
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « accent orange »
+- **Contexte** : les nouvelles icônes sont en dégradé orange (#FF7A18 → #FF2D55). Le vert menthe actuel (#7dd3a8) devient illisible sur fond clair.
+- **Options** : orange dans les deux thèmes · orange en clair seulement, vert en sombre
+- **Retenue** : accent orange dans l'interface. Les teintes exactes se règlent par thème, contraste vérifié (texte principal et mode séance lisibles à 1 m). Livré en S05 avec le thème clair : une seule refonte des couleurs. Lecture « dans les deux thèmes » faite par Claude sur la formule « accent orange » : à confirmer d'un mot à l'ouverture de S05.
+- **Écartée nommée** : barre d'état et écran de démarrage en orange (`theme_color` / `background_color` du fichier `manifest-icons.json`), en rupture avec une interface sombre.
