@@ -1,8 +1,8 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-05 (S03) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 3/5
+> **Dernière mise à jour** : 2026-12-05 (S04) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 4/5
 
 ## Phase en cours
-Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé).
+Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé). S04 : app renommée fluide.training (FTrainer sous l’icône), barre d’onglets Accueil · Exercices · Réglages, tableau de bord et liste d’exercices avec badge d’état, sur un moteur de statistiques pur et testé ; toujours pas déployée.
 
 ## Carte des fichiers
 | Fichier | Rôle (une ligne) | Pièce |
@@ -20,6 +20,7 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | src/lib/engine/generate.ts | Génération du programme et des prescriptions de séance | generate.ts · « Programme generation: from a bilan to a programme » |
 | src/lib/engine/progress.ts | Double progression après une séance | progress.ts · « what happens to an exercise after a session » |
 | src/lib/engine/retest.ts | Re-test périodique (toutes les 6 semaines) | retest.ts · « recalibrates the tested ladders against fresh max tests » |
+| src/lib/engine/stats.ts | Statistiques pures : semaine, mois, semaines tenues, état de chaque exercice | stats.ts · « Training statistics for the dashboard and the exercise list » |
 | src/lib/engine/index.ts | API publique du moteur, seul point d'import pour l'interface | index.ts · « UI code imports from here only » |
 | src/lib/engine/*.test.ts, catalog.test.ts | Tests du moteur, dont une simulation sur 4 semaines | simulation.test.ts · « four weeks of simulated training » |
 | src/lib/session/flow.ts | Ordre des séries (enchaînées ou circuit), repos calculé sur l'horodatage | flow.ts · « the order in which sets are performed » |
@@ -28,13 +29,14 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | src/lib/storage/storage.ts | Seul accès au stockage : schéma v1, migrations, export/import JSON | storage.ts · « The ONLY module touching persistent storage » |
 | src/lib/app.svelte.ts | État réactif de l'app, sauvegardé après chaque changement | app.svelte.ts · « saved after every change » |
 | src/lib/platform.ts | Date locale, détection iOS/installée, wake lock, bip de fin de repos | platform.ts · « Everything here degrades gracefully » |
-| src/screens/*.svelte | Écrans : InstallGuide, Bilan, Home, Session, Summary | InstallGuide.svelte · « Shown BEFORE the bilan (D-08) » |
+| src/screens/*.svelte | Écrans : InstallGuide, Bilan, Home (tableau de bord), Exercises, Settings, Session, Summary | InstallGuide.svelte · « Shown BEFORE the bilan (D-08) » |
 | src/components/Stepper.svelte | Saisie −/+ grand format | Stepper.svelte · « usable with sweaty fingers » |
+| src/components/TabBar.svelte | Barre d’onglets du bas (D-13), onglet courant en mémoire seulement | TabBar.svelte · « Bottom tab bar (D-13) » |
 | src/app.css | Jetons de design et styles de base (sombre) | app.css · « Dark by default (MANDAT) » |
-| src/App.svelte, src/main.ts, index.html | Aiguillage des écrans selon l'état stocké ; meta iOS | App.svelte · « Screen routing, driven by the stored state only » |
+| src/App.svelte, src/main.ts, index.html | Aiguillage des écrans selon l’état stocké, onglets sur les écrans du programme ; meta iOS | App.svelte · « Screen routing, driven by the stored state only » |
 | vite.config.ts | Config Vite + Vitest + PWA (manifest, service worker hors ligne, mise à jour D-11) | vite.config.ts · « Offline first (MANDAT): the whole app shell is precached » |
 | public/ | Icônes fournies par fluideadmin (192, 512, maskable 512, sources SVG) ; la maskable sert aussi d'icône iPhone | icon.svg · « stop-color="#FF7A18" » |
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-S04 : renommage fluide.training (D-12), barre d'onglets (D-13), tableau de bord, liste d'exercices avec état. Plan détaillé : PASSATIONS/S03.md, bloc 0. S05 : boutons trop facile / trop dur, export/import, re-test UI, thème Sombre · Clair · Auto avec schéma v2 (D-14), accent orange (D-15).
+S05 : boutons trop facile / trop dur, export/import avec rappel, re-test côté UI, thème Sombre · Clair · Auto avec schéma v2 (D-14), accent orange (D-15, lecture « dans les deux thèmes » à confirmer). Rappel : la position de l’export est réservée dans l’onglet Réglages.
