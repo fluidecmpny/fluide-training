@@ -79,3 +79,11 @@ export const EXERCISES_PER_SESSION: Record<30 | 45 | 60, number> = { 30: 4, 45: 
 /** Sessions per week accepted by the generator. */
 export const MIN_SESSIONS_PER_WEEK = 2;
 export const MAX_SESSIONS_PER_WEEK = 4;
+
+// Dashboard & exercise list (stats.ts). Proposed by Claude in S04, not reviewed by a coach.
+
+/** Consecutive missed sessions from which an exercise is shown as stuck (the deload comes at MISSES_BEFORE_DELOAD). */
+export const STUCK_AFTER_MISSES = 2;
+
+/** An exercise counts as progressing if it moved up in one of its last N sessions. */
+export const PROGRESS_LOOKBACK_SESSIONS = 3;
