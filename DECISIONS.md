@@ -64,3 +64,17 @@
 - **Options** : garder la 2.x · rétrograder en 1.1.0 · retirer le plugin
 - **Retenue** : garder la 2.x. Elle ne sert qu'au build, sur des motifs de fichiers que nous écrivons, et n'est pas embarquée dans l'app. `npm audit` à revérifier en S03.
 - **Écartée nommée** : rétrogradation en 1.1.0, cassante pour un risque qui ne touche pas l'app livrée.
+
+## D-10 — L'interface tutoie l'utilisateur
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « Tutoiement »
+- **Contexte** : choix fait par Claude en S02 sans accord, pour un ton de coach, soumis à fluideadmin à l'ouverture de S03.
+- **Options** : tutoiement · vouvoiement
+- **Retenue** : tutoiement, sur tous les textes de l'interface.
+- **Écartée nommée** : vouvoiement, plus distant que le ton coach visé.
+
+## D-11 — Mise à jour de l'app : silencieuse, au lancement suivant
+- **Date** : 2026-12-05 · **Statut** : proposée (Claude, S03)
+- **Contexte** : quand une nouvelle version est déployée, le service worker doit décider quand elle remplace l'ancienne. Sur iPhone, une app installée n'est presque jamais « fermée » : sans activation immédiate, une mise à jour peut attendre des semaines.
+- **Options** : (a) activation immédiate, sans rechargement forcé, nouvelle version au lancement suivant · (b) bandeau « nouvelle version, recharger ? » · (c) activation et rechargement automatiques
+- **Retenue (proposée)** : (a). Aucune interruption de séance, aucun écran de plus, zéro code d'interface. Vérifié en navigateur : le nouveau build est servi au rechargement qui suit l'activation.
+- **Écartée nommée** : (c), un rechargement forcé pendant une séance coupe le minuteur à l'écran (la séance survit, mais l'expérience est mauvaise) ; (b), un écran de plus pour un gain faible tant que l'app n'a pas de changement qui exige une action de l'utilisateur.

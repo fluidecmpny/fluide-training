@@ -1,8 +1,8 @@
 # ETAT — Prototype
-> **Dernière mise à jour** : 2026-12-05 (S02) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 2/5
+> **Dernière mise à jour** : 2026-12-05 (S03) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 3/5
 
 ## Phase en cours
-Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02, sans test sur un vrai téléphone.
+Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé).
 
 ## Carte des fichiers
 | Fichier | Rôle (une ligne) | Pièce |
@@ -32,7 +32,9 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | src/components/Stepper.svelte | Saisie −/+ grand format | Stepper.svelte · « usable with sweaty fingers » |
 | src/app.css | Jetons de design et styles de base (sombre) | app.css · « Dark by default (MANDAT) » |
 | src/App.svelte, src/main.ts, index.html | Aiguillage des écrans selon l'état stocké ; meta iOS | App.svelte · « Screen routing, driven by the stored state only » |
-| vite.config.ts | Config Vite + Vitest (PWA branchée en S03) | vite.config.ts · « PWA plugin (vite-plugin-pwa) is wired in S03 » |
+| vite.config.ts | Config Vite + Vitest + PWA (manifest, service worker hors ligne, mise à jour D-11) | vite.config.ts · « Offline first (MANDAT): the whole app shell is precached » |
+| public/ | Icônes provisoires (192, 512, apple-touch 180, favicon SVG) | favicon.svg · « fill="#7dd3a8" » |
+| .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-S03 (suivi, mode hors ligne, export/import, déploiement GitHub Pages) selon le découpage validé le 05/12. Objet à confirmer à l'ouverture, après le test sur téléphone de S02 par fluideadmin.
+S04 (suivi, export/import avec rappel, re-test côté interface) selon le découpage validé le 05/12 en ouverture de S03. Avant : fluideadmin crée le dépôt GitHub, pousse, active Pages et teste sur iPhone.
