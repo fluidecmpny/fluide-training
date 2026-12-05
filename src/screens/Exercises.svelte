@@ -1,0 +1,138 @@
+<script lang="ts">
+  // Exercises tab: where the user stands on each exercise of the programme.
+  import { exerciseOverview, GOAL_PARAMS, programmeExercises, type ExerciseStatus } from '../lib/engine';
+  import type { AppState } from '../lib/app.svelte';
+
+  interface Props {
+    app: AppState;
+  }
+  let { app }: Props = $props();
+
+  const programme = $derived(app.data.programme);
+  const sets = $derived(programme ? GOAL_PARAMS[programme.goal].sets : 0);
+  const rows = $derived(
+    programme ? programmeExercises(programme).map((id) => exerciseOverview(programme, app.data.history, id)) : [],
+  );
+
+  // `steady` has no badge: nothing to report.
+  const BADGES: Record<Exclude<ExerciseStatus, 'steady'>, string> = {
+    ready: 'Prêt à monter',
+    progressing: 'En progrès',
+    stuck: 'Ça coince',
+    maxed: 'Sommet atteint',
+  };
+
+  function unit(metric: 'reps' | 'seconds'): string {
+    return metric === 'seconds' ? 's' : 'reps';
+  }
+</script>
+
+{#if programme}
+  <section class="stack">
+    <h1>Exercices</h1>
+    <p class="muted small">
+      Atteins le haut de la fourchette sur toutes les séries pour passer à la variante suivante{#if rows.some((r) => r.kind === 'loaded')}, ou ajouter de la charge{/if}.
+    </p>
+
+    <ul class="list">
+      {#each rows as row (row.exerciseId)}
+        <li class="card row">
+          <div class="head">
+            <div>
+              <p class="muted small family">{row.ladderName ?? 'Haltères'}</p>
+              <p class="name">{row.name}</p>
+            </div>
+            {#if row.status !== 'steady'}
+              <span class="badge {row.status}">{BADGES[row.status]}</span>
+            {/if}
+          </div>
+
+          {#if row.rung !== undefined && row.rungCount !== undefined}
+            <div class="ladder" aria-label="Variante {row.rung} sur {row.rungCount}">
+              {#each Array.from({ length: row.rungCount }, (_, i) => i) as i (i)}
+                <span class="rung" class:done={i < row.rung}></span>
+              {/each}
+            </div>
+          {/if}
+
+          <p class="dose">
+            {#if row.rung !== undefined}Variante {row.rung}/{row.rungCount} · {/if}
+            {#if row.loadKg !== undefined}{row.loadKg} kg · {/if}
+            {sets} × {row.target} {unit(row.metric)}
+            <span class="muted">(jusqu'à {row.rangeTop})</span>
+          </p>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}
+
+<style>
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .head p {
+    margin: 0;
+  }
+  .family {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.75rem;
+  }
+  .name {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  .badge {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .badge.ready,
+  .badge.progressing {
+    color: var(--accent);
+  }
+  .badge.stuck {
+    color: var(--warn);
+  }
+  .badge.maxed {
+    color: var(--text);
+  }
+  .ladder {
+    display: flex;
+    gap: 4px;
+  }
+  .rung {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-2);
+  }
+  .rung.done {
+    background: var(--accent);
+  }
+  .dose {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,12 +1,16 @@
 <script lang="ts">
   // Screen routing, driven by the stored state only (no router: a handful of screens).
+  // The current tab lives in memory only: it is navigation, not data (no schema change).
   import { onMount } from 'svelte';
+  import TabBar, { type Tab } from './components/TabBar.svelte';
   import { AppState } from './lib/app.svelte';
   import { isStandalone, requestPersistentStorage } from './lib/platform';
   import Bilan from './screens/Bilan.svelte';
+  import Exercises from './screens/Exercises.svelte';
   import Home from './screens/Home.svelte';
   import InstallGuide from './screens/InstallGuide.svelte';
   import Session from './screens/Session.svelte';
+  import Settings from './screens/Settings.svelte';
   import Summary from './screens/Summary.svelte';
 
   const app = new AppState(window.localStorage);
@@ -19,10 +23,22 @@
   const screenName = $derived.by(() => {
     if (app.lastSummary) return 'summary';
     if (app.data.activeSession) return 'session';
-    if (app.data.programme) return 'home';
+    if (app.data.programme) return 'programme';
     if (!standalone && !app.data.settings.installGuideDismissed) return 'install';
     return 'bilan';
   });
+
+  let tab: Tab = $state('home');
+
+  // Leaving the tabbed screens (session, summary, bilan) always brings the user back to Accueil.
+  $effect(() => {
+    if (screenName !== 'programme') tab = 'home';
+  });
+
+  function selectTab(next: Tab): void {
+    tab = next;
+    window.scrollTo(0, 0);
+  }
 </script>
 
 {#if app.recoveredFromCorruption}
@@ -35,10 +51,29 @@
   <Summary record={app.lastSummary} onClose={() => app.dismissSummary()} />
 {:else if screenName === 'session'}
   <Session {app} />
-{:else if screenName === 'home'}
-  <Home {app} />
+{:else if screenName === 'programme'}
+  <div class="tabbed">
+    {#if tab === 'home'}
+      <Home {app} />
+    {:else if tab === 'exercises'}
+      <Exercises {app} />
+    {:else}
+      <Settings {app} />
+    {/if}
+  </div>
+  <TabBar current={tab} onSelect={selectTab} />
 {:else if screenName === 'install'}
   <InstallGuide onContinue={() => app.dismissInstallGuide()} />
 {:else}
   <Bilan {app} />
 {/if}
+
+<style>
+  .tabbed {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    /* Keep the last content clear of the fixed tab bar. */
+    padding-bottom: var(--tab-height);
+  }
+</style>
