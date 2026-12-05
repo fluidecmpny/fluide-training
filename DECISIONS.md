@@ -73,8 +73,22 @@
 - **Écartée nommée** : vouvoiement, plus distant que le ton coach visé.
 
 ## D-11 — Mise à jour de l'app : silencieuse, au lancement suivant
-- **Date** : 2026-12-05 · **Statut** : proposée (Claude, S03)
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « D-11 validée »
 - **Contexte** : quand une nouvelle version est déployée, le service worker doit décider quand elle remplace l'ancienne. Sur iPhone, une app installée n'est presque jamais « fermée » : sans activation immédiate, une mise à jour peut attendre des semaines.
 - **Options** : (a) activation immédiate, sans rechargement forcé, nouvelle version au lancement suivant · (b) bandeau « nouvelle version, recharger ? » · (c) activation et rechargement automatiques
-- **Retenue (proposée)** : (a). Aucune interruption de séance, aucun écran de plus, zéro code d'interface. Vérifié en navigateur : le nouveau build est servi au rechargement qui suit l'activation.
+- **Retenue** : (a). Aucune interruption de séance, aucun écran de plus, zéro code d'interface. Vérifié en navigateur : le nouveau build est servi au rechargement qui suit l'activation.
 - **Écartée nommée** : (c), un rechargement forcé pendant une séance coupe le minuteur à l'écran (la séance survit, mais l'expérience est mauvaise) ; (b), un écran de plus pour un gain faible tant que l'app n'a pas de changement qui exige une action de l'utilisateur.
+
+## D-12 — Nom de l'app : fluide.training
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « nom : fluide.training »
+- **Contexte** : « Prototype c'est pas bon » (fluideadmin, 05/12). Le nom apparaît dans le titre, le manifest, l'icône d'écran d'accueil et les textes.
+- **Options** : Palier · Échelon · Cran · Barreau (pistes de Claude) · fluide.training (fluideadmin)
+- **Retenue** : fluide.training pour tout ce qui se voit. **La clé de stockage interne `fluide:data` ne change pas** : la renommer rendrait l'historique existant invisible sans migration.
+- **Écartée nommée** : renommer aussi la clé de stockage, risque de perte de données apparente pour zéro bénéfice visible.
+
+## D-13 — Navigation par barre d'onglets : Accueil · Exercices · Réglages
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « Découpage : ok », sur un découpage S04 qui nommait la barre d'onglets
+- **Contexte** : l'app passait d'un écran à l'autre selon l'état, sans navigation. Le tableau de bord, la liste d'exercices et les futurs réglages (export) demandent de pouvoir circuler.
+- **Options** : barre d'onglets en bas · accueil unique avec des liens
+- **Retenue** : barre d'onglets en bas (Accueil · Exercices · Réglages), masquée pendant le bilan et le mode séance.
+- **Écartée nommée** : accueil unique avec des liens, qui grossit à chaque écran ajouté.
