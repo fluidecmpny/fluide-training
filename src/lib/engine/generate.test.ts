@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateProgramme, prescribe } from './generate';
+import { generateProgramme, prescribe, testOptions } from './generate';
 import { assessment, NO_RISK } from './testFixtures';
 import type { Assessment, Programme } from './types';
 
@@ -121,5 +121,20 @@ describe('prescribe', () => {
 
   it('rejects an unknown template', () => {
     expect(() => prescribe(ok(assessment()), 'Z')).toThrow();
+  });
+});
+
+describe('testOptions', () => {
+  it('offers one ladder per main family, without rungs needing missing equipment', () => {
+    const options = testOptions('hypertrophy', ['pullup_bar']);
+    expect(options.map((o) => o.progressionId)).toEqual(['push', 'pull_bar', 'legs', 'core']);
+    const pull = options.find((o) => o.progressionId === 'pull_bar')!;
+    expect(pull.steps.map((s) => s.id)).not.toContain('band_pullup');
+  });
+
+  it('adds the handstand, but not locked figures, for the skills goal', () => {
+    const ids = testOptions('skills', ['pullup_bar']).map((o) => o.progressionId);
+    expect(ids).toContain('handstand');
+    expect(ids).not.toContain('muscle_up');
   });
 });

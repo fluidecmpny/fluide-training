@@ -57,3 +57,10 @@
 - **Options** : installation sur l'écran d'accueil guidée · usage dans Safari sans installation
 - **Retenue** : un guide d'installation sur l'écran d'accueil au premier lancement, `navigator.storage.persist()`, un rappel d'export régulier, et un repli si le wake lock n'est pas disponible.
 - **Écartée nommée** : usage dans Safari sans installation, qui expose à la purge du stockage.
+
+## D-09 — Garder vite-plugin-pwa 2.x malgré 4 vulnérabilités modérées
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « garde vite-plugin-pwa 2.x »
+- **Contexte** : `npm audit` signale 4 vulnérabilités modérées (minimatch, via workbox-build) dans l'outillage de build. Le seul correctif rétrograde le plugin en 1.1.0 (cassant).
+- **Options** : garder la 2.x · rétrograder en 1.1.0 · retirer le plugin
+- **Retenue** : garder la 2.x. Elle ne sert qu'au build, sur des motifs de fichiers que nous écrivons, et n'est pas embarquée dans l'app. `npm audit` à revérifier en S03.
+- **Écartée nommée** : rétrogradation en 1.1.0, cassante pour un risque qui ne touche pas l'app livrée.

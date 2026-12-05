@@ -200,3 +200,28 @@ export function prescribe(programme: Programme, templateId: string): Prescriptio
     };
   });
 }
+
+export interface TestOption {
+  progressionId: string;
+  name: string;
+  /** Rungs the user can pick from (doable with their equipment), easiest first. */
+  steps: { id: string; name: string; metric: Prescription['metric'] }[];
+}
+
+/** Ladders to test at the bilan: one per main family, plus figures for the skills goal. */
+export function testOptions(goal: Goal, equipment: readonly Equipment[]): TestOption[] {
+  const ids = [...mainLadders(equipment)];
+  if (goal === 'skills') {
+    ids.push(...PROGRESSIONS.filter((p) => p.family === 'skill' && !p.unlockAt && isProgressionAvailable(p, equipment)).map((p) => p.id));
+  }
+  return ids.map((id) => {
+    const p = getProgression(id);
+    return {
+      progressionId: id,
+      name: p.name,
+      steps: p.steps
+        .filter((s) => (s.requires ?? []).every((e) => equipment.includes(e)))
+        .map((s) => ({ id: s.id, name: s.name, metric: s.metric })),
+    };
+  });
+}
