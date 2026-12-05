@@ -1,4 +1,4 @@
-# MANDAT — Prototype
+# MANDAT — fluide.training
 
 > Mandat d'origine du projet. Il dit **ce qui devrait être** : le cap. L'état réel vit dans
 > `ETAT.md`, les choix tranchés dans `DECISIONS.md`. Toute dérive significative par rapport à

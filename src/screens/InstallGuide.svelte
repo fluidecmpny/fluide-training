@@ -12,7 +12,7 @@
 </script>
 
 <section class="stack">
-  <h1>Installe Prototype</h1>
+  <h1>Installe fluide.training</h1>
   <p class="muted">
     Pour l'utiliser pendant tes séances, même sans réseau, ajoute l'app à ton écran d'accueil. C'est aussi ce qui protège ton
     historique : un iPhone efface au bout de 7 jours les données des sites non installés.
@@ -23,11 +23,11 @@
       <li>Ouvre cette page dans <strong>Safari</strong>.</li>
       <li>Touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</li>
       <li>Choisis <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li>
-      <li>Ouvre Prototype <strong>depuis l'icône</strong> de ton écran d'accueil.</li>
+      <li>Ouvre fluide.training <strong>depuis l'icône</strong> de ton écran d'accueil.</li>
     {:else}
       <li>Ouvre le <strong>menu du navigateur</strong> (⋮ en haut à droite).</li>
       <li>Choisis <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</li>
-      <li>Ouvre Prototype <strong>depuis l'icône</strong>.</li>
+      <li>Ouvre fluide.training <strong>depuis l'icône</strong>.</li>
     {/if}
   </ol>
 

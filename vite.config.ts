@@ -21,8 +21,8 @@ export default defineConfig({
       // workbox.globPatterns below is the single source of the precache list.
       includeManifestIcons: false,
       manifest: {
-        name: 'Prototype',
-        short_name: 'Prototype',
+        name: 'fluide.training',
+        short_name: 'FTrainer', // D-16: label under the home-screen icon (iOS truncates ~12 chars)
         description: "Carnet d'entraînement : bilan, programme, séance et progression. Fonctionne hors ligne.",
         lang: 'fr',
         start_url: './',

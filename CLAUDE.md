@@ -1,4 +1,4 @@
-# CLAUDE.md — Prototype (local)
+# CLAUDE.md — fluide.training (local)
 
 Complète le `CLAUDE.md` global (contrat de collaboration, sécurité, interdits), qui reste
 non dérogeable. Le cap produit vit dans `MANDAT.md`, les choix tranchés dans `DECISIONS.md`,

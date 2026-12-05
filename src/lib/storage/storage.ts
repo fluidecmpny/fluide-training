@@ -55,7 +55,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  */
 export function migrate(raw: unknown): StoredData {
   if (!isRecord(raw) || typeof raw.version !== 'number' || !Number.isInteger(raw.version)) {
-    throw new Error('Not a Prototype data document');
+    throw new Error('Not a fluide.training data document');
   }
   if (raw.version > CURRENT_VERSION) {
     throw new Error(`Data comes from a newer version of the app (v${raw.version})`);

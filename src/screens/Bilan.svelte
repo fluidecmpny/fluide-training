@@ -116,7 +116,7 @@
       Tes réponses au questionnaire santé demandent l'avis d'un professionnel de santé (médecin, kinésithérapeute) avant de
       commencer un programme de renforcement.
     </p>
-    <p class="muted">Prototype n'est pas un dispositif médical et ne peut pas évaluer ces situations à ta place.</p>
+    <p class="muted">fluide.training n'est pas un dispositif médical et ne peut pas évaluer ces situations à ta place.</p>
     <button class="choice" aria-pressed={clearance} onclick={() => (clearance = !clearance)}>
       Un professionnel de santé m'a autorisé·e à pratiquer le renforcement musculaire.
     </button>
@@ -130,9 +130,9 @@
 
     {#if step === 'intro'}
       <h1>Ton bilan</h1>
-      <p>Quelques questions, puis quelques tests simples : environ 10 minutes. Prototype construit ensuite un programme à ton niveau.</p>
+      <p>Quelques questions, puis quelques tests simples : environ 10 minutes. fluide.training construit ensuite un programme à ton niveau.</p>
       <p class="notice">
-        Prototype n'est pas un dispositif médical. En cas de doute sur ta santé, demande l'avis d'un professionnel. Arrête un exercice
+        fluide.training n'est pas un dispositif médical. En cas de doute sur ta santé, demande l'avis d'un professionnel. Arrête un exercice
         dès qu'il provoque une douleur.
       </p>
     {:else if step === 'health'}
@@ -159,7 +159,7 @@
       {/each}
       {#if goal === 'toning'}
         <p class="notice">
-          Pour affiner la silhouette, l'alimentation compte davantage que l'entraînement. Prototype s'occupe de l'entraînement, et
+          Pour affiner la silhouette, l'alimentation compte davantage que l'entraînement. fluide.training s'occupe de l'entraînement, et
           ne promet aucune perte de poids.
         </p>
       {/if}

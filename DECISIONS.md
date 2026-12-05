@@ -1,4 +1,4 @@
-# DECISIONS — Prototype
+# DECISIONS — fluide.training
 
 > Registre append-only des décisions structurantes. Format et règles : skill `registres-projet`.
 
@@ -106,3 +106,10 @@
 - **Options** : orange dans les deux thèmes · orange en clair seulement, vert en sombre
 - **Retenue** : accent orange dans l'interface. Les teintes exactes se règlent par thème, contraste vérifié (texte principal et mode séance lisibles à 1 m). Livré en S05 avec le thème clair : une seule refonte des couleurs. Lecture « dans les deux thèmes » faite par Claude sur la formule « accent orange » : à confirmer d'un mot à l'ouverture de S05.
 - **Écartée nommée** : barre d'état et écran de démarrage en orange (`theme_color` / `background_color` du fichier `manifest-icons.json`), en rupture avec une interface sombre.
+
+## D-16 — Libellé sous l'icône : FTrainer
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12) — « FTrainer plutôt »
+- **Contexte** : D-12 nomme l'app fluide.training, mais iOS coupe le libellé sous l'icône vers 12 caractères (« fluide.trai… »). Concerne `short_name` du manifest et `apple-mobile-web-app-title`.
+- **Options** : fluide (Claude) · fluide.train · FTrainer (fluideadmin)
+- **Retenue** : FTrainer sous l'icône ; fluide.training partout ailleurs (titre, textes, nom complet du manifest).
+- **Écartée nommée** : fluide.training tronqué par iOS.

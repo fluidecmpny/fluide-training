@@ -92,3 +92,12 @@ describe('export / import', () => {
     expect(() => importJson('hello')).toThrow(/not valid JSON/);
   });
 });
+
+describe('storage keys', () => {
+  // D-12: the app was renamed to fluide.training, but the storage keys MUST NOT follow.
+  // Changing them would make every existing history invisible (no migration can find it).
+  it('keeps the original keys across the rename', () => {
+    expect(STORAGE_KEY).toBe('fluide:data');
+    expect(CORRUPTED_KEY).toBe('fluide:corrupted');
+  });
+});

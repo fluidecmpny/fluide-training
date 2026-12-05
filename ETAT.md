@@ -1,4 +1,4 @@
-# ETAT — Prototype
+# ETAT — fluide.training
 > **Dernière mise à jour** : 2026-12-05 (S03) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 3/5
 
 ## Phase en cours
