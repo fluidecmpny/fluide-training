@@ -1,0 +1,59 @@
+# DECISIONS — Prototype
+
+> Registre append-only des décisions structurantes. Format et règles : skill `registres-projet`.
+
+## D-01 — Distribution : PWA statique sur GitHub Pages
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : il faut une app accessible gratuitement, installable sur téléphone et utilisable sans réseau en salle.
+- **Options** : PWA statique sur GitHub Pages · app native (stores) · web app avec serveur
+- **Retenue** : PWA sur GitHub Pages. Gratuit, sans serveur, installable, hors ligne.
+- **Écartée nommée** : app native, à cause du compte Apple à 99 $/an, d'un Mac obligatoire et de la validation des stores. Serveur : inutile sans comptes (D-02).
+
+## D-02 — Données locales uniquement, sans compte
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : chaque utilisateur s'entraîne seul sur son téléphone, et le suivi doit tenir sur plusieurs années.
+- **Options** : localStorage · IndexedDB (lib `idb`) · backend avec comptes et synchronisation
+- **Retenue** : `localStorage` derrière un module unique avec schéma versionné, plus un export/import JSON. Volume estimé à environ 1 Mo sur 3 ans, sous la limite de 5 Mo. Pas de dépendance, et API simple.
+- **Écartée nommée** : IndexedDB, plus lourde pour un gain nul à ce volume (on peut y migrer derrière le module de stockage). Backend : hors périmètre, avec RGPD et coûts en plus.
+
+## D-03 — Stack : Vite + TypeScript + Svelte 5 + Vitest
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : plusieurs écrans, de l'état et un moteur à tester. Le code doit rester lisible par fluideadmin, qui apprend.
+- **Options** : Svelte 5 · React · vanilla JS sans build
+- **Retenue** : Svelte 5, dont la syntaxe est proche du HTML, le bundle léger et la réactivité simple. Dépendances : `svelte`, `vite`, `@sveltejs/vite-plugin-svelte`, `typescript`, `svelte-check`, `vitest`, `vite-plugin-pwa`.
+- **Écartée nommée** : React, plus répandu mais plus verbeux à lire. Vanilla : devient spaghetti avec plusieurs écrans et de l'état.
+
+## D-04 — Moteur de programme déterministe à règles, catalogue en données
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : le programme doit s'adapter au niveau et progresser. Une erreur de calcul invisible fait stagner l'utilisateur ou le blesse.
+- **Options** : règles déterministes + catalogue JSON · génération par IA
+- **Retenue** : règles (placement sur les échelles de progression, double progression, re-test périodique), dans un moteur pur couvert par des tests obligatoires.
+- **Écartée nommée** : IA, imprévisible, intestable, payante et dépendante du réseau.
+
+## D-05 — Objectifs proposés au bilan
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : l'objectif oriente les fourchettes de répétitions, les temps de repos et le choix des exercices.
+- **Options** : force · prise de muscle · endurance · callisthénie (figures) · affinage silhouette
+- **Retenue** : les cinq. « Affinage silhouette » donne des circuits à forte densité, avec un message explicite sur le poids de l'alimentation et sans promesse de perte de poids.
+- **Écartée nommée** : « perte de poids » comme libellé, car c'est une promesse que l'entraînement seul ne tient pas.
+
+## D-06 — Matériel déclaré au bilan
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : le programme ne doit proposer que des exercices faisables avec le matériel dont l'utilisateur dispose.
+- **Options** : liste fixe imposée · liste à cocher au bilan
+- **Retenue** : liste à cocher au bilan, modifiable ensuite : poids du corps (toujours), barre de traction, haltères (avec la charge max disponible), élastiques. Le moteur filtre le catalogue selon ce matériel.
+- **Écartée nommée** : barres parallèles, retirées à la demande de fluideadmin.
+
+## D-07 — Dépôt public sous licence MIT, interface en français
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : publication sur GitHub pour faciliter l'accès.
+- **Options** : MIT · licence plus restrictive ; FR seul · i18n
+- **Retenue** : MIT, et une interface en français seulement.
+- **Écartée nommée** : i18n, coût d'infrastructure sans public identifié.
+
+## D-08 — Stratégie iPhone
+- **Date** : 2026-12-05 · **Statut** : validée fluideadmin (05/12)
+- **Contexte** : une grosse partie des utilisateurs est sur iPhone. Safari purge le stockage des sites non installés après 7 jours d'inactivité et gère moins bien certaines API.
+- **Options** : installation sur l'écran d'accueil guidée · usage dans Safari sans installation
+- **Retenue** : un guide d'installation sur l'écran d'accueil au premier lancement, `navigator.storage.persist()`, un rappel d'export régulier, et un repli si le wake lock n'est pas disponible.
+- **Écartée nommée** : usage dans Safari sans installation, qui expose à la purge du stockage.
