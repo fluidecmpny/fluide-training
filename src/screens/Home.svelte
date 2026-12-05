@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Programme overview: what the next session holds, and the button to start it.
-  import { GOAL_PARAMS, prescribe } from '../lib/engine';
+  // Home tab = dashboard: this week, the next session (main action), held weeks, the month.
+  import { GOAL_PARAMS, heldWeeksStreak, monthCalendar, prescribe, weekSummary } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { localToday } from '../lib/platform';
 
@@ -9,14 +9,25 @@
   }
   let { app }: Props = $props();
 
+  // Read once per display of the tab: switching tabs refreshes it.
+  const today = localToday();
+  const [year, month] = today.split('-').map(Number) as [number, number];
+
   // Guarded: this screen may be re-evaluated once more right after the programme is reset.
   const programme = $derived(app.data.programme);
+  const history = $derived(app.data.history);
+  const perWeek = $derived(programme?.sessionsPerWeek ?? 3);
   const params = $derived(GOAL_PARAMS[programme?.goal ?? 'hypertrophy']);
-  const nextTemplateId = $derived(programme ? (programme.weekPlan[app.data.history.length % programme.weekPlan.length] ?? 'A') : 'A');
+  const nextTemplateId = $derived(programme ? (programme.weekPlan[history.length % programme.weekPlan.length] ?? 'A') : 'A');
   const session = $derived(programme ? prescribe(programme, nextTemplateId) : []);
-  const sessionsDone = $derived(app.data.history.length);
 
-  let confirmRestart = $state(false);
+  const week = $derived(weekSummary(history, today, perWeek));
+  const streak = $derived(heldWeeksStreak(history, today, perWeek));
+  const calendar = $derived(monthCalendar(history, year, month));
+  const monthName = new Date(year, month - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const trainedThisMonth = $derived(calendar.days.filter((d) => d.trained).length);
+
+  const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
   function unit(metric: 'reps' | 'seconds'): string {
     return metric === 'seconds' ? 's' : 'reps';
@@ -26,12 +37,29 @@
 {#if programme}
 <section class="stack home">
   <header>
-    <p class="muted small">Objectif · {params.label} · {programme.sessionsPerWeek} séances / semaine</p>
-    <h1>Prochaine séance</h1>
-    {#if sessionsDone > 0}
-      <p class="muted small">{sessionsDone} séance{sessionsDone > 1 ? 's' : ''} réalisée{sessionsDone > 1 ? 's' : ''}</p>
-    {/if}
+    <p class="muted small">Objectif · {params.label}</p>
+    <h1>Cette semaine</h1>
   </header>
+
+  <div class="card week">
+    <div class="week-head">
+      <p class="count"><strong>{week.done}</strong><span class="muted"> / {week.target} séances</span></p>
+      {#if streak > 0}
+        <p class="streak small">{streak} semaine{streak > 1 ? 's' : ''} tenue{streak > 1 ? 's' : ''} d'affilée</p>
+      {/if}
+    </div>
+    <ol class="days">
+      {#each week.days as day, i (day.date)}
+        <li class:trained={day.trained} class:today={day.date === today} aria-label="{DAY_LETTERS[i]}{day.trained ? ', entraîné' : ''}">
+          <span class="dot"></span>
+          <span class="letter">{DAY_LETTERS[i]}</span>
+        </li>
+      {/each}
+    </ol>
+    {#if week.done >= week.target}
+      <p class="muted small done-msg">Semaine tenue. Une séance de plus reste possible si tu te sens frais.</p>
+    {/if}
+  </div>
 
   {#if programme.conservative}
     <p class="notice">Mode prudent : tu as signalé une douleur. Arrête tout exercice qui la réveille.</p>
@@ -40,38 +68,46 @@
     <p class="notice small">Rappel : pour affiner la silhouette, l'alimentation compte davantage que l'entraînement.</p>
   {/if}
 
-  <ol class="card exercises">
-    {#each session as rx (rx.exerciseId)}
-      <li>
-        <span class="name">{rx.name}</span>
-        <span class="dose">
-          {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
-        </span>
-      </li>
-    {/each}
-  </ol>
-  <p class="muted small">
-    {#if params.format === 'circuit'}
-      Circuit : enchaîne les exercices, {params.roundRestSeconds} s de repos entre les tours.
-    {:else}
-      Repos : {params.restSeconds} s entre les séries.
-    {/if}
-  </p>
+  <div class="card next stack">
+    <h2>Prochaine séance</h2>
+    <ol class="exercises">
+      {#each session as rx (rx.exerciseId)}
+        <li>
+          <span class="name">{rx.name}</span>
+          <span class="dose">
+            {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
+          </span>
+        </li>
+      {/each}
+    </ol>
+    <p class="muted small rest">
+      {#if params.format === 'circuit'}
+        Circuit : enchaîne les exercices, {params.roundRestSeconds} s de repos entre les tours.
+      {:else}
+        Repos : {params.restSeconds} s entre les séries.
+      {/if}
+    </p>
+    <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
+    <button class="btn btn-primary" onclick={() => app.startSession(localToday())}>Commencer la séance</button>
+  </div>
 
-  <div class="spacer"></div>
-
-  <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
-  <button class="btn btn-primary" onclick={() => app.startSession(localToday())}>Commencer la séance</button>
-
-  {#if confirmRestart}
-    <div class="card stack">
-      <p>Refaire le bilan remplace ton programme actuel. Ton historique est conservé.</p>
-      <button class="btn btn-danger" onclick={() => app.restartAssessment()}>Refaire le bilan</button>
-      <button class="btn btn-ghost" onclick={() => (confirmRestart = false)}>Annuler</button>
+  <div class="card month">
+    <div class="month-head">
+      <h2>{monthName}</h2>
+      <p class="muted small">{trainedThisMonth} jour{trainedThisMonth > 1 ? 's' : ''} d'entraînement</p>
     </div>
-  {:else}
-    <button class="btn btn-ghost" onclick={() => (confirmRestart = true)}>Refaire le bilan</button>
-  {/if}
+    <div class="grid">
+      {#each DAY_LETTERS as letter, i (i)}
+        <span class="head muted">{letter}</span>
+      {/each}
+      {#each Array.from({ length: calendar.leadingBlanks }, (_, i) => i) as i (`b${i}`)}
+        <span></span>
+      {/each}
+      {#each calendar.days as day, i (day.date)}
+        <span class="cell" class:trained={day.trained} class:today={day.date === today} class:future={day.date > today}>{i + 1}</span>
+      {/each}
+    </div>
+  </div>
 </section>
 {/if}
 
@@ -79,16 +115,89 @@
   .home {
     flex: 1;
   }
+  header p,
+  header h1 {
+    margin: 0;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  h2::first-letter {
+    text-transform: uppercase;
+  }
+
+  /* Week */
+  .week-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .count {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .count strong {
+    font-size: 2rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .streak {
+    margin: 0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .days {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+  }
+  .days li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+  }
+  .days li.trained .dot {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .days li.today .dot {
+    border-color: var(--text);
+  }
+  .letter {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .days li.today .letter {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .done-msg {
+    margin: 0.75rem 0 0;
+  }
+
+  /* Next session */
   .exercises {
     margin: 0;
-    padding: 0.25rem 1rem;
+    padding: 0;
     list-style: none;
   }
   .exercises li {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.8rem 0;
+    padding: 0.65rem 0;
     border-bottom: 1px solid var(--border);
   }
   .exercises li:last-child {
@@ -98,5 +207,51 @@
     color: var(--muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+  .rest {
+    margin: 0;
+  }
+
+  /* Month */
+  .month-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .month-head p {
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .grid .head {
+    font-size: 0.75rem;
+    padding-bottom: 0.25rem;
+  }
+  .cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.85rem;
+  }
+  .cell.trained {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .cell.today {
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+  .cell.future {
+    color: var(--muted);
+    opacity: 0.5;
   }
 </style>
