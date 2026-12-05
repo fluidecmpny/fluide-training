@@ -1,8 +1,8 @@
 # ETAT — Prototype
-> **Dernière mise à jour** : 2026-12-05 (S01) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 1/5
+> **Dernière mise à jour** : 2026-12-05 (S02) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 2/5
 
 ## Phase en cours
-Construction v1. Le moteur de calcul et le catalogue sont faits et testés (depuis S01). Il n'y a pas encore d'interface.
+Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02, sans test sur un vrai téléphone.
 
 ## Carte des fichiers
 | Fichier | Rôle (une ligne) | Pièce |
@@ -21,9 +21,18 @@ Construction v1. Le moteur de calcul et le catalogue sont faits et testés (depu
 | src/lib/engine/progress.ts | Double progression après une séance | progress.ts · « what happens to an exercise after a session » |
 | src/lib/engine/retest.ts | Re-test périodique (toutes les 6 semaines) | retest.ts · « recalibrates the tested ladders against fresh max tests » |
 | src/lib/engine/index.ts | API publique du moteur, seul point d'import pour l'interface | index.ts · « UI code imports from here only » |
-| src/lib/engine/*.test.ts, catalog.test.ts | 77 tests Vitest, dont une simulation sur 4 semaines | simulation.test.ts · « four weeks of simulated training » |
-| src/App.svelte, src/main.ts, index.html | Coquille d'app vide (les écrans arrivent en S02) | App.svelte · « Placeholder shell: screens arrive in S02 » |
+| src/lib/engine/*.test.ts, catalog.test.ts | Tests du moteur, dont une simulation sur 4 semaines | simulation.test.ts · « four weeks of simulated training » |
+| src/lib/session/flow.ts | Ordre des séries (enchaînées ou circuit), repos calculé sur l'horodatage | flow.ts · « the order in which sets are performed » |
+| src/lib/session/finish.ts | Clôture de séance : passe les résultats au moteur, crée l'entrée d'historique | finish.ts · « feeds every exercise result to the engine » |
+| src/lib/session/types.ts | Types séance en cours et historique | types.ts · « Types for an in-progress or finished training session » |
+| src/lib/storage/storage.ts | Seul accès au stockage : schéma v1, migrations, export/import JSON | storage.ts · « The ONLY module touching persistent storage » |
+| src/lib/app.svelte.ts | État réactif de l'app, sauvegardé après chaque changement | app.svelte.ts · « saved after every change » |
+| src/lib/platform.ts | Date locale, détection iOS/installée, wake lock, bip de fin de repos | platform.ts · « Everything here degrades gracefully » |
+| src/screens/*.svelte | Écrans : InstallGuide, Bilan, Home, Session, Summary | InstallGuide.svelte · « Shown BEFORE the bilan (D-08) » |
+| src/components/Stepper.svelte | Saisie −/+ grand format | Stepper.svelte · « usable with sweaty fingers » |
+| src/app.css | Jetons de design et styles de base (sombre) | app.css · « Dark by default (MANDAT) » |
+| src/App.svelte, src/main.ts, index.html | Aiguillage des écrans selon l'état stocké ; meta iOS | App.svelte · « Screen routing, driven by the stored state only » |
 | vite.config.ts | Config Vite + Vitest (PWA branchée en S03) | vite.config.ts · « PWA plugin (vite-plugin-pwa) is wired in S03 » |
 
 ## Prochaine étape validée
-S02 : écrans du bilan, du programme et du mode séance, selon le découpage du plan validé le 05/12 (D-01 à D-08 validées fluideadmin). Objet à confirmer à l'ouverture.
+S03 (suivi, mode hors ligne, export/import, déploiement GitHub Pages) selon le découpage validé le 05/12. Objet à confirmer à l'ouverture, après le test sur téléphone de S02 par fluideadmin.
