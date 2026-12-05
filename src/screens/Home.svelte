@@ -43,7 +43,7 @@
 
   <div class="card week">
     <div class="week-head">
-      <p class="count"><strong>{week.done}</strong><span class="muted"> / {week.target} séances</span></p>
+      <p class="count"><strong>{week.done}</strong><span class="muted">{' / '}{week.target} séances</span></p>
       {#if streak > 0}
         <p class="streak small">{streak} semaine{streak > 1 ? 's' : ''} tenue{streak > 1 ? 's' : ''} d'affilée</p>
       {/if}
