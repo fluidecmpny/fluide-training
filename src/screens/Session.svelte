@@ -164,7 +164,7 @@
   }
   .menu-btn {
     width: var(--tap);
-    height: 44px;
+    height: var(--tap); /* was 44px: below the 48px touch-target rule (CLAUDE.md) */
     font-size: 1.5rem;
     background: transparent;
     color: var(--muted);
