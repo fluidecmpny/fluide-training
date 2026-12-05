@@ -33,7 +33,7 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | src/app.css | Jetons de design et styles de base (sombre) | app.css · « Dark by default (MANDAT) » |
 | src/App.svelte, src/main.ts, index.html | Aiguillage des écrans selon l'état stocké ; meta iOS | App.svelte · « Screen routing, driven by the stored state only » |
 | vite.config.ts | Config Vite + Vitest + PWA (manifest, service worker hors ligne, mise à jour D-11) | vite.config.ts · « Offline first (MANDAT): the whole app shell is precached » |
-| public/ | Icônes provisoires (192, 512, apple-touch 180, favicon SVG) | favicon.svg · « fill="#7dd3a8" » |
+| public/ | Icônes fournies par fluideadmin (192, 512, maskable 512, sources SVG) ; la maskable sert aussi d'icône iPhone | icon.svg · « stop-color="#FF7A18" » |
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
