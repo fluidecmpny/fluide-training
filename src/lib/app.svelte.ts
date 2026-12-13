@@ -13,7 +13,7 @@ import {
 import { finishSession } from './session/finish';
 import { abandonRemaining, logSet, skipRest, startSession } from './session/flow';
 import type { SessionRecord } from './session/types';
-import { load, save, type KeyValueStore, type StoredData } from './storage/storage';
+import { load, save, type KeyValueStore, type StoredData, type ThemePreference } from './storage/storage';
 
 export class AppState {
   data: StoredData = $state() as StoredData;
@@ -52,6 +52,12 @@ export class AppState {
 
   dismissInstallGuide(): void {
     this.data.settings.installGuideDismissed = true;
+    this.#persist();
+  }
+
+  /** Sombre · Clair · Auto (D-14). Applied to the page by App.svelte. */
+  setTheme(theme: ThemePreference): void {
+    this.data.settings.theme = theme;
     this.#persist();
   }
 

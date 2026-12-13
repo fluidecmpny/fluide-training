@@ -23,6 +23,13 @@
   let stepIndex = $state(0);
   const step = $derived(STEPS[stepIndex]);
 
+  // Each step starts at its top: the health questions leave the page scrolled down.
+  $effect(() => {
+    void stepIndex;
+    void needsClearance;
+    window.scrollTo(0, 0);
+  });
+
   // --- Health -------------------------------------------------------------
   const QUESTIONS: { key: keyof ScreeningAnswers; text: string }[] = [
     { key: 'chestPain', text: 'Ressens-tu une douleur dans la poitrine, au repos ou à l’effort ?' },

@@ -109,7 +109,7 @@
   }
   .badge.ready,
   .badge.progressing {
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .badge.stuck {
     color: var(--warn);

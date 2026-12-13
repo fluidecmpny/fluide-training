@@ -56,6 +56,12 @@
   }
 
   let menuOpen = $state(false);
+  // Discarding loses every set of the session: one more tap, never a single mis-tap.
+  let confirmDiscard = $state(false);
+  function closeMenu() {
+    menuOpen = false;
+    confirmDiscard = false;
+  }
   let wakeLock: WakeLockHandle | null = null;
   let wakeLockSupported = $state(true);
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -84,14 +90,20 @@
     <div class="bar" aria-label="Progression de la séance">
       <span style:width={`${(session.cursor / Math.max(1, session.queue.length)) * 100}%`}></span>
     </div>
-    <button class="btn-ghost menu-btn" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen}>⋯</button>
+    <button class="btn-ghost menu-btn" onclick={() => (menuOpen ? closeMenu() : (menuOpen = true))} aria-expanded={menuOpen} aria-label="Options de la séance">⋯</button>
   </header>
 
   {#if menuOpen}
     <div class="card stack">
-      <button class="btn" onclick={() => { menuOpen = false; app.endSessionEarly(); }}>Terminer maintenant (garder ce qui est fait)</button>
-      <button class="btn btn-danger" onclick={() => app.discardSession()}>Abandonner sans enregistrer</button>
-      <button class="btn btn-ghost" onclick={() => (menuOpen = false)}>Continuer la séance</button>
+      {#if confirmDiscard}
+        <p>Toutes les séries de cette séance seront perdues, et ton programme ne bougera pas.</p>
+        <button class="btn btn-danger" onclick={() => app.discardSession()}>Oui, tout abandonner</button>
+        <button class="btn btn-ghost" onclick={() => (confirmDiscard = false)}>Non, revenir</button>
+      {:else}
+        <button class="btn" onclick={() => { closeMenu(); app.endSessionEarly(); }}>Terminer maintenant (garder ce qui est fait)</button>
+        <button class="btn btn-danger" onclick={() => (confirmDiscard = true)}>Abandonner sans enregistrer</button>
+        <button class="btn btn-ghost" onclick={closeMenu}>Continuer la séance</button>
+      {/if}
     </div>
   {/if}
 
@@ -121,7 +133,7 @@
       <p class="muted cue">{rx.cue}</p>
       <p class="muted cue">{EFFORT_CUE}</p>
       <p class="goal">
-        Objectif : <strong>{rx.target} {unit(rx.metric)}</strong>{#if rx.loadKg !== undefined} · <strong>{rx.loadKg} kg</strong>{/if}
+        Objectif : <strong>{rx.target} {unit(rx.metric)}{#if rx.perSide} par côté{/if}</strong>{#if rx.loadKg !== undefined} · <strong>{rx.loadKg} kg</strong>{/if}
         <span class="muted small">(haut de fourchette : {rx.rangeTop})</span>
       </p>
     </div>
@@ -190,7 +202,7 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
     margin: 0.5rem 0 1rem;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .exercise {
     flex: 1;

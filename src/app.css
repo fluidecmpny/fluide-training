@@ -1,4 +1,9 @@
-/* Design tokens and base styles. Dark by default (MANDAT): readable at arm's length, calm. */
+/* Design tokens and base styles. Dark by default (MANDAT): readable at arm's length, calm.
+   Two palettes (D-14), orange accent from the icons (D-15). WCAG contrast, computed:
+   dark  — text/bg 15.6, muted/surface 6.6, accent-text/surface 7.4, accent-ink/accent 7.2
+   light — text/bg 16.8, muted/surface-2 5.5, accent-text/bg 5.1, accent-ink/accent 5.0,
+           accent/bg 3.5 (UI elements need 3:1).
+   --accent fills (buttons, bars, selected borders); --accent-text is for orange text. */
 
 :root {
   --bg: #0f1115;
@@ -7,15 +12,44 @@
   --border: #2c313a;
   --text: #e8e9ec;
   --muted: #9aa0aa;
-  --accent: #7dd3a8;
-  --accent-ink: #0b2a1c;
+  --accent: #ff7a18;
+  --accent-ink: #1f0e00;
+  --accent-text: #ff8a3d;
   --warn: #f5c06b;
   --danger: #f28b82;
+  --status-bar: #0f1115;
   --radius: 14px;
   --tap: 56px;
   --tab-height: 60px;
   --gap: 1rem;
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eceef2;
+  --border: #d6d9df;
+  --text: #14161a;
+  --muted: #5a606b;
+  --accent: #e05a00;
+  --accent-ink: #1f0e00;
+  --accent-text: #b34700;
+  --warn: #8a5a00;
+  --danger: #c5221f;
+  --status-bar: #14161a;
+  color-scheme: light;
+}
+
+/* The iOS standalone status bar is black-translucent (white text) whatever the theme:
+   in light, a dark strip behind it keeps the clock readable. Zero height in a browser tab. */
+:root[data-theme='light'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--status-bar);
+  z-index: 100;
 }
 
 * {

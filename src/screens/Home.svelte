@@ -76,7 +76,7 @@
         <li>
           <span class="name">{rx.name}</span>
           <span class="dose">
-            {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
+            {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.perSide} /côté{/if}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
           </span>
         </li>
       {/each}
@@ -146,7 +146,7 @@
   }
   .streak {
     margin: 0;
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
   }
   .days {

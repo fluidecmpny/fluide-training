@@ -45,6 +45,6 @@
     margin: 0.25rem 0 0;
   }
   .event.positive {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 </style>

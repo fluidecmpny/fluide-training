@@ -69,6 +69,6 @@
     font-weight: 600;
   }
   .tab[aria-current='page'] {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 </style>

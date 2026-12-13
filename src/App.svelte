@@ -5,6 +5,7 @@
   import TabBar, { type Tab } from './components/TabBar.svelte';
   import { AppState } from './lib/app.svelte';
   import { isStandalone, requestPersistentStorage } from './lib/platform';
+  import { applyTheme } from './lib/theme';
   import Bilan from './screens/Bilan.svelte';
   import Exercises from './screens/Exercises.svelte';
   import Home from './screens/Home.svelte';
@@ -15,6 +16,10 @@
 
   const app = new AppState(window.localStorage);
   const standalone = isStandalone();
+
+  // Paint the chosen palette before the first frame, then follow later changes (D-14).
+  applyTheme(app.data.settings.theme)();
+  $effect(() => applyTheme(app.data.settings.theme));
 
   onMount(() => {
     void requestPersistentStorage();
