@@ -170,3 +170,10 @@
 - **Options** : (a) v3 = `settings.lastExportAt` seul, les deux objectifs en v4 · (b) rappel toutes les 8 séances, sans changer le schéma
 - **Retenue** : (a). Rappel sur l'Accueil si aucun export alors qu'au moins une séance existe, ou si le dernier date de plus de 14 jours (seuil proposé par Claude, non sourcé). Précise D-21 sur le numéro seulement. Le lot 1 se pousse et un export se fait **avant** que le lot 2 (migration v4) parte.
 - **Écartée nommée** : (b), qui rappelle même juste après un export.
+
+## D-25 — Objectif secondaire : Callisthénie ou Affinage seulement ; `secondaryGoal` en v4 ; copie avant migration
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « ok go, avec la copie auto avant migration »
+- **Contexte** : D-20 veut un principal et un secondaire, avec un exercice dans un seul bloc. Or les séances A et B partagent des exercices entre bloc principal et accessoires : un secondaire qui changerait les fourchettes des accessoires ferait changer la fourchette d'un même exercice d'une séance à l'autre. fluideadmin : « on fait simple hein : l'app n'a pas vocation a bcp évoluer désormais ».
+- **Options** : (a) secondaire limité à Callisthénie (figures en tête) et Affinage (accessoires en circuit final, repos courts, fourchettes du principal) · (b) tout objectif en secondaire, objectif mémorisé exercice par exercice
+- **Retenue** : (a). Stockage v4 : `goal` reste et porte le principal, `secondaryGoal` facultatif s'ajoute (Assessment et Programme) au lieu du renommage en `goals` prévu par D-20. Avant toute migration, le document brut est copié sous une clé à part. Précise D-20 (forme du stockage, choix offerts) et D-24 (contenu de la v4).
+- **Écartée nommée** : (b), un schéma plus lourd pour combiner des objectifs du même axe (Force, Prise de muscle, Endurance).

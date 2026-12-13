@@ -2,7 +2,7 @@
   // Session mode: built to be read from a phone lying on the floor, and used with one hand.
   import { onDestroy, onMount } from 'svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { EFFORT_CUE, GOAL_PARAMS, lastPerformance, prescribe } from '../lib/engine';
+  import { EFFORT_CUE, lastPerformance, prescribe } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { currentSlot, isFinished, restRemaining } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
@@ -16,7 +16,6 @@
   const session = $derived(app.data.activeSession);
   const programme = $derived(app.data.programme);
   const prescriptions = $derived(session && programme ? prescribe(programme, session.templateId) : []);
-  const params = $derived(GOAL_PARAMS[programme?.goal ?? 'hypertrophy']);
   const slot = $derived(session ? currentSlot(session) : null);
   const rx = $derived(slot ? prescriptions[slot.exerciseIndex] : undefined);
   const finished = $derived(session ? isFinished(session) : false);
@@ -134,13 +133,13 @@
       <p class="label">Repos</p>
       <p class="countdown">{fmt(rest)}</p>
       <p class="muted">
-        Ensuite : <strong>{rx.name}</strong> — {params.format === 'circuit' ? 'tour' : 'série'} {slot!.setIndex + 1}/{rx.sets}
+        Ensuite : <strong>{rx.name}</strong> — {rx.circuit ? 'tour' : 'série'} {slot!.setIndex + 1}/{rx.sets}
       </p>
     </div>
     <button class="btn" onclick={() => app.skipRest()}>Passer le repos</button>
   {:else if rx && slot}
     <div class="exercise">
-      <p class="label">{params.format === 'circuit' ? 'Tour' : 'Série'} {slot.setIndex + 1}/{rx.sets}</p>
+      <p class="label">{rx.circuit ? 'Tour' : 'Série'} {slot.setIndex + 1}/{rx.sets}</p>
       <h1 class="name">{rx.name}</h1>
       <p class="muted cue">{rx.cue}</p>
       <p class="muted cue">{EFFORT_CUE}</p>

@@ -23,6 +23,7 @@ import type {
   Goal,
   Prescription,
   Programme,
+  SecondaryGoal,
   SessionBlueprint,
   SessionTemplate,
 } from './types';
@@ -39,6 +40,9 @@ function validate(assessment: Assessment): void {
   const { sessionsPerWeek, equipment, maxDumbbellKg } = assessment;
   if (!Number.isInteger(sessionsPerWeek) || sessionsPerWeek < MIN_SESSIONS_PER_WEEK || sessionsPerWeek > MAX_SESSIONS_PER_WEEK) {
     throw new Error(`sessionsPerWeek must be an integer between ${MIN_SESSIONS_PER_WEEK} and ${MAX_SESSIONS_PER_WEEK}`);
+  }
+  if (assessment.secondaryGoal !== undefined && (assessment.secondaryGoal as string) === assessment.goal) {
+    throw new Error('secondaryGoal must differ from goal');
   }
   if (equipment.includes('dumbbells') && !(maxDumbbellKg !== undefined && maxDumbbellKg > 0)) {
     throw new Error('maxDumbbellKg is required when dumbbells are owned');
@@ -72,15 +76,20 @@ function loadedExercises(equipment: readonly Equipment[]): string[] {
 
 type SelectionContext = LayoutContext & Pick<Programme, 'equipment'>;
 
+/** Figures are trained when « Callisthénie » is the main goal or the second one (D-25). */
+function trainsFigures(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): boolean {
+  return goals.goal === 'skills' || goals.secondaryGoal === 'skills';
+}
+
 /**
  * Fills a blueprint (D-18): each slot takes its first available, unlocked, unused choice.
- * Skill slots only for the skills goal. Skill and main slots are always filled; an
+ * Skill slots only when figures are a goal, main or second (D-25). Skill and main slots are always filled; an
  * accessory enters only if the session still fits the announced duration with it.
  */
 function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
   const chosen: string[] = [];
   for (const slot of blueprint.slots) {
-    if (slot.block === 'skill' && ctx.goal !== 'skills') continue;
+    if (slot.block === 'skill' && !trainsFigures(ctx)) continue;
     const pick = slot.choices.find(
       (id) => !chosen.includes(id) && id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states)),
     );
@@ -141,6 +150,7 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
 
   const templates = buildTemplates({
     goal: assessment.goal,
+    ...(assessment.secondaryGoal ? { secondaryGoal: assessment.secondaryGoal } : {}),
     sessionMinutes: assessment.sessionMinutes,
     equipment: assessment.equipment,
     states,
@@ -152,6 +162,7 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
       createdAt: assessment.date,
       lastAssessedAt: assessment.date,
       goal: assessment.goal,
+      ...(assessment.secondaryGoal ? { secondaryGoal: assessment.secondaryGoal } : {}),
       sessionsPerWeek: assessment.sessionsPerWeek,
       sessionMinutes: assessment.sessionMinutes,
       equipment: [...assessment.equipment],
@@ -195,7 +206,14 @@ export function prescribe(programme: Programme, templateId: string): Prescriptio
   return layoutSession(programme, template.exercises).map((laid) => {
     const id = laid.exerciseId;
     const state = programme.states[id]!;
-    const common = { exerciseId: id, sets: laid.sets, restSeconds: laid.restSeconds, block: laid.block, group: laid.group };
+    const common = {
+      exerciseId: id,
+      sets: laid.sets,
+      restSeconds: laid.restSeconds,
+      block: laid.block,
+      group: laid.group,
+      circuit: laid.circuit,
+    };
     if (state.kind === 'ladder') {
       const progression = getProgression(id);
       const step = getStep(progression, state.stepIndex);
@@ -237,10 +255,10 @@ export interface TestOption {
   steps: { id: string; name: string; metric: Prescription['metric'] }[];
 }
 
-/** Ladders to test at the bilan: one per main family, plus figures for the skills goal. */
-export function testOptions(goal: Goal, equipment: readonly Equipment[]): TestOption[] {
+/** Ladders to test at the bilan: one per main family, plus figures when they are a goal, main or second (D-25). */
+export function testOptions(goal: Goal, equipment: readonly Equipment[], secondaryGoal?: SecondaryGoal): TestOption[] {
   const ids = [...mainLadders(equipment)];
-  if (goal === 'skills') {
+  if (trainsFigures({ goal, ...(secondaryGoal ? { secondaryGoal } : {}) })) {
     ids.push(...PROGRESSIONS.filter((p) => p.family === 'skill' && !p.unlockAt && isProgressionAvailable(p, equipment)).map((p) => p.id));
   }
   return ids.map((id) => {

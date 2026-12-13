@@ -16,7 +16,7 @@ export {
 export { cooldownFor, warmupFor } from './warmup';
 export { applyResult, type ProgressOutcome } from './progress';
 export { applyRetest, isRetestDue, daysBetween } from './retest';
-export { EFFORT_CUE, GOAL_PARAMS, rangeFor, type GoalParams } from './rules';
+export { EFFORT_CUE, GOAL_PARAMS, goalsLabel, rangeFor, SECONDARY_GOAL_LABELS, type GoalParams } from './rules';
 export {
   weekSummary,
   monthCalendar,

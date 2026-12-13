@@ -10,6 +10,12 @@ export type Equipment = 'pullup_bar' | 'dumbbells' | 'bands';
 /** Training goals offered at the bilan (D-05). `toning` = « affinage silhouette ». */
 export type Goal = 'strength' | 'hypertrophy' | 'endurance' | 'skills' | 'toning';
 
+/**
+ * Optional second goal (D-20, D-25). Only goals that add their own block without changing
+ * any exercise's range: figures first (`skills`), accessories as a closing circuit (`toning`).
+ */
+export type SecondaryGoal = 'skills' | 'toning';
+
 /** How a set is measured. */
 export type Metric = 'reps' | 'seconds';
 
@@ -115,7 +121,10 @@ export interface TestResult {
 
 export interface Assessment {
   date: IsoDate;
+  /** Main goal (D-20). */
   goal: Goal;
+  /** Optional second goal, never equal to the main one (D-25). */
+  secondaryGoal?: SecondaryGoal;
   /** Sessions per week, 2 to 4. */
   sessionsPerWeek: number;
   /** Available time per session, in minutes. */
@@ -159,7 +168,10 @@ export interface Programme {
   createdAt: IsoDate;
   /** Date of the last bilan or re-test. */
   lastAssessedAt: IsoDate;
+  /** Main goal (D-20). */
   goal: Goal;
+  /** Optional second goal, never equal to the main one (D-25). */
+  secondaryGoal?: SecondaryGoal;
   sessionsPerWeek: number;
   sessionMinutes: 30 | 45 | 60;
   equipment: Equipment[];
@@ -189,6 +201,8 @@ export interface Prescription {
   block: Block;
   /** Exercises sharing a group are alternated set by set (superset, D-18). */
   group: number;
+  /** Done in the circuit (round by round) rather than in straight sets (D-25). */
+  circuit: boolean;
   perSide?: boolean;
 }
 

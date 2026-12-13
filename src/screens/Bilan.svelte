@@ -10,6 +10,7 @@
     type Equipment,
     type Goal,
     type ScreeningAnswers,
+    type SecondaryGoal,
     type TestResult,
   } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
@@ -52,6 +53,16 @@
     toning: 'Des circuits enchaînés, intenses et rythmés.',
   };
   let goal = $state<Goal | null>(null);
+  // Optional second goal (D-25): only the two that add their own block.
+  const SECONDARY: { key: SecondaryGoal; label: string; hint: string }[] = [
+    { key: 'skills', label: 'Figures', hint: 'Callisthénie en début de séance.' },
+    { key: 'toning', label: 'Circuit final', hint: 'Affinage : les exercices de fin enchaînés en circuit.' },
+  ];
+  let secondaryGoal = $state<SecondaryGoal | null>(null);
+  function chooseGoal(g: Goal) {
+    goal = g;
+    if (secondaryGoal === g) secondaryGoal = null;
+  }
 
   // --- Rhythm -------------------------------------------------------------
   let sessionsPerWeek = $state(3);
@@ -70,7 +81,7 @@
   }
 
   // --- Tests --------------------------------------------------------------
-  const options = $derived(goal ? testOptions(goal, equipment) : []);
+  const options = $derived(goal ? testOptions(goal, equipment, secondaryGoal ?? undefined) : []);
   /** Chosen rung per ladder; '' = « je ne sais pas » (no test, start at the bottom). */
   let chosenStep = $state<Record<string, string>>({});
   let maxValue = $state<Record<string, number>>({});
@@ -92,6 +103,7 @@
     return {
       date: localToday(),
       goal: goal!,
+      ...(secondaryGoal ? { secondaryGoal } : {}),
       sessionsPerWeek,
       sessionMinutes,
       equipment: [...equipment],
@@ -163,12 +175,22 @@
     {:else if step === 'goal'}
       <h2>Ton objectif</h2>
       {#each Object.keys(GOAL_PARAMS) as g (g)}
-        <button class="choice" aria-pressed={goal === g} onclick={() => (goal = g as Goal)}>
+        <button class="choice" aria-pressed={goal === g} onclick={() => chooseGoal(g as Goal)}>
           <strong>{GOAL_PARAMS[g as Goal].label}</strong><br />
           <span class="muted small">{GOAL_HINTS[g as Goal]}</span>
         </button>
       {/each}
-      {#if goal === 'toning'}
+      {#if goal}
+        <h2 class="second">En plus, si tu veux</h2>
+        <button class="choice" aria-pressed={secondaryGoal === null} onclick={() => (secondaryGoal = null)}>Rien de plus</button>
+        {#each SECONDARY.filter((s) => s.key !== goal) as s (s.key)}
+          <button class="choice" aria-pressed={secondaryGoal === s.key} onclick={() => (secondaryGoal = s.key)}>
+            <strong>{s.label}</strong><br />
+            <span class="muted small">{s.hint}</span>
+          </button>
+        {/each}
+      {/if}
+      {#if goal === 'toning' || secondaryGoal === 'toning'}
         <p class="notice">
           Pour affiner la silhouette, l'alimentation compte davantage que l'entraînement. fluide.training s'occupe de l'entraînement, et
           ne promet aucune perte de poids.
@@ -250,6 +272,9 @@
 </section>
 
 <style>
+  h2.second {
+    margin-top: 0.75rem;
+  }
   .bilan {
     flex: 1;
   }

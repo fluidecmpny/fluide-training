@@ -8,7 +8,9 @@ import type { ActiveSession, SessionRecord } from '../session/types';
 export const STORAGE_KEY = 'fluide:data';
 /** Where unreadable data is set aside instead of being overwritten. */
 export const CORRUPTED_KEY = 'fluide:corrupted';
-export const CURRENT_VERSION = 3;
+/** Where the stored text is copied, untouched, before it is migrated to a newer version (D-25). */
+export const PRE_MIGRATION_KEY = 'fluide:pre-migration';
+export const CURRENT_VERSION = 4;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
 export type ThemePreference = 'dark' | 'light' | 'auto';
@@ -63,6 +65,9 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     const settings = isRecord(data.settings) ? data.settings : {};
     return { ...data, version: 3, settings: { ...settings, lastExportAt: null } };
   },
+  // v3 → v4 (D-25): assessment and programme may carry an optional `secondaryGoal`; absent = none.
+  // Nothing to transform: only the version moves.
+  3: (data) => ({ ...data, version: 4 }),
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -117,7 +122,10 @@ export function load(store: KeyValueStore): LoadResult {
   const text = store.getItem(STORAGE_KEY);
   if (text === null) return { data: emptyData(), recoveredFromCorruption: false };
   try {
-    return { data: migrate(JSON.parse(text)), recoveredFromCorruption: false };
+    const parsed: unknown = JSON.parse(text);
+    // Keep the data as it was before any migration, in case a migration turns out wrong (D-25).
+    if (isRecord(parsed) && typeof parsed.version === 'number' && parsed.version < CURRENT_VERSION) store.setItem(PRE_MIGRATION_KEY, text);
+    return { data: migrate(parsed), recoveredFromCorruption: false };
   } catch {
     // Never silently lose years of history: keep the unreadable text aside.
     store.setItem(CORRUPTED_KEY, text);

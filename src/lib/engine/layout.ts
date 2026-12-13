@@ -23,15 +23,16 @@ import {
   WARMUP_SECONDS,
 } from './rules';
 import type { Block, Family, Metric, Programme, QueueSlot } from './types';
-
 /** What the layout needs from a programme. */
-export type LayoutContext = Pick<Programme, 'goal' | 'sessionMinutes' | 'states'>;
+export type LayoutContext = Pick<Programme, 'goal' | 'secondaryGoal' | 'sessionMinutes' | 'states'>;
 
 export interface LaidOutExercise {
   exerciseId: string;
   block: Block;
   /** Exercises sharing a group are alternated set by set. */
   group: number;
+  /** Done in the circuit, round by round (D-25). */
+  circuit: boolean;
   sets: number;
   restSeconds: number;
 }
@@ -39,15 +40,24 @@ export interface LaidOutExercise {
 /** Number of main exercises: the first three non-skill exercises of a session (see catalog/sessions.ts). */
 export const MAIN_EXERCISES = 3;
 
+/** A circuit always runs with the « Affinage » settings, whether it is the main goal or the second one (D-25). */
+const CIRCUIT_PARAMS = GOAL_PARAMS.toning;
+
+/** Figures keep the « Callisthénie » rest whatever the main goal: they need to be done fresh (D-25). */
+const SKILL_REST_SECONDS = GOAL_PARAMS.skills.restSeconds;
+
 interface Orderable {
   sets: number;
   restSeconds: number;
   /** Defaults to the item's own index (no superset). */
   group?: number;
+  /** Defaults to `format === 'circuit'`. */
+  circuit?: boolean;
 }
 
 /**
- * Order of execution.
+ * Order of execution. Straight sets first, then the circuit (the engine always puts the
+ * circuit exercises last, D-25).
  * - straight: group by group, in order of first appearance. Inside a group of two
  *   (superset), sets alternate: A1, B1, A2, B2... Each set is followed by its exercise's rest.
  * - circuit: one set of each exercise per round, round rest after each round.
@@ -56,35 +66,38 @@ interface Orderable {
 export function sessionOrder(
   items: readonly Orderable[],
   format: GoalParams['format'],
-  roundRestSeconds?: number,
+  roundRestSeconds: number = CIRCUIT_PARAMS.roundRestSeconds!,
 ): QueueSlot[] {
   const queue: QueueSlot[] = [];
-  if (format === 'circuit') {
-    const rounds = Math.max(0, ...items.map((p) => p.sets));
-    for (let round = 0; round < rounds; round++) {
-      items.forEach((p, exerciseIndex) => {
-        if (round >= p.sets) return;
-        queue.push({ exerciseIndex, setIndex: round, restAfter: p.restSeconds });
-      });
-      const last = queue[queue.length - 1];
-      if (last) last.restAfter = roundRestSeconds ?? last.restAfter;
-    }
-  } else {
-    const groupOf = (i: number) => items[i]!.group ?? i;
-    const done = new Set<number>();
-    items.forEach((_, i) => {
-      const group = groupOf(i);
-      if (done.has(group)) return;
-      done.add(group);
-      const members = items.map((_, j) => j).filter((j) => groupOf(j) === group);
-      const sets = Math.max(...members.map((j) => items[j]!.sets));
-      for (let setIndex = 0; setIndex < sets; setIndex++) {
-        for (const j of members) {
-          if (setIndex < items[j]!.sets) queue.push({ exerciseIndex: j, setIndex, restAfter: items[j]!.restSeconds });
-        }
+  const indices = items.map((_, i) => i);
+  const inCircuit = (i: number) => items[i]!.circuit ?? format === 'circuit';
+  const straight = indices.filter((i) => !inCircuit(i));
+  const circuit = indices.filter(inCircuit);
+
+  const groupOf = (i: number) => items[i]!.group ?? i;
+  const done = new Set<number>();
+  for (const i of straight) {
+    const group = groupOf(i);
+    if (done.has(group)) continue;
+    done.add(group);
+    const members = straight.filter((j) => groupOf(j) === group);
+    const sets = Math.max(...members.map((j) => items[j]!.sets));
+    for (let setIndex = 0; setIndex < sets; setIndex++) {
+      for (const j of members) {
+        if (setIndex < items[j]!.sets) queue.push({ exerciseIndex: j, setIndex, restAfter: items[j]!.restSeconds });
       }
-    });
+    }
   }
+
+  const rounds = Math.max(0, ...circuit.map((i) => items[i]!.sets));
+  for (let round = 0; round < rounds; round++) {
+    for (const i of circuit) {
+      if (round < items[i]!.sets) queue.push({ exerciseIndex: i, setIndex: round, restAfter: items[i]!.restSeconds });
+    }
+    const last = queue[queue.length - 1];
+    if (last) last.restAfter = roundRestSeconds;
+  }
+
   const last = queue[queue.length - 1];
   if (last) last.restAfter = 0;
   return queue;
@@ -124,45 +137,55 @@ function roundTo15(seconds: number): number {
   return Math.round(seconds / 15) * 15;
 }
 
+/**
+ * Which exercises run as a circuit (D-25): everything but the figures when the main goal is
+ * a circuit; the accessories when « Affinage » is the second goal. Figures never do.
+ */
+function circuitBlocks(ctx: LayoutContext): ReadonlySet<Block> {
+  if (GOAL_PARAMS[ctx.goal].format === 'circuit') return new Set<Block>(['main', 'accessory']);
+  if (ctx.secondaryGoal === 'toning') return new Set<Block>(['accessory']);
+  return new Set<Block>();
+}
+
 /** Minimal layout: blocks, supersets, base sets and rests. */
 export function baseLayout(ctx: LayoutContext, exerciseIds: readonly string[]): LaidOutExercise[] {
   const params = GOAL_PARAMS[ctx.goal];
+  const mainIsCircuit = params.format === 'circuit';
   const shapes = exerciseIds.map((id) => shapeOf(ctx, id));
   let nonSkill = 0;
   const blocks: Block[] = shapes.map((s) => (s.family === 'skill' ? 'skill' : nonSkill++ < MAIN_EXERCISES ? 'main' : 'accessory'));
+  const circuitSet = circuitBlocks(ctx);
+  const circuit = blocks.map((b) => circuitSet.has(b));
 
-  if (params.format === 'circuit') {
-    return exerciseIds.map((exerciseId, i) => ({
-      exerciseId,
-      block: blocks[i]!,
-      group: i,
-      sets: params.sets,
-      restSeconds: params.restSeconds,
-    }));
-  }
-
-  // Supersets: the first two main exercises when they are a pull and a push (antagonists),
-  // and the accessories two by two.
+  // Supersets (straight sets only): the first two main exercises when they are a pull and
+  // a push (antagonists), and the accessories two by two.
   const groups = exerciseIds.map((_, i) => i);
-  const mains = blocks.flatMap((b, i) => (b === 'main' ? [i] : []));
+  const mains = blocks.flatMap((b, i) => (b === 'main' && !circuit[i] ? [i] : []));
   const [m0, m1] = mains;
   if (m0 !== undefined && m1 !== undefined) {
     const families = new Set([shapes[m0]!.family, shapes[m1]!.family]);
     if (families.has('push') && families.has('pull')) groups[m1] = m0;
   }
-  const accessories = blocks.flatMap((b, i) => (b === 'accessory' ? [i] : []));
+  const accessories = blocks.flatMap((b, i) => (b === 'accessory' && !circuit[i] ? [i] : []));
   for (let k = 0; k + 1 < accessories.length; k += 2) groups[accessories[k + 1]!] = accessories[k]!;
 
   const groupSize = (g: number) => groups.filter((x) => x === g).length;
   return exerciseIds.map((exerciseId, i) => {
     const block = blocks[i]!;
-    const sets = block === 'skill' ? SKILL_SETS : block === 'main' ? params.sets : ACCESSORY_SETS;
+    if (block === 'skill') return { exerciseId, block, group: i, circuit: false, sets: SKILL_SETS, restSeconds: SKILL_REST_SECONDS };
+    if (circuit[i]) {
+      // Whole session as a circuit: the goal's rounds. Closing circuit: starts like accessories.
+      const sets = mainIsCircuit ? params.sets : ACCESSORY_SETS;
+      return { exerciseId, block, group: i, circuit: true, sets, restSeconds: CIRCUIT_PARAMS.restSeconds };
+    }
+    const sets = block === 'main' ? params.sets : ACCESSORY_SETS;
     const rest = block === 'accessory' ? Math.min(params.restSeconds, ACCESSORY_MAX_REST) : params.restSeconds;
     const paired = groupSize(groups[i]!) > 1;
     return {
       exerciseId,
       block,
       group: groups[i]!,
+      circuit: false,
       sets,
       restSeconds: paired ? Math.max(MIN_PAIRED_REST, roundTo15(rest * PAIRED_REST_SHARE)) : rest,
     };
@@ -171,9 +194,8 @@ export function baseLayout(ctx: LayoutContext, exerciseIds: readonly string[]): 
 
 /** Estimated session duration in seconds, warm-up and cool-down included. */
 export function estimateSeconds(ctx: LayoutContext, laid: readonly LaidOutExercise[]): number {
-  const params = GOAL_PARAMS[ctx.goal];
   const work = laid.map((e) => workSeconds(ctx, e.exerciseId));
-  const queue = sessionOrder(laid, params.format, params.roundRestSeconds);
+  const queue = sessionOrder(laid, 'straight', CIRCUIT_PARAMS.roundRestSeconds);
   const sets = queue.reduce((sum, slot) => sum + work[slot.exerciseIndex]! + SETUP_SECONDS + slot.restAfter, 0);
   return WARMUP_SECONDS + sets + COOLDOWN_SECONDS;
 }
@@ -185,16 +207,18 @@ export function budgetSeconds(ctx: LayoutContext): number {
 /**
  * Final layout: the base layout, shrunk if even the mandatory exercises overflow, then
  * extra sets while the estimate stays within the announced duration. Main exercises first (one extra set at most), then accessories,
- * one set at a time in turn. Circuits get extra rounds instead.
+ * one set at a time in turn. Circuit exercises grow together, one round at a time.
  */
 export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[]): LaidOutExercise[] {
   const params = GOAL_PARAMS[ctx.goal];
   const budget = budgetSeconds(ctx);
   let laid = baseLayout(ctx, exerciseIds);
+  const circuitIndices = laid.flatMap((e, i) => (e.circuit ? [i] : []));
+  const addRound = (from: LaidOutExercise[]) => from.map((e) => (e.circuit ? { ...e, sets: e.sets + 1 } : e));
 
   if (params.format === 'circuit') {
-    while (laid.length > 0 && laid[0]!.sets < MAX_CIRCUIT_ROUNDS) {
-      const next = laid.map((e) => ({ ...e, sets: e.sets + 1 }));
+    while (circuitIndices.length > 0 && laid[circuitIndices[0]!]!.sets < MAX_CIRCUIT_ROUNDS) {
+      const next = addRound(laid);
       if (estimateSeconds(ctx, next) > budget) break;
       laid = next;
     }
@@ -215,19 +239,20 @@ export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[]
     }
   }
 
+  // A growth step adds one set to one straight exercise, or one round to the whole circuit.
   const capOf = (e: LaidOutExercise) =>
     e.block === 'main' ? params.sets + EXTRA_MAIN_SETS : e.block === 'accessory' ? MAX_ACCESSORY_SETS : e.sets;
-  const growthOrder = [
-    ...laid.flatMap((e, i) => (e.block === 'main' ? [i] : [])),
-    ...laid.flatMap((e, i) => (e.block === 'accessory' ? [i] : [])),
+  const steps: number[][] = [
+    ...laid.flatMap((e, i) => (e.block === 'main' && !e.circuit ? [[i]] : [])),
+    ...laid.flatMap((e, i) => (e.block === 'accessory' && !e.circuit ? [[i]] : [])),
+    ...(circuitIndices.length > 0 ? [circuitIndices] : []),
   ];
   let changed = true;
   while (changed) {
     changed = false;
-    for (const i of growthOrder) {
-      const current = laid[i]!;
-      if (current.sets >= capOf(current)) continue;
-      const next = laid.map((e, j) => (j === i ? { ...e, sets: e.sets + 1 } : e));
+    for (const step of steps) {
+      if (step.some((i) => laid[i]!.sets >= capOf(laid[i]!))) continue;
+      const next = laid.map((e, j) => (step.includes(j) ? { ...e, sets: e.sets + 1 } : e));
       if (estimateSeconds(ctx, next) <= budget) {
         laid = next;
         changed = true;

@@ -2,7 +2,7 @@
 // so that a coach can review them in one place.
 // TODO: have these values reviewed by a qualified coach (MANDAT, garde-fous).
 
-import type { Family, Goal, Metric } from './types';
+import type { Family, Goal, Metric, Programme, SecondaryGoal } from './types';
 
 export type Range = readonly [min: number, max: number];
 
@@ -38,6 +38,15 @@ export const GOAL_PARAMS: Record<Goal, GoalParams> = {
     roundRestSeconds: 90,
   },
 };
+
+/** Names of the second goals (D-25), as shown at the bilan and on the dashboard. */
+export const SECONDARY_GOAL_LABELS: Record<SecondaryGoal, string> = { skills: 'Figures', toning: 'Circuit final' };
+
+/** « Force », or « Force + Figures » when there is a second goal. */
+export function goalsLabel(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): string {
+  const main = GOAL_PARAMS[goals.goal].label;
+  return goals.secondaryGoal ? `${main} + ${SECONDARY_GOAL_LABELS[goals.secondaryGoal]}` : main;
+}
 
 /** Figures (skill family) are trained in low reps / short holds, whatever the goal. */
 const SKILL_REP_RANGE: Range = [3, 6];

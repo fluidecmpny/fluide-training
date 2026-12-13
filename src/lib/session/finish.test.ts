@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { generateProgramme, prescribe } from '../engine';
-import { GOAL_PARAMS } from '../engine/rules';
 import { assessment } from '../engine/testFixtures';
 import type { Programme } from '../engine/types';
 import { finishSession } from './finish';
@@ -16,7 +15,7 @@ describe('finishSession', () => {
   it('applies every exercise result and records the session', () => {
     const p = programme();
     const rxs = prescribe(p, 'A');
-    let s = startSession('2026-12-05', 'A', rxs, GOAL_PARAMS[p.goal]);
+    let s = startSession('2026-12-05', 'A', rxs);
     // Hit every target exactly.
     for (const slot of s.queue) s = logSet(s, rxs[slot.exerciseIndex]!.target, 0);
 
@@ -29,7 +28,7 @@ describe('finishSession', () => {
   it('leaves out exercises never started, and counts a partial one as a miss', () => {
     const p = programme();
     const rxs = prescribe(p, 'A');
-    let s = startSession('2026-12-05', 'A', rxs, GOAL_PARAMS[p.goal]);
+    let s = startSession('2026-12-05', 'A', rxs);
     s = abandonRemaining(logSet(s, 20, 0)); // one set of the first exercise only
 
     const { programme: after, record } = finishSession(p, s);

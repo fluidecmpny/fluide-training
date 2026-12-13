@@ -2,26 +2,24 @@
 // Pure functions (time is passed in) so that the logic is testable without a DOM.
 
 import { sessionOrder } from '../engine/layout';
-import type { GoalParams } from '../engine/rules';
 import type { Prescription } from '../engine/types';
 import type { ActiveSession, SetSlot } from './types';
 
-/** Order of the sets: the engine's order (supersets alternated, circuits by rounds), so that the duration estimate matches. */
-export function buildQueue(prescriptions: readonly Prescription[], params: GoalParams): SetSlot[] {
-  return sessionOrder(prescriptions, params.format, params.roundRestSeconds);
+/** Order of the sets: the engine's order (supersets alternated, circuit by rounds, D-25), so that the duration estimate matches. */
+export function buildQueue(prescriptions: readonly Prescription[]): SetSlot[] {
+  return sessionOrder(prescriptions, 'straight');
 }
 
 export function startSession(
   date: string,
   templateId: string,
   prescriptions: readonly Prescription[],
-  params: GoalParams,
 ): ActiveSession {
   return {
     date,
     templateId,
     cursor: 0,
-    queue: buildQueue(prescriptions, params),
+    queue: buildQueue(prescriptions),
     values: prescriptions.map(() => []),
     restEndsAt: null,
   };

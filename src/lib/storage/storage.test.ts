@@ -5,6 +5,7 @@ import {
   backupStatus,
   CORRUPTED_KEY,
   CURRENT_VERSION,
+  PRE_MIGRATION_KEY,
   emptyData,
   exportFileName,
   exportJson,
@@ -129,12 +130,12 @@ describe('migration v2 → v3 (D-24)', () => {
     expect(migrate(v2Document())).toEqual({ ...fullData(), settings: { installGuideDismissed: true, theme: 'light', lastExportAt: null } });
   });
 
-  it('reads a v2 save and writes it back as v3', () => {
+  it('reads a v2 save and writes it back at the current version', () => {
     const store = memoryStore({ [STORAGE_KEY]: JSON.stringify(v2Document()) });
     const { data, recoveredFromCorruption } = load(store);
     expect(recoveredFromCorruption).toBe(false);
     save(store, data);
-    expect(JSON.parse(store.items[STORAGE_KEY]!)).toMatchObject({ version: 3, settings: { lastExportAt: null } });
+    expect(JSON.parse(store.items[STORAGE_KEY]!)).toMatchObject({ version: CURRENT_VERSION, settings: { lastExportAt: null } });
   });
 
   it('imports a v2 export file', () => {
@@ -194,5 +195,42 @@ describe('storage keys', () => {
   it('keeps the original keys across the rename', () => {
     expect(STORAGE_KEY).toBe('fluide:data');
     expect(CORRUPTED_KEY).toBe('fluide:corrupted');
+  });
+});
+
+describe('migration v3 → v4 (D-25)', () => {
+  function v3Document(): Record<string, unknown> {
+    return { ...fullData(), version: 3 };
+  }
+
+  it('keeps every stored field: a v3 programme simply has no second goal', () => {
+    const data = migrate(v3Document());
+    expect(data).toEqual(fullData());
+    expect(data.programme!.secondaryGoal).toBeUndefined();
+  });
+
+  it('keeps a second goal through export and import', () => {
+    const data = fullData();
+    const withSecond = { ...data, programme: { ...data.programme!, secondaryGoal: 'toning' as const } };
+    expect(importJson(exportJson(withSecond)).programme!.secondaryGoal).toBe('toning');
+  });
+});
+
+describe('copy before migration (D-25)', () => {
+  it('copies the stored text untouched before migrating it', () => {
+    const text = JSON.stringify({ ...fullData(), version: 3 });
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    load(store);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+
+  it('makes no copy when the data is already current', () => {
+    const store = memoryStore({ [STORAGE_KEY]: JSON.stringify(fullData()) });
+    load(store);
+    expect(store.items[PRE_MIGRATION_KEY]).toBeUndefined();
+  });
+
+  it('keeps the original key name', () => {
+    expect(PRE_MIGRATION_KEY).toBe('fluide:pre-migration');
   });
 });

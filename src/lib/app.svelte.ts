@@ -2,7 +2,6 @@
 // Screens call these methods; they never touch storage or the engine's internals.
 
 import {
-  GOAL_PARAMS,
   generateProgramme,
   nextTemplateId,
   prescribe,
@@ -103,7 +102,7 @@ export class AppState {
     const programme = this.data.programme;
     if (!programme) throw new Error('No programme');
     const templateId = nextTemplateId(programme, this.data.history.length);
-    this.data.activeSession = startSession(today, templateId, prescribe(programme, templateId), GOAL_PARAMS[programme.goal]);
+    this.data.activeSession = startSession(today, templateId, prescribe(programme, templateId));
     this.#persist();
   }
 

@@ -2,7 +2,7 @@
   // Settings tab (D-13). Holds "Refaire le bilan", moved from the home screen, the theme (D-14)
   // and the data export / import (D-22).
   import ImportBackup from '../components/ImportBackup.svelte';
-  import { GOAL_PARAMS } from '../lib/engine';
+  import { goalsLabel } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { exportBackup } from '../lib/backup';
   import type { ThemePreference } from '../lib/storage/storage';
@@ -45,7 +45,7 @@
       <h2>Programme</h2>
       <dl>
         <dt>Objectif</dt>
-        <dd>{GOAL_PARAMS[programme.goal].label}</dd>
+        <dd>{goalsLabel(programme)}</dd>
         <dt>Rythme</dt>
         <dd>{programme.sessionsPerWeek} séances / semaine</dd>
         <dt>Durée</dt>

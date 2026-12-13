@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { GOAL_PARAMS } from '../engine/rules';
 import type { Prescription } from '../engine/types';
 import { abandonRemaining, buildQueue, currentSlot, isFinished, logSet, restRemaining, skipRest, startSession } from './flow';
 
 let index = 0;
-function rx(exerciseId: string, sets: number, restSeconds: number): Prescription {
-  return { exerciseId, name: exerciseId, cue: '', metric: 'reps', sets, target: 8, rangeTop: 12, restSeconds, block: 'main', group: index++ };
+function rx(exerciseId: string, sets: number, restSeconds: number, circuit = false): Prescription {
+  return { exerciseId, name: exerciseId, cue: '', metric: 'reps', sets, target: 8, rangeTop: 12, restSeconds, block: 'main', group: index++, circuit };
 }
 
 const two = [rx('push', 2, 90), rx('legs', 2, 90)];
 
 describe('buildQueue', () => {
   it('chains every set of an exercise before the next one, with no rest at the end', () => {
-    const q = buildQueue(two, GOAL_PARAMS.hypertrophy);
+    const q = buildQueue(two);
     expect(q.map((s) => [s.exerciseIndex, s.setIndex, s.restAfter])).toEqual([
       [0, 0, 90],
       [0, 1, 90],
@@ -22,7 +21,7 @@ describe('buildQueue', () => {
   });
 
   it('runs a circuit round by round, with the round rest between rounds', () => {
-    const q = buildQueue([rx('push', 2, 30), rx('legs', 2, 30)], GOAL_PARAMS.toning);
+    const q = buildQueue([rx('push', 2, 30, true), rx('legs', 2, 30, true)]);
     expect(q.map((s) => [s.exerciseIndex, s.setIndex, s.restAfter])).toEqual([
       [0, 0, 30],
       [1, 0, 90],
@@ -35,7 +34,7 @@ describe('buildQueue', () => {
     const pull = { ...rx('pull', 3, 45), group: 0 };
     const push = { ...rx('push', 2, 45), group: 0 };
     const legs = { ...rx('legs', 2, 90), group: 2 };
-    const q = buildQueue([pull, push, legs], GOAL_PARAMS.hypertrophy);
+    const q = buildQueue([pull, push, legs]);
     expect(q.map((s) => [s.exerciseIndex, s.setIndex, s.restAfter])).toEqual([
       [0, 0, 45],
       [1, 0, 45],
@@ -48,12 +47,12 @@ describe('buildQueue', () => {
   });
 
   it('handles an empty session', () => {
-    expect(buildQueue([], GOAL_PARAMS.hypertrophy)).toEqual([]);
+    expect(buildQueue([])).toEqual([]);
   });
 });
 
 describe('session lifecycle', () => {
-  const start = () => startSession('2026-12-05', 'A', two, GOAL_PARAMS.hypertrophy);
+  const start = () => startSession('2026-12-05', 'A', two);
 
   it('logs sets in order and starts the rest', () => {
     const s = logSet(start(), 9, 1_000);

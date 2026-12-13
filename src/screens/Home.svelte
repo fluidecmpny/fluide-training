@@ -1,6 +1,6 @@
 <script lang="ts">
   // Home tab = dashboard: this week, the next session (main action), held weeks, the month.
-  import { estimatedMinutes, GOAL_PARAMS, heldWeeksStreak, monthCalendar, nextTemplateId, prescribe, weekSummary } from '../lib/engine';
+  import { estimatedMinutes, GOAL_PARAMS, goalsLabel, heldWeeksStreak, monthCalendar, nextTemplateId, prescribe, weekSummary } from '../lib/engine';
   import type { Block, Prescription } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { exportBackup } from '../lib/backup';
@@ -26,15 +26,17 @@
   const minutes = $derived(programme ? estimatedMinutes(programme, nextId) : 0);
 
   // The next session shown the way it will run (D-18): blocks in order, supersets side by side.
-  // A circuit runs round by round whatever the blocks: shown as one list.
+  // The circuit runs round by round whatever the blocks: shown as one list, last (D-25).
   const BLOCK_LABELS: Record<Block, string> = { skill: 'Figures', main: 'Bloc principal', accessory: 'Accessoires' };
+  const circuitTitle = $derived(params.format === 'circuit' ? 'Circuit' : 'Circuit final');
+  const hasCircuit = $derived(session.some((rx) => rx.circuit));
   const sections = $derived.by(() => {
-    if (params.format === 'circuit') return [{ title: 'Circuit', groups: session.map((rx) => [rx]) }];
-    const out: { block: Block; title: string; groups: Prescription[][] }[] = [];
+    const out: { key: string; title: string; groups: Prescription[][] }[] = [];
     for (const rx of session) {
-      let section = out.find((s) => s.block === rx.block);
+      const key = rx.circuit ? 'circuit' : rx.block;
+      let section = out.find((s) => s.key === key);
       if (!section) {
-        section = { block: rx.block, title: BLOCK_LABELS[rx.block], groups: [] };
+        section = { key, title: rx.circuit ? circuitTitle : BLOCK_LABELS[rx.block], groups: [] };
         out.push(section);
       }
       const group = section.groups.find((g) => g[0]!.group === rx.group);
@@ -61,7 +63,7 @@
 {#if programme}
 <section class="stack home">
   <header>
-    <p class="muted small">Objectif · {params.label}</p>
+    <p class="muted small">Objectif · {goalsLabel(programme)}</p>
     <h1>Cette semaine</h1>
   </header>
 
@@ -99,7 +101,7 @@
   {#if programme.conservative}
     <p class="notice">Mode prudent : tu as signalé une douleur. Arrête tout exercice qui la réveille.</p>
   {/if}
-  {#if programme.goal === 'toning'}
+  {#if programme.goal === 'toning' || programme.secondaryGoal === 'toning'}
     <p class="notice small">Rappel : pour affiner la silhouette, l'alimentation compte davantage que l'entraînement.</p>
   {/if}
 
@@ -129,7 +131,8 @@
       {#if params.format === 'circuit'}
         Circuit : enchaîne les exercices, {params.roundRestSeconds} s de repos entre les tours.
       {:else}
-        Environ {minutes} min, échauffement et retour au calme compris.
+        Environ {minutes} min, échauffement et retour au calme compris.{#if hasCircuit}{' '}
+          Circuit final : enchaîne les exercices, {GOAL_PARAMS.toning.roundRestSeconds} s de repos entre les tours.{/if}
       {/if}
     </p>
     <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
