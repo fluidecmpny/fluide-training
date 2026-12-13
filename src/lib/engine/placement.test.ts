@@ -99,13 +99,14 @@ describe('defaultLadderState', () => {
 });
 
 describe('startingLoadKg', () => {
-  it('takes 40% of the heaviest dumbbell, rounded down to 2 kg', () => {
+  it('takes 40% of the heaviest dumbbell, rounded down to the kilo (D-19)', () => {
     expect(startingLoadKg(20)).toBe(8);
     expect(startingLoadKg(12)).toBe(4);
+    expect(startingLoadKg(15)).toBe(6);
   });
 
-  it('never goes below one increment, nor above what is owned', () => {
-    expect(startingLoadKg(4)).toBe(2);
-    expect(startingLoadKg(1)).toBe(1);
+  it('never goes below 1 kg, nor above what is owned', () => {
+    expect(startingLoadKg(2)).toBe(1);
+    expect(startingLoadKg(0.5)).toBe(0.5);
   });
 });

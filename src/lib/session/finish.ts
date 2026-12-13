@@ -23,7 +23,7 @@ export function finishSession(programme: Programme, session: ActiveSession): Fin
   prescriptions.forEach((rx, i) => {
     const values = session.values[i] ?? [];
     if (values.length === 0) return;
-    const outcome = applyResult(updated, rx.exerciseId, values);
+    const outcome = applyResult(updated, rx.exerciseId, values, rx.sets);
     updated = outcome.programme;
     exercises.push({
       exerciseId: rx.exerciseId,

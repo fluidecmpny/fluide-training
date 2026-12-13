@@ -2,7 +2,7 @@
 // Pure: the history and "today" are passed in, never read from storage or the clock.
 
 import { getLoadedExercise, getProgression, getStep, isStepAvailable, nextAvailableStep } from './catalogQueries';
-import { LOAD_INCREMENT_KG, PROGRESS_LOOKBACK_SESSIONS, rangeFor, STUCK_AFTER_MISSES } from './rules';
+import { loadIncrementKg, PROGRESS_LOOKBACK_SESSIONS, rangeFor, STUCK_AFTER_MISSES } from './rules';
 import type { IsoDate, Metric, Programme, ProgressEvent } from './types';
 
 // Minimal shapes of the session history. The engine must not import from `session/`
@@ -186,7 +186,7 @@ export function exerciseOverview(
       target: state.target,
       rangeTop: rangeFor(programme.goal, exercise.family, 'reps')[1],
     };
-    atCeiling = load + LOAD_INCREMENT_KG > (programme.maxDumbbellKg ?? load);
+    atCeiling = load + loadIncrementKg(load) > (programme.maxDumbbellKg ?? load);
   }
 
   const atTop = state.target >= base.rangeTop;

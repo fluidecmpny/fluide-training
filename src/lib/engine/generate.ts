@@ -1,6 +1,7 @@
 // Programme generation: from a bilan to a programme.
 
 import { LOADED_EXERCISES, PROGRESSIONS } from '../catalog/catalog';
+import { SESSION_BLUEPRINTS } from '../catalog/sessions';
 import {
   getLoadedExercise,
   getProgression,
@@ -10,14 +11,9 @@ import {
   isProgressionAvailable,
   stepIndexOf,
 } from './catalogQueries';
+import { baseLayout, budgetSeconds, estimateSeconds, layoutSession, type LayoutContext } from './layout';
 import { defaultLadderState, defaultLoadedState, placeFromTest } from './placement';
-import {
-  EXERCISES_PER_SESSION,
-  GOAL_PARAMS,
-  MAX_SESSIONS_PER_WEEK,
-  MIN_SESSIONS_PER_WEEK,
-  rangeFor,
-} from './rules';
+import { MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, rangeFor } from './rules';
 import { screen } from './screening';
 import type {
   Assessment,
@@ -27,6 +23,7 @@ import type {
   Goal,
   Prescription,
   Programme,
+  SessionBlueprint,
   SessionTemplate,
 } from './types';
 
@@ -65,46 +62,54 @@ function isUnlocked(progressionId: string, states: Record<string, ExerciseState>
   return gate.stepIndex >= stepIndexOf(getProgression(unlockAt.progression), unlockAt.step);
 }
 
-function skillLadders(equipment: readonly Equipment[], states: Record<string, ExerciseState>): string[] {
-  return PROGRESSIONS.filter(
-    (p) => p.family === 'skill' && isProgressionAvailable(p, equipment) && isUnlocked(p.id, states),
-  ).map((p) => p.id);
+function isAvailable(id: string, equipment: readonly Equipment[]): boolean {
+  return isLadder(id) ? isProgressionAvailable(getProgression(id), equipment) : isLoadedAvailable(getLoadedExercise(id), equipment);
 }
 
 function loadedExercises(equipment: readonly Equipment[]): string[] {
   return LOADED_EXERCISES.filter((e) => isLoadedAvailable(e, equipment)).map((e) => e.id);
 }
 
-/**
- * Ordered candidate list, truncated to what fits the available time.
- * - skills goal: [first figure, main ladders, other figures, dumbbells]
- * - other goals: [main ladders, dumbbells]
- */
-function selectExercises(
-  goal: Goal,
-  equipment: readonly Equipment[],
-  states: Record<string, ExerciseState>,
-  limit: number,
-): string[] {
-  const main = mainLadders(equipment);
-  const loaded = loadedExercises(equipment);
-  let ordered: string[];
-  if (goal === 'skills') {
-    const [firstSkill, ...otherSkills] = skillLadders(equipment, states);
-    ordered = [...(firstSkill ? [firstSkill] : []), ...main, ...otherSkills, ...loaded];
-  } else {
-    ordered = [...main, ...loaded];
-  }
-  return ordered.slice(0, limit);
-}
+type SelectionContext = LayoutContext & Pick<Programme, 'equipment'>;
 
 /**
- * v1: one full-body template for every frequency (2 to 4 sessions a week).
- * TODO: alternate A/B templates when more exercises are available than slots,
- * so that dumbbell work is not always cut on short sessions.
+ * Fills a blueprint (D-18): each slot takes its first available, unlocked, unused choice.
+ * Skill slots only for the skills goal. Skill and main slots are always filled; an
+ * accessory enters only if the session still fits the announced duration with it.
  */
-function buildTemplates(exercises: string[]): SessionTemplate[] {
-  return [{ id: 'A', name: 'Séance complète', exercises }];
+function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
+  const chosen: string[] = [];
+  for (const slot of blueprint.slots) {
+    if (slot.block === 'skill' && ctx.goal !== 'skills') continue;
+    const pick = slot.choices.find(
+      (id) => !chosen.includes(id) && id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states)),
+    );
+    if (!pick) continue;
+    if (slot.block !== 'accessory') {
+      chosen.push(pick);
+      continue;
+    }
+    const candidate = [...chosen, pick];
+    if (estimateSeconds(ctx, baseLayout(ctx, candidate)) <= budgetSeconds(ctx)) chosen.push(pick);
+  }
+  return chosen;
+}
+
+/** One template per blueprint (A, B), each a full-body session (D-18). */
+function buildTemplates(ctx: SelectionContext): SessionTemplate[] {
+  return SESSION_BLUEPRINTS.map((bp) => ({ id: bp.id, name: bp.name, exercises: selectExercises(ctx, bp) }));
+}
+
+/** Templates alternate through the week: A, B, A, B... */
+function buildWeekPlan(templates: readonly SessionTemplate[], sessionsPerWeek: number): string[] {
+  return Array.from({ length: sessionsPerWeek }, (_, i) => templates[i % templates.length]!.id);
+}
+
+/** Template of the next session: strict alternation over the sessions done, across week boundaries. */
+export function nextTemplateId(programme: Programme, sessionsDone: number): string {
+  const { templates } = programme;
+  if (templates.length === 0) throw new Error('Programme has no template');
+  return templates[sessionsDone % templates.length]!.id;
 }
 
 function initialState(id: string, assessment: Assessment, conservative: boolean): ExerciseState {
@@ -117,8 +122,8 @@ function initialState(id: string, assessment: Assessment, conservative: boolean)
 
 /** Every exercise that could appear for this equipment, whether or not it fits the session today. */
 function allCandidates(equipment: readonly Equipment[]): string[] {
-  const skills = PROGRESSIONS.filter((p) => p.family === 'skill' && isProgressionAvailable(p, equipment)).map((p) => p.id);
-  return [...mainLadders(equipment), ...skills, ...loadedExercises(equipment)];
+  const ladders = PROGRESSIONS.filter((p) => isProgressionAvailable(p, equipment)).map((p) => p.id);
+  return [...ladders, ...loadedExercises(equipment)];
 }
 
 export function generateProgramme(assessment: Assessment): GenerationResult {
@@ -134,9 +139,12 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
     states[id] = initialState(id, assessment, conservative);
   }
 
-  const limit = EXERCISES_PER_SESSION[assessment.sessionMinutes];
-  const exercises = selectExercises(assessment.goal, assessment.equipment, states, limit);
-  const templates = buildTemplates(exercises);
+  const templates = buildTemplates({
+    goal: assessment.goal,
+    sessionMinutes: assessment.sessionMinutes,
+    equipment: assessment.equipment,
+    states,
+  });
 
   return {
     status: 'ok',
@@ -150,7 +158,7 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
       ...(assessment.maxDumbbellKg !== undefined ? { maxDumbbellKg: assessment.maxDumbbellKg } : {}),
       conservative,
       templates,
-      weekPlan: Array.from({ length: assessment.sessionsPerWeek }, () => templates[0]!.id),
+      weekPlan: buildWeekPlan(templates, assessment.sessionsPerWeek),
       states,
     },
   };
@@ -158,47 +166,68 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
 
 /** Recomputes the session content, e.g. after a rung unlocked a new ladder. */
 export function refreshTemplates(programme: Programme): Programme {
-  const limit = EXERCISES_PER_SESSION[programme.sessionMinutes];
-  const exercises = selectExercises(programme.goal, programme.equipment, programme.states, limit);
-  return { ...programme, templates: buildTemplates(exercises) };
+  return { ...programme, templates: buildTemplates(programme) };
 }
 
-/** What the session screen shows for a template. */
+/**
+ * Brings a programme made by an earlier version of the engine up to date, without changing
+ * the stored shape: states for exercises added to the catalog since (bottom rung, or the
+ * default load), templates rebuilt (A/B), week plan alternated. Progress already made is kept.
+ * Must not run during a session: the session queue is indexed on the templates.
+ */
+export function syncProgramme(programme: Programme): Programme {
+  const states = { ...programme.states };
+  for (const id of allCandidates(programme.equipment)) {
+    if (states[id]) continue;
+    states[id] = isLadder(id)
+      ? defaultLadderState(id, programme.goal, programme.equipment)
+      : defaultLoadedState(id, programme.goal, programme.maxDumbbellKg ?? 0);
+  }
+  const templates = buildTemplates({ ...programme, states });
+  return { ...programme, states, templates, weekPlan: buildWeekPlan(templates, programme.sessionsPerWeek) };
+}
+
+/** What the session screen shows for a template: exercises in order, with sets, rest and superset group. */
 export function prescribe(programme: Programme, templateId: string): Prescription[] {
   const template = programme.templates.find((t) => t.id === templateId);
   if (!template) throw new Error(`Unknown template: ${templateId}`);
-  const params = GOAL_PARAMS[programme.goal];
 
-  return template.exercises.map((id) => {
-    const state = programme.states[id];
-    if (!state) throw new Error(`Missing state for ${id}`);
+  return layoutSession(programme, template.exercises).map((laid) => {
+    const id = laid.exerciseId;
+    const state = programme.states[id]!;
+    const common = { exerciseId: id, sets: laid.sets, restSeconds: laid.restSeconds, block: laid.block, group: laid.group };
     if (state.kind === 'ladder') {
       const progression = getProgression(id);
       const step = getStep(progression, state.stepIndex);
       return {
-        exerciseId: id,
+        ...common,
         name: step.name,
         cue: step.cue,
         metric: step.metric,
-        sets: params.sets,
         target: state.target,
         rangeTop: rangeFor(programme.goal, progression.family, step.metric)[1],
-        restSeconds: params.restSeconds,
+        ...(step.perSide ? { perSide: true } : {}),
       };
     }
     const exercise = getLoadedExercise(id);
     return {
-      exerciseId: id,
+      ...common,
       name: exercise.name,
       cue: exercise.cue,
       metric: 'reps' as const,
-      sets: params.sets,
       target: state.target,
       rangeTop: rangeFor(programme.goal, exercise.family, 'reps')[1],
       ...(state.loadKg !== undefined ? { loadKg: state.loadKg } : {}),
-      restSeconds: params.restSeconds,
+      ...(exercise.perSide ? { perSide: true } : {}),
     };
   });
+}
+
+/** Estimated duration of a template, in whole minutes, warm-up and cool-down included. */
+export function estimatedMinutes(programme: Programme, templateId: string): number {
+  const template = programme.templates.find((t) => t.id === templateId);
+  if (!template) throw new Error(`Unknown template: ${templateId}`);
+  return Math.round(estimateSeconds(programme, layoutSession(programme, template.exercises)) / 60);
 }
 
 export interface TestOption {

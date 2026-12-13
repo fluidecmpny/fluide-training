@@ -108,9 +108,15 @@ describe('applyResult — ladders', () => {
       stepIndex: idx('pull_bar', 'chinup'),
       target: 8,
     });
-    expect(base.templates[0]!.exercises).not.toContain('muscle_up');
-    const { programme: p } = applyResult(base, 'pull_bar', [8, 8, 8, 8]); // skills: 4 sets, 5-8 reps
-    expect(p.templates[0]!.exercises).toContain('muscle_up');
+    expect(base.templates.flatMap((x) => x.exercises)).not.toContain('muscle_up');
+    const { programme: p } = applyResult(base, 'pull_bar', [8, 8, 8]); // skills: 3 sets, 5-8 reps
+    expect(p.templates.flatMap((x) => x.exercises)).toContain('muscle_up');
+  });
+
+  it('judges completeness against the sets prescribed this session', () => {
+    const base = withState(programme(), 'push', { target: 8 });
+    expect(applyResult(base, 'push', [9, 9], 2).event).toBe('target_up');
+    expect(applyResult(base, 'push', [9, 9], 3).event).toBe('hold');
   });
 
   it('rejects negative or non-finite values', () => {
@@ -126,11 +132,16 @@ describe('applyResult — ladders', () => {
 describe('applyResult — dumbbells', () => {
   const dumbbells = () => programme({ equipment: ['dumbbells'], maxDumbbellKg: 12, sessionMinutes: 60 });
 
-  it('adds 2 kg and resets reps to the range bottom at the range top', () => {
+  it('adds 1 kg under 20 kg and resets reps to the range bottom at the range top (D-19)', () => {
     const base = withState(dumbbells(), 'overhead_press', { target: 12, loadKg: 6 });
     const { programme: p, event } = applyResult(base, 'overhead_press', [12, 12, 12]);
     expect(event).toBe('load_up');
-    expect(p.states['overhead_press']).toMatchObject({ loadKg: 8, target: 8 });
+    expect(p.states['overhead_press']).toMatchObject({ loadKg: 7, target: 8 });
+  });
+
+  it('adds 2 kg from 20 kg', () => {
+    const heavy = withState(programme({ equipment: ['dumbbells'], maxDumbbellKg: 30 }), 'overhead_press', { target: 12, loadKg: 20 });
+    expect(applyResult(heavy, 'overhead_press', [12, 12, 12]).programme.states['overhead_press']!.loadKg).toBe(22);
   });
 
   it('reports maxed when the next load exceeds the heaviest dumbbell owned', () => {
@@ -145,6 +156,6 @@ describe('applyResult — dumbbells', () => {
     let event = '';
     for (let i = 0; i < 3; i++) ({ programme: p, event } = applyResult(p, 'overhead_press', [7, 6, 5]));
     expect(event).toBe('deload');
-    expect(p.states['overhead_press']!.loadKg).toBe(6);
+    expect(p.states['overhead_press']!.loadKg).toBe(7);
   });
 });

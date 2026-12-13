@@ -5,7 +5,7 @@ import { refreshTemplates } from './generate';
 import {
   DELOAD_INCREMENTS,
   GOAL_PARAMS,
-  LOAD_INCREMENT_KG,
+  loadIncrementKg,
   MISSES_BEFORE_DELOAD,
   rangeFor,
   type Range,
@@ -38,11 +38,11 @@ function deloadedTarget(target: number, metric: Metric, range: Range): number {
   return Math.max(range[0], target - DELOAD_INCREMENTS * targetIncrement(metric));
 }
 
-function ladderOutcome(programme: Programme, state: ExerciseState, values: readonly number[]): [ExerciseState, ProgressEvent] {
+function ladderOutcome(programme: Programme, state: ExerciseState, values: readonly number[], sets: number): [ExerciseState, ProgressEvent] {
   const progression = getProgression(state.exerciseId);
   const metric = getStep(progression, state.stepIndex).metric;
   const range = rangeFor(programme.goal, progression.family, metric);
-  const { hitTop, hitTarget } = judge(values, GOAL_PARAMS[programme.goal].sets, state.target, range);
+  const { hitTop, hitTarget } = judge(values, sets, state.target, range);
   const rangeBottomAt = (index: number) => rangeFor(programme.goal, progression.family, getStep(progression, index).metric)[0];
 
   if (hitTop) {
@@ -66,16 +66,17 @@ function ladderOutcome(programme: Programme, state: ExerciseState, values: reado
   return [{ ...state, stepIndex: previous, target: rangeBottomAt(previous), misses: 0 }, 'step_down'];
 }
 
-function loadedOutcome(programme: Programme, state: ExerciseState, values: readonly number[]): [ExerciseState, ProgressEvent] {
+function loadedOutcome(programme: Programme, state: ExerciseState, values: readonly number[], sets: number): [ExerciseState, ProgressEvent] {
   const exercise = getLoadedExercise(state.exerciseId);
   const range = rangeFor(programme.goal, exercise.family, 'reps');
-  const { hitTop, hitTarget } = judge(values, GOAL_PARAMS[programme.goal].sets, state.target, range);
+  const { hitTop, hitTarget } = judge(values, sets, state.target, range);
   const load = state.loadKg ?? 0;
   const maxLoad = programme.maxDumbbellKg ?? load;
 
   if (hitTop) {
-    if (load + LOAD_INCREMENT_KG > maxLoad) return [{ ...state, target: range[1], misses: 0 }, 'maxed'];
-    return [{ ...state, loadKg: load + LOAD_INCREMENT_KG, target: range[0], misses: 0 }, 'load_up'];
+    const heavier = load + loadIncrementKg(load);
+    if (heavier > maxLoad) return [{ ...state, target: range[1], misses: 0 }, 'maxed'];
+    return [{ ...state, loadKg: heavier, target: range[0], misses: 0 }, 'load_up'];
   }
   if (hitTarget) {
     return [{ ...state, target: Math.min(range[1], state.target + 1), misses: 0 }, 'target_up'];
@@ -86,23 +87,29 @@ function loadedOutcome(programme: Programme, state: ExerciseState, values: reado
   if (state.target > range[0]) {
     return [{ ...state, target: deloadedTarget(state.target, 'reps', range), misses: 0 }, 'deload'];
   }
-  const lighter = load - LOAD_INCREMENT_KG;
-  if (lighter < LOAD_INCREMENT_KG) return [{ ...state, misses: 0 }, 'hold'];
+  const lighter = load - loadIncrementKg(load - 1);
+  if (lighter < 1) return [{ ...state, misses: 0 }, 'hold'];
   return [{ ...state, loadKg: lighter, misses: 0 }, 'deload'];
 }
 
 /**
  * Applies one exercise's session result.
  * `values` = reps (or seconds) achieved on each set, in order. Fewer sets than
- * prescribed counts as a missed target.
+ * prescribed counts as a missed target. `sets` = sets prescribed this session (it varies
+ * with the exercise's block and the time available, D-18); defaults to the goal's sets.
  */
-export function applyResult(programme: Programme, exerciseId: string, values: readonly number[]): ProgressOutcome {
+export function applyResult(
+  programme: Programme,
+  exerciseId: string,
+  values: readonly number[],
+  sets: number = GOAL_PARAMS[programme.goal].sets,
+): ProgressOutcome {
   const state = programme.states[exerciseId];
   if (!state) throw new Error(`No state for exercise ${exerciseId}`);
   if (values.some((v) => !Number.isFinite(v) || v < 0)) throw new Error('Set values must be finite and non-negative');
 
   const [nextState, event] =
-    state.kind === 'ladder' ? ladderOutcome(programme, state, values) : loadedOutcome(programme, state, values);
+    state.kind === 'ladder' ? ladderOutcome(programme, state, values, sets) : loadedOutcome(programme, state, values, sets);
 
   const updated: Programme = { ...programme, states: { ...programme.states, [exerciseId]: nextState } };
   // A rung change can unlock (or re-lock) a ladder, e.g. muscle-up after strict pull-ups.

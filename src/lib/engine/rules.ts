@@ -21,10 +21,13 @@ export interface GoalParams {
 }
 
 export const GOAL_PARAMS: Record<Goal, GoalParams> = {
-  strength: { label: 'Force', sets: 4, repRange: [4, 8], holdRange: [10, 20], restSeconds: 150, format: 'straight' },
+  // Sets and rests checked against ACSM 2026 (« at least two sets per exercise », 2-3 sets for
+  // strength) and the ACSM 2009 abstract (heavy loads: 3-5 min; hypertrophy: 1-2 min;
+  // endurance: < 90 s). D-19.
+  strength: { label: 'Force', sets: 3, repRange: [4, 8], holdRange: [10, 20], restSeconds: 180, format: 'straight' },
   hypertrophy: { label: 'Prise de muscle', sets: 3, repRange: [8, 12], holdRange: [20, 40], restSeconds: 90, format: 'straight' },
   endurance: { label: 'Endurance', sets: 3, repRange: [15, 25], holdRange: [30, 60], restSeconds: 45, format: 'straight' },
-  skills: { label: 'Callisthénie', sets: 4, repRange: [5, 8], holdRange: [10, 30], restSeconds: 120, format: 'straight' },
+  skills: { label: 'Callisthénie', sets: 3, repRange: [5, 8], holdRange: [10, 30], restSeconds: 120, format: 'straight' },
   toning: {
     label: 'Affinage silhouette',
     sets: 3,
@@ -64,8 +67,14 @@ export const MISSES_BEFORE_DELOAD = 3;
 /** Deload size, in target increments. */
 export const DELOAD_INCREMENTS = 2;
 
-/** Dumbbell load increment, per hand, in kg. */
-export const LOAD_INCREMENT_KG = 2;
+/**
+ * Dumbbell load increment, per hand, in kg (D-19). ACSM 2009 advises +2-10 %; home dumbbells
+ * rarely step below 1 kg, so light loads progress by 1 kg (above 10 % under 10 kg) and
+ * loads from 20 kg by 2 kg.
+ */
+export function loadIncrementKg(loadKg: number): number {
+  return loadKg < 20 ? 1 : 2;
+}
 
 /** Default starting load: this share of the heaviest dumbbell owned. */
 export const START_LOAD_SHARE = 0.4;
@@ -73,7 +82,10 @@ export const START_LOAD_SHARE = 0.4;
 /** Weeks between two re-tests. */
 export const RETEST_EVERY_WEEKS = 6;
 
-/** Max exercises per session, by available time. */
+/**
+ * Max exercises per session, by available time.
+ * TODO: unused since D-18 (the session is now filled by estimated duration); remove with fluideadmin's approval.
+ */
 export const EXERCISES_PER_SESSION: Record<30 | 45 | 60, number> = { 30: 4, 45: 5, 60: 6 };
 
 /** Sessions per week accepted by the generator. */
@@ -87,3 +99,41 @@ export const STUCK_AFTER_MISSES = 2;
 
 /** An exercise counts as progressing if it moved up in one of its last N sessions. */
 export const PROGRESS_LOOKBACK_SESSIONS = 3;
+
+// Session anatomy and duration model (D-18). Proposed by Claude in S05, not reviewed by a coach.
+
+/** Shown on every set: ACSM 2026, « a target of 2–3 repetitions in reserve »; failure is not needed. */
+export const EFFORT_CUE = 'Arrête-toi quand il te reste 2 répétitions en réserve.';
+
+/** Warm-up and cool-down durations, counted in the session time (coaching practice, not sourced). */
+export const WARMUP_SECONDS = 360;
+export const COOLDOWN_SECONDS = 180;
+
+/** Time per repetition: ACSM 2009, moderate velocity « 1-2 s CON; 1-2 s ECC ». */
+export const SECONDS_PER_REP = 3;
+
+/** Getting into position, changing station, writing down the set. */
+export const SETUP_SECONDS = 15;
+
+/** Sets for skill work (figures), done first, fresh. */
+export const SKILL_SETS = 4;
+
+/** Floor when a session must shrink to fit: ACSM 2026, « at least two sets per exercise ». */
+export const MIN_SETS = 2;
+
+/** Accessory sets: ACSM 2026, « at least two sets per exercise ». Topped up to the max if time allows. */
+export const ACCESSORY_SETS = 2;
+export const MAX_ACCESSORY_SETS = 3;
+
+/** Main exercises can get one set above the goal's sets if time allows. */
+export const EXTRA_MAIN_SETS = 1;
+
+/** Accessories are lighter work: their rest is capped. */
+export const ACCESSORY_MAX_REST = 90;
+
+/** In a superset, each exercise is followed by half the rest: each muscle still rests the full time plus the other set. */
+export const PAIRED_REST_SHARE = 0.5;
+export const MIN_PAIRED_REST = 30;
+
+/** Circuit rounds can be topped up to this many if time allows. */
+export const MAX_CIRCUIT_ROUNDS = 4;

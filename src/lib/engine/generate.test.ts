@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { generateProgramme, prescribe, testOptions } from './generate';
+import { estimatedMinutes, generateProgramme, nextTemplateId, prescribe, syncProgramme, testOptions } from './generate';
 import { assessment, NO_RISK } from './testFixtures';
-import type { Assessment, Programme } from './types';
+import { GOAL_PARAMS } from './rules';
+import type { Assessment, Equipment, Goal, Programme } from './types';
+
+function allExercises(p: Programme): string[] {
+  return p.templates.flatMap((x) => x.exercises);
+}
 
 function ok(a: Assessment): Programme {
   const result = generateProgramme(a);
@@ -10,37 +15,57 @@ function ok(a: Assessment): Programme {
 }
 
 describe('generateProgramme', () => {
-  it('builds a full-body bodyweight session with table rows when there is no bar', () => {
+  it('builds two full-body templates A/B, alternated through the week (D-18)', () => {
     const p = ok(assessment());
-    expect(p.templates).toHaveLength(1);
-    expect(p.templates[0]!.exercises).toEqual(['push', 'pull_row', 'legs', 'core']);
-    expect(p.weekPlan).toEqual(['A', 'A', 'A']);
+    expect(p.templates.map((x) => x.id)).toEqual(['A', 'B']);
+    expect(p.weekPlan).toEqual(['A', 'B', 'A']);
   });
 
-  it('prefers bar pull-ups when a bar is owned', () => {
+  it('opens A with pull + push + squat and B with pull + push + hip hinge', () => {
     const p = ok(assessment({ equipment: ['pullup_bar'] }));
-    expect(p.templates[0]!.exercises).toContain('pull_bar');
-    expect(p.templates[0]!.exercises).not.toContain('pull_row');
+    expect(p.templates[0]!.exercises.slice(0, 3)).toEqual(['pull_bar', 'push', 'legs']);
+    expect(p.templates[1]!.exercises.slice(0, 3)).toEqual(['pull_row', 'push', 'hinge']);
   });
 
-  it('adds dumbbell work when time allows, alternating families', () => {
-    const p = ok(assessment({ equipment: ['pullup_bar', 'dumbbells'], maxDumbbellKg: 20, sessionMinutes: 60 }));
-    expect(p.templates[0]!.exercises).toEqual(['push', 'pull_bar', 'legs', 'core', 'overhead_press', 'dumbbell_row']);
+  it('keeps horizontal pulling in the week when a bar is owned', () => {
+    const p = ok(assessment({ equipment: ['pullup_bar'] }));
+    expect(allExercises(p)).toContain('pull_row');
+    expect(allExercises(p)).toContain('pull_bar');
   });
 
-  it('cuts the session to the available time', () => {
-    const p = ok(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20, sessionMinutes: 30 }));
-    expect(p.templates[0]!.exercises).toHaveLength(4);
+  it('falls back to table rows when there is no bar', () => {
+    const p = ok(assessment());
+    expect(p.templates[0]!.exercises[0]).toBe('pull_row');
   });
 
-  it('puts the first figure first for the skills goal', () => {
+  it('prefers the dumbbell hip hinge as a main exercise when dumbbells are owned', () => {
+    const p = ok(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20 }));
+    expect(p.templates[1]!.exercises[2]).toBe('dumbbell_rdl');
+  });
+
+  it('only offers vertical pushing once knee push-ups are reached', () => {
+    const beginner = ok(assessment({ sessionMinutes: 60 }));
+    expect(allExercises(beginner)).not.toContain('push_vertical');
+    const trained = ok(assessment({ sessionMinutes: 60, tests: [{ progressionId: 'push', stepId: 'pushup', max: 10 }] }));
+    expect(trained.templates[1]!.exercises[1]).toBe('push_vertical');
+  });
+
+  it('adds more exercises when more time is available', () => {
+    const short = ok(assessment({ equipment: ['pullup_bar', 'dumbbells'], maxDumbbellKg: 20, sessionMinutes: 30 }));
+    const long = ok(assessment({ equipment: ['pullup_bar', 'dumbbells'], maxDumbbellKg: 20, sessionMinutes: 60 }));
+    expect(long.templates[0]!.exercises.length).toBeGreaterThan(short.templates[0]!.exercises.length);
+  });
+
+  it('puts a figure first in both templates for the skills goal, and none for other goals', () => {
     const p = ok(assessment({ goal: 'skills', sessionMinutes: 60 }));
     expect(p.templates[0]!.exercises[0]).toBe('handstand');
+    expect(p.templates[1]!.exercises[0]).toBe('l_sit');
+    expect(allExercises(ok(assessment({ sessionMinutes: 60 })))).not.toContain('handstand');
   });
 
   it('keeps the muscle-up locked until strict pull-ups are reached', () => {
     const locked = ok(assessment({ goal: 'skills', equipment: ['pullup_bar'], sessionMinutes: 60 }));
-    expect(locked.templates[0]!.exercises).not.toContain('muscle_up');
+    expect(allExercises(locked)).not.toContain('muscle_up');
 
     const unlocked = ok(
       assessment({
@@ -50,7 +75,7 @@ describe('generateProgramme', () => {
         tests: [{ progressionId: 'pull_bar', stepId: 'pullup', max: 6 }],
       }),
     );
-    expect(unlocked.templates[0]!.exercises).toContain('muscle_up');
+    expect(unlocked.templates[1]!.exercises[0]).toBe('muscle_up');
   });
 
   it('creates a state for every candidate, including exercises not in the session yet', () => {
@@ -100,13 +125,33 @@ describe('generateProgramme', () => {
 });
 
 describe('prescribe', () => {
-  it('describes each exercise with sets, target, range top and rest', () => {
+  it('describes each exercise with block, sets, target, range top and rest', () => {
     const p = ok(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20, sessionMinutes: 60 }));
-    const session = prescribe(p, 'A');
-    const push = session.find((x) => x.exerciseId === 'push')!;
-    expect(push).toMatchObject({ name: 'Pompes murales', metric: 'reps', sets: 3, target: 8, rangeTop: 12, restSeconds: 90 });
-    const press = session.find((x) => x.exerciseId === 'overhead_press')!;
-    expect(press.loadKg).toBe(8);
+    const push = prescribe(p, 'A').find((x) => x.exerciseId === 'push')!;
+    expect(push).toMatchObject({ name: 'Pompes murales', metric: 'reps', block: 'main', target: 8, rangeTop: 12 });
+    expect(push.sets).toBeGreaterThanOrEqual(GOAL_PARAMS.hypertrophy.sets);
+    const press = prescribe(p, 'B').find((x) => x.exerciseId === 'overhead_press')!;
+    expect(press).toMatchObject({ block: 'accessory', loadKg: 8 });
+  });
+
+  it('pairs the main pull and push in a superset with half the rest; the third main exercise rests fully', () => {
+    const [pull, push, legs] = prescribe(ok(assessment({ goal: 'strength' })), 'A');
+    expect(pull!.group).toBe(push!.group);
+    expect(legs!.group).not.toBe(pull!.group);
+    expect(pull!.restSeconds).toBe(GOAL_PARAMS.strength.restSeconds / 2);
+    expect(legs!.restSeconds).toBe(GOAL_PARAMS.strength.restSeconds);
+  });
+
+  it('gives accessories at least two sets (ACSM 2026)', () => {
+    const p = ok(assessment({ equipment: ['pullup_bar', 'bands', 'dumbbells'], maxDumbbellKg: 20, sessionMinutes: 60 }));
+    for (const id of ['A', 'B']) {
+      for (const rx of prescribe(p, id)) expect(rx.sets, rx.exerciseId).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('marks per-side exercises', () => {
+    const p = ok(assessment({ tests: [{ progressionId: 'legs', stepId: 'bulgarian_split_squat', max: 10 }] }));
+    expect(prescribe(p, 'A').find((x) => x.exerciseId === 'legs')!.perSide).toBe(true);
   });
 
   it('gives holds in seconds for the core ladder', () => {
@@ -124,6 +169,78 @@ describe('prescribe', () => {
   });
 });
 
+describe('estimated duration (D-18)', () => {
+  const goals: Goal[] = ['strength', 'hypertrophy', 'endurance', 'skills', 'toning'];
+  const kits: Equipment[][] = [[], ['pullup_bar'], ['pullup_bar', 'bands', 'dumbbells']];
+  const minutes = [30, 45, 60] as const;
+  const cases = kits.flatMap((kit) => goals.flatMap((goal) => minutes.map((m) => ({ kit, goal, m }))));
+
+  it.each(cases)('never exceeds the announced time ($goal, $m min, [$kit])', ({ kit, goal, m }) => {
+    const p = ok(assessment({ goal, equipment: kit, sessionMinutes: m, maxDumbbellKg: 20 }));
+    for (const t of p.templates) expect(estimatedMinutes(p, t.id), t.id).toBeLessThanOrEqual(m);
+  });
+
+  it.each(cases.filter((c) => c.m < 60 || c.kit.length === 3))(
+    'fills at least 85 % of the announced time ($goal, $m min, [$kit])',
+    ({ kit, goal, m }) => {
+      const p = ok(assessment({ goal, equipment: kit, sessionMinutes: m, maxDumbbellKg: 20 }));
+      for (const t of p.templates) expect(estimatedMinutes(p, t.id), t.id).toBeGreaterThanOrEqual(0.85 * m);
+    },
+  );
+
+  it('reaches ACSM 2026 hypertrophy volume (≥ 10 sets a week) for pushing, pulling and legs at 3 × 45 min', () => {
+    const p = ok(assessment({ goal: 'hypertrophy', sessionMinutes: 45, sessionsPerWeek: 3 }));
+    const family: Record<string, string> = { pull_row: 'pull', pull_bar: 'pull', push: 'push', legs: 'legs', hinge: 'legs' };
+    const weekly: Record<string, number> = {};
+    for (const id of p.weekPlan) {
+      for (const rx of prescribe(p, id)) {
+        const f = family[rx.exerciseId];
+        if (f) weekly[f] = (weekly[f] ?? 0) + rx.sets;
+      }
+    }
+    expect(weekly['push']).toBeGreaterThanOrEqual(10);
+    expect(weekly['pull']).toBeGreaterThanOrEqual(10);
+    expect(weekly['legs']).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe('nextTemplateId', () => {
+  it('alternates strictly, across week boundaries', () => {
+    const p = ok(assessment({ sessionsPerWeek: 3 }));
+    expect([0, 1, 2, 3, 4].map((n) => nextTemplateId(p, n))).toEqual(['A', 'B', 'A', 'B', 'A']);
+  });
+});
+
+describe('syncProgramme', () => {
+  it('brings a programme from the first engine up to A/B, keeping progress', () => {
+    const current = ok(assessment({ equipment: ['pullup_bar'] }));
+    // Shape stored by the S01-S04 engine: one template, four exercises, states for those only.
+    const legacy: Programme = {
+      ...current,
+      templates: [{ id: 'A', name: 'Séance complète', exercises: ['push', 'pull_bar', 'legs', 'core'] }],
+      weekPlan: ['A', 'A', 'A'],
+      states: {
+        push: { ...current.states['push']!, stepIndex: 3, target: 10 },
+        pull_bar: current.states['pull_bar']!,
+        pull_row: current.states['pull_row']!,
+        legs: current.states['legs']!,
+        core: current.states['core']!,
+      },
+    };
+    const synced = syncProgramme(legacy);
+    expect(synced.templates.map((x) => x.id)).toEqual(['A', 'B']);
+    expect(synced.weekPlan).toEqual(['A', 'B', 'A']);
+    expect(synced.states['push']).toMatchObject({ stepIndex: 3, target: 10 });
+    expect(synced.states['hinge']).toBeDefined();
+    expect(synced.templates[1]!.exercises).toContain('push_vertical'); // unlocked by the push-ups already reached
+  });
+
+  it('is idempotent on a current programme', () => {
+    const p = ok(assessment({ equipment: ['pullup_bar', 'bands'] }));
+    expect(syncProgramme(p)).toEqual(p);
+  });
+});
+
 describe('testOptions', () => {
   it('offers one ladder per main family, without rungs needing missing equipment', () => {
     const options = testOptions('hypertrophy', ['pullup_bar']);
@@ -136,5 +253,14 @@ describe('testOptions', () => {
     const ids = testOptions('skills', ['pullup_bar']).map((o) => o.progressionId);
     expect(ids).toContain('handstand');
     expect(ids).not.toContain('muscle_up');
+  });
+});
+
+describe('warm-up and cool-down', () => {
+  it('always includes general drills, and wrists only when hands bear weight', async () => {
+    const { warmupFor } = await import('./warmup');
+    expect(warmupFor(['legs', 'hinge']).map((d) => d.area)).not.toContain('wrists');
+    expect(warmupFor(['push']).map((d) => d.area)).toContain('wrists');
+    expect(warmupFor(['core']).every((d) => d.area === 'general')).toBe(true);
   });
 });

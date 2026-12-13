@@ -1,16 +1,9 @@
 // Types for an in-progress or finished training session.
 
-import type { IsoDate, Metric, ProgressEvent } from '../engine/types';
+import type { IsoDate, Metric, ProgressEvent, QueueSlot } from '../engine/types';
 
-/** One set slot in the session queue. */
-export interface SetSlot {
-  /** Index in the prescription list. */
-  exerciseIndex: number;
-  /** 0-based set (or round, for a circuit) number. */
-  setIndex: number;
-  /** Rest after this set, in seconds (0 = none, e.g. last set of the session). */
-  restAfter: number;
-}
+/** One set slot in the session queue (same shape as stored since v1). */
+export type SetSlot = QueueSlot;
 
 /** A session being performed. Persisted so that a reload resumes it. */
 export interface ActiveSession {

@@ -1,5 +1,7 @@
 // Exercise catalog: DATA, not logic (CLAUDE.md, D-04).
 // Adding a rung or an exercise must never require touching the engine.
+// The user's level is stored as a rung INDEX: existing ladders only grow at the end,
+// never in the middle (D-19). A new movement = a new ladder.
 // UI-facing strings are in French on purpose (D-07).
 //
 // TODO: have these ladders reviewed by a qualified coach (MANDAT, garde-fous).
@@ -57,10 +59,10 @@ export const PROGRESSIONS: Progression[] = [
     steps: [
       { id: 'assisted_squat', name: 'Squat assisté', metric: 'reps', cue: 'Tenir un support, descendre en contrôlant.' },
       { id: 'squat', name: 'Squat', metric: 'reps', cue: 'Talons au sol, genoux dans l’axe des pieds.' },
-      { id: 'lunge', name: 'Fentes alternées', metric: 'reps', cue: 'Reps par jambe. Genou arrière qui frôle le sol.' },
-      { id: 'bulgarian_split_squat', name: 'Squat bulgare', metric: 'reps', cue: 'Reps par jambe. Pied arrière sur une chaise.' },
-      { id: 'assisted_pistol', name: 'Pistol squat assisté', metric: 'reps', cue: 'Reps par jambe. Tenir un support, jambe libre tendue.' },
-      { id: 'pistol_squat', name: 'Pistol squat', metric: 'reps', cue: 'Reps par jambe. Sur une jambe, descente contrôlée.' },
+      { id: 'lunge', perSide: true, name: 'Fentes alternées', metric: 'reps', cue: 'Reps par jambe. Genou arrière qui frôle le sol.' },
+      { id: 'bulgarian_split_squat', perSide: true, name: 'Squat bulgare', metric: 'reps', cue: 'Reps par jambe. Pied arrière sur une chaise.' },
+      { id: 'assisted_pistol', perSide: true, name: 'Pistol squat assisté', metric: 'reps', cue: 'Reps par jambe. Tenir un support, jambe libre tendue.' },
+      { id: 'pistol_squat', perSide: true, name: 'Pistol squat', metric: 'reps', cue: 'Reps par jambe. Sur une jambe, descente contrôlée.' },
     ],
   },
   {
@@ -98,11 +100,99 @@ export const PROGRESSIONS: Progression[] = [
       { id: 'muscle_up', name: 'Muscle-up', metric: 'reps', cue: 'Tirage explosif puis bascule des poignets.' },
     ],
   },
+  // --- Added in S05 (D-19) ---------------------------------------------------
+  {
+    id: 'hinge',
+    family: 'legs',
+    name: 'Charnière de hanche',
+    steps: [
+      { id: 'glute_bridge', name: 'Pont fessier', metric: 'reps', cue: 'Sur le dos, pieds à plat, monter le bassin en serrant les fessiers.' },
+      { id: 'single_leg_glute_bridge', name: 'Pont fessier une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une jambe tendue en l’air, bassin de niveau.' },
+      { id: 'single_leg_hip_thrust', name: 'Hip thrust une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Haut du dos sur un canapé, monter jusqu’à l’alignement épaule-genou.' },
+      { id: 'sliding_leg_curl', name: 'Leg curl glissé', metric: 'reps', cue: 'Talons sur une serviette, sol lisse. Bassin haut, ramener les talons vers les fesses.' },
+      { id: 'single_leg_sliding_leg_curl', name: 'Leg curl glissé une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Bassin haut tout du long.' },
+      { id: 'nordic_negative', name: 'Nordic négatif', metric: 'reps', cue: 'Pieds calés sous un meuble lourd. Descendre le buste le plus lentement possible, mains prêtes à amortir.' },
+    ],
+  },
+  {
+    id: 'push_vertical',
+    family: 'push',
+    name: 'Poussée verticale',
+    unlockAt: { progression: 'push', step: 'knee_pushup' },
+    steps: [
+      { id: 'pike_pushup', name: 'Pompes piquées', metric: 'reps', cue: 'Hanches hautes, la tête descend devant les mains.' },
+      { id: 'elevated_pike_pushup', name: 'Pompes piquées pieds surélevés', metric: 'reps', cue: 'Pieds sur une chaise, hanches au-dessus des épaules.' },
+      { id: 'wall_hspu_negative', name: 'Pompes en équilibre au mur, négatives', metric: 'reps', cue: 'Ventre face au mur, descendre la tête vers le sol en 3 à 5 s.' },
+      { id: 'wall_hspu', name: 'Pompes en équilibre au mur', metric: 'reps', cue: 'Ventre face au mur, la tête frôle le sol, pousser jusqu’aux bras tendus.' },
+    ],
+  },
+  {
+    id: 'core_side',
+    family: 'core',
+    name: 'Gainage latéral',
+    steps: [
+      { id: 'knee_side_plank', name: 'Planche latérale sur les genoux', metric: 'seconds', perSide: true, cue: 'Secondes par côté. Coude sous l’épaule, hanche haute.' },
+      { id: 'side_plank', name: 'Planche latérale', metric: 'seconds', perSide: true, cue: 'Secondes par côté. Corps aligné des pieds à la tête.' },
+      { id: 'side_plank_leg_lift', name: 'Planche latérale jambe levée', metric: 'seconds', perSide: true, cue: 'Secondes par côté. Jambe du dessus levée, bassin immobile.' },
+    ],
+  },
+  {
+    id: 'core_dynamic',
+    family: 'core',
+    name: 'Gainage dynamique',
+    steps: [
+      { id: 'dead_bug', name: 'Dead bug', metric: 'reps', perSide: true, cue: 'Reps par côté. Bas du dos plaqué, bras et jambe opposés s’allongent lentement.' },
+      { id: 'lying_leg_raise', name: 'Relevés de jambes au sol', metric: 'reps', cue: 'Bas du dos plaqué, jambes tendues qui descendent lentement.' },
+      { id: 'hanging_knee_raise', name: 'Relevés de genoux suspendu', metric: 'reps', cue: 'Suspendu à la barre, genoux vers la poitrine sans balancer.', requires: ['pullup_bar'] },
+      { id: 'hanging_leg_raise', name: 'Relevés de jambes suspendu', metric: 'reps', cue: 'Jambes tendues jusqu’à l’horizontale, descente contrôlée.', requires: ['pullup_bar'] },
+      { id: 'toes_to_bar', name: 'Pieds à la barre', metric: 'reps', cue: 'Monter les pieds jusqu’à la barre, sans élan.', requires: ['pullup_bar'] },
+    ],
+  },
+  {
+    id: 'shoulder_health',
+    family: 'pull',
+    name: 'Santé des épaules',
+    requires: ['bands'],
+    steps: [
+      { id: 'band_pull_apart', name: 'Écarté élastique', metric: 'reps', cue: 'Bras tendus devant soi, écarter l’élastique jusqu’à la poitrine.' },
+      { id: 'band_face_pull', name: 'Face pull élastique', metric: 'reps', cue: 'Élastique ancré à hauteur des yeux, tirer vers le visage, coudes hauts.' },
+    ],
+  },
+  {
+    id: 'l_sit',
+    family: 'skill',
+    name: 'L-sit',
+    steps: [
+      { id: 'foot_supported_l_sit', name: 'L-sit pieds au sol', metric: 'seconds', cue: 'Mains sur deux chaises stables, épaules basses, fesses décollées, talons au sol.' },
+      { id: 'tuck_l_sit', name: 'L-sit groupé', metric: 'seconds', cue: 'Genoux groupés contre la poitrine, épaules basses.' },
+      { id: 'one_leg_l_sit', name: 'L-sit une jambe', metric: 'seconds', cue: 'Une jambe tendue, l’autre groupée ; changer à chaque série.' },
+      { id: 'full_l_sit', name: 'L-sit', metric: 'seconds', cue: 'Jambes tendues à l’horizontale, pointes de pieds tendues.' },
+    ],
+  },
+  {
+    id: 'front_lever',
+    family: 'skill',
+    name: 'Front lever',
+    requires: ['pullup_bar'],
+    unlockAt: { progression: 'pull_bar', step: 'pullup' },
+    steps: [
+      { id: 'tuck_front_lever', name: 'Front lever groupé', metric: 'seconds', cue: 'Bras tendus, genoux à la poitrine, dos horizontal.' },
+      { id: 'advanced_tuck_front_lever', name: 'Front lever groupé avancé', metric: 'seconds', cue: 'Dos plat, cuisses écartées de la poitrine.' },
+      { id: 'one_leg_front_lever', name: 'Front lever une jambe', metric: 'seconds', cue: 'Une jambe tendue, l’autre groupée ; changer à chaque série.' },
+      { id: 'straddle_front_lever', name: 'Front lever jambes écartées', metric: 'seconds', cue: 'Jambes tendues et écartées, corps horizontal.' },
+    ],
+  },
 ];
 
 export const LOADED_EXERCISES: LoadedExercise[] = [
   { id: 'overhead_press', family: 'push', name: 'Développé militaire', cue: 'Gainé, pousser les haltères au-dessus de la tête.', requires: ['dumbbells'] },
-  { id: 'dumbbell_row', family: 'pull', name: 'Rowing haltère un bras', cue: 'Appui sur un banc, coude vers la hanche.', requires: ['dumbbells'] },
+  { id: 'dumbbell_row', family: 'pull', name: 'Rowing haltère un bras', cue: 'Reps par bras. Appui sur un banc, coude vers la hanche.', requires: ['dumbbells'], perSide: true },
   { id: 'goblet_squat', family: 'legs', name: 'Squat gobelet', cue: 'Haltère contre la poitrine, buste droit.', requires: ['dumbbells'] },
   { id: 'dumbbell_rdl', family: 'legs', name: 'Soulevé de terre jambes tendues', cue: 'Dos plat, hanches vers l’arrière.', requires: ['dumbbells'] },
+  // --- Added in S05 (D-19) ---
+  { id: 'floor_press', family: 'push', name: 'Développé au sol', cue: 'Sur le dos, coudes à 45°, ils touchent le sol en bas.', requires: ['dumbbells'] },
+  { id: 'reverse_lunge', family: 'legs', name: 'Fentes arrière haltères', cue: 'Reps par jambe. Grand pas en arrière, buste droit.', requires: ['dumbbells'], perSide: true },
+  { id: 'biceps_curl', family: 'pull', name: 'Curl haltères', cue: 'Coudes collés au corps, descente lente.', requires: ['dumbbells'] },
+  { id: 'lateral_raise', family: 'push', name: 'Élévations latérales', cue: 'Bras presque tendus, monter jusqu’aux épaules, pas plus.', requires: ['dumbbells'] },
+  { id: 'triceps_extension', family: 'push', name: 'Extension triceps au-dessus de la tête', cue: 'Un haltère à deux mains, coudes pointés vers le haut.', requires: ['dumbbells'] },
 ];

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { generateProgramme, prescribe } from './generate';
 import { applyResult } from './progress';
 import { assessment } from './testFixtures';
-import type { Assessment, Programme, ProgressEvent } from './types';
+import { getProgression, isLadder, isStepAvailable } from './catalogQueries';
+import type { Assessment, Equipment, Programme, ProgressEvent } from './types';
 
 interface Trace {
   programme: Programme;
@@ -33,7 +34,7 @@ function simulate(a: Assessment, initialFactor: number, growth: number, sessions
     for (const rx of prescribe(programme, templateId)) {
       const cap = (capacity[rx.exerciseId] ??= rx.target * initialFactor);
       const values = Array.from({ length: rx.sets }, (_, i) => Math.min(rx.rangeTop, Math.floor(cap * (1 - 0.05 * i))));
-      const out = applyResult(programme, rx.exerciseId, values);
+      const out = applyResult(programme, rx.exerciseId, values, rx.sets);
       programme = out.programme;
       const state = programme.states[rx.exerciseId]!;
       (events[rx.exerciseId] ??= []).push(out.event);
@@ -63,12 +64,17 @@ describe('four-week simulation', () => {
     }
   });
 
-  it('never moves a progressing athlete down a rung, nor more than one rung per session', () => {
-    const { steps } = simulate(assessment({ equipment: ['pullup_bar'] }), 1.2, 0.05, FOUR_WEEKS);
+  it('never moves a progressing athlete down a rung, nor more than one doable rung per session', () => {
+    const equipment: Equipment[] = ['pullup_bar'];
+    const { steps } = simulate(assessment({ equipment }), 1.2, 0.05, FOUR_WEEKS);
     for (const [id, list] of Object.entries(steps)) {
+      if (!isLadder(id)) continue;
+      // Rank among the rungs doable with this equipment (e.g. the band row is skipped without bands).
+      const doable = getProgression(id).steps.flatMap((s, i) => (isStepAvailable(s, equipment) ? [i] : []));
+      const rank = (index: number) => doable.indexOf(index);
       for (let i = 1; i < list.length; i++) {
-        expect(list[i]! - list[i - 1]!, id).toBeGreaterThanOrEqual(0);
-        expect(list[i]! - list[i - 1]!, id).toBeLessThanOrEqual(1);
+        expect(rank(list[i]!) - rank(list[i - 1]!), id).toBeGreaterThanOrEqual(0);
+        expect(rank(list[i]!) - rank(list[i - 1]!), id).toBeLessThanOrEqual(1);
       }
     }
   });

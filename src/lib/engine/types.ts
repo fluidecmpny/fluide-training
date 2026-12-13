@@ -27,6 +27,8 @@ export interface Step {
   /** Short execution cue shown during the session. */
   cue: string;
   metric: Metric;
+  /** Reps or seconds are counted per side (per leg, per arm): the set takes twice as long. */
+  perSide?: boolean;
   /** Equipment needed for this rung. Missing equipment = rung skipped. */
   requires?: Equipment[];
 }
@@ -50,6 +52,35 @@ export interface LoadedExercise {
   name: string;
   cue: string;
   requires: Equipment[];
+  /** Reps counted per side (per leg, per arm). */
+  perSide?: boolean;
+}
+
+/** Role of an exercise in a session (D-18). Order of execution: skill, main, accessory. */
+export type Block = 'skill' | 'main' | 'accessory';
+
+/** One slot of a session blueprint: the first available, unlocked, unused choice fills it. */
+export interface BlueprintSlot {
+  block: Block;
+  /** Ladder or dumbbell exercise ids, by preference. */
+  choices: string[];
+}
+
+/** Recipe for one session template (A, B...), as data (D-18). */
+export interface SessionBlueprint {
+  id: string;
+  name: string;
+  slots: BlueprintSlot[];
+}
+
+/** A warm-up or cool-down drill: not tracked, not progressed. */
+export interface Drill {
+  id: string;
+  name: string;
+  /** What to do, including the dose (e.g. « 10 par côté », « 1 min »). */
+  cue: string;
+  /** `general` drills are always included; the others when the session trains that area. */
+  area: 'general' | 'upper' | 'lower' | 'wrists';
 }
 
 // ---------------------------------------------------------------------------
@@ -153,7 +184,22 @@ export interface Prescription {
   /** Upper bound of the goal range: reaching it on every set unlocks progress. */
   rangeTop: number;
   loadKg?: number;
+  /** Rest after each set of this exercise, in seconds. */
   restSeconds: number;
+  block: Block;
+  /** Exercises sharing a group are alternated set by set (superset, D-18). */
+  group: number;
+  perSide?: boolean;
+}
+
+/** One set in the order of execution. */
+export interface QueueSlot {
+  /** Index in the prescription list. */
+  exerciseIndex: number;
+  /** 0-based set (or round, for a circuit) number. */
+  setIndex: number;
+  /** Rest after this set, in seconds (0 = none, e.g. last set of the session). */
+  restAfter: number;
 }
 
 export type ProgressEvent =

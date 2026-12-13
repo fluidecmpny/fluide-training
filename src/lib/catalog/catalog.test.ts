@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOADED_EXERCISES, PROGRESSIONS } from './catalog';
+import { COOLDOWN_DRILLS, SESSION_BLUEPRINTS, WARMUP_DRILLS } from './sessions';
 import { isProgressionAvailable } from '../engine/catalogQueries';
 import type { Family } from '../engine/types';
 
@@ -50,6 +51,44 @@ describe('catalog integrity', () => {
   it('starts every bodyweight ladder with a rung doable without equipment', () => {
     for (const p of PROGRESSIONS.filter((x) => !x.requires)) {
       expect(p.steps[0]!.requires, p.id).toBeUndefined();
+    }
+  });
+});
+
+describe('session blueprints (D-18)', () => {
+  const allIds = new Set([...PROGRESSIONS.map((p) => p.id), ...LOADED_EXERCISES.map((e) => e.id)]);
+
+  it('only name exercises that exist', () => {
+    for (const bp of SESSION_BLUEPRINTS) {
+      for (const slot of bp.slots) for (const id of slot.choices) expect(allIds.has(id), `${bp.id}: ${id}`).toBe(true);
+    }
+  });
+
+  it('have exactly three main slots, after the skill slots and before the accessories', () => {
+    const rank = { skill: 0, main: 1, accessory: 2 } as const;
+    for (const bp of SESSION_BLUEPRINTS) {
+      expect(bp.slots.filter((s) => s.block === 'main'), bp.id).toHaveLength(3);
+      const ranks = bp.slots.map((s) => rank[s.block]);
+      expect(ranks, bp.id).toEqual([...ranks].sort((a, b) => a - b));
+    }
+  });
+
+  it('always fill their main slots with bodyweight only', () => {
+    for (const bp of SESSION_BLUEPRINTS) {
+      for (const slot of bp.slots.filter((s) => s.block === 'main')) {
+        const fallback = slot.choices.some((id) => {
+          const p = PROGRESSIONS.find((x) => x.id === id);
+          return p !== undefined && !p.unlockAt && isProgressionAvailable(p, []);
+        });
+        expect(fallback, `${bp.id}: ${slot.choices.join(',')}`).toBe(true);
+      }
+    }
+  });
+
+  it('have warm-up and cool-down drills with unique ids and a general drill each', () => {
+    for (const drills of [WARMUP_DRILLS, COOLDOWN_DRILLS]) {
+      expect(new Set(drills.map((d) => d.id)).size).toBe(drills.length);
+      expect(drills.some((d) => d.area === 'general')).toBe(true);
     }
   });
 });

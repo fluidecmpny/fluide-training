@@ -11,7 +11,6 @@ import {
   stepIndexOf,
 } from './catalogQueries';
 import {
-  LOAD_INCREMENT_KG,
   rangeFor,
   START_LOAD_SHARE,
   STEP_UP_MAX_MULTIPLIER,
@@ -95,10 +94,10 @@ export function defaultLadderState(progressionId: string, goal: Goal, equipment:
   return ladderState(progressionId, index, rangeBottom(progressionId, index, goal));
 }
 
-/** Starting load: a share of the heaviest dumbbell owned, rounded down to the increment. */
+/** Starting load: a share of the heaviest dumbbell owned, rounded down to the kilo (D-19). */
 export function startingLoadKg(maxDumbbellKg: number): number {
-  const raw = Math.floor((maxDumbbellKg * START_LOAD_SHARE) / LOAD_INCREMENT_KG) * LOAD_INCREMENT_KG;
-  return clamp(raw, Math.min(LOAD_INCREMENT_KG, maxDumbbellKg), maxDumbbellKg);
+  const raw = Math.floor(maxDumbbellKg * START_LOAD_SHARE);
+  return clamp(raw, Math.min(1, maxDumbbellKg), maxDumbbellKg);
 }
 
 export function defaultLoadedState(exerciseId: string, goal: Goal, maxDumbbellKg: number): ExerciseState {

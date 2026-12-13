@@ -174,6 +174,10 @@ describe('exerciseOverview / exerciseStatus', () => {
 
 describe('programmeExercises', () => {
   it('lists each exercise once, in week-plan order', () => {
-    expect(programmeExercises(ok(assessment()))).toEqual(['push', 'pull_row', 'legs', 'core']);
+    const p = ok(assessment());
+    const list = programmeExercises(p);
+    expect(new Set(list).size).toBe(list.length);
+    expect(list.slice(0, 3)).toEqual(['pull_row', 'push', 'legs']);
+    expect(list).toContain('hinge'); // from template B
   });
 });

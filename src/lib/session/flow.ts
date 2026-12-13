@@ -1,38 +1,14 @@
 // Session flow: the order in which sets are performed, and the rests between them.
 // Pure functions (time is passed in) so that the logic is testable without a DOM.
 
+import { sessionOrder } from '../engine/layout';
 import type { GoalParams } from '../engine/rules';
 import type { Prescription } from '../engine/types';
 import type { ActiveSession, SetSlot } from './types';
 
-/**
- * - straight sets: every set of an exercise, then the next exercise.
- *   Rest after each set, none after the very last one.
- * - circuit: one set of each exercise per round. Short rest between exercises,
- *   round rest between rounds, none after the very last set.
- */
+/** Order of the sets: the engine's order (supersets alternated, circuits by rounds), so that the duration estimate matches. */
 export function buildQueue(prescriptions: readonly Prescription[], params: GoalParams): SetSlot[] {
-  const queue: SetSlot[] = [];
-  if (params.format === 'circuit') {
-    const rounds = Math.max(0, ...prescriptions.map((p) => p.sets));
-    for (let round = 0; round < rounds; round++) {
-      prescriptions.forEach((p, exerciseIndex) => {
-        if (round >= p.sets) return;
-        queue.push({ exerciseIndex, setIndex: round, restAfter: p.restSeconds });
-      });
-      const last = queue[queue.length - 1];
-      if (last) last.restAfter = params.roundRestSeconds ?? last.restAfter;
-    }
-  } else {
-    prescriptions.forEach((p, exerciseIndex) => {
-      for (let setIndex = 0; setIndex < p.sets; setIndex++) {
-        queue.push({ exerciseIndex, setIndex, restAfter: p.restSeconds });
-      }
-    });
-  }
-  const last = queue[queue.length - 1];
-  if (last) last.restAfter = 0;
-  return queue;
+  return sessionOrder(prescriptions, params.format, params.roundRestSeconds);
 }
 
 export function startSession(

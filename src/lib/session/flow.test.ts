@@ -3,8 +3,9 @@ import { GOAL_PARAMS } from '../engine/rules';
 import type { Prescription } from '../engine/types';
 import { abandonRemaining, buildQueue, currentSlot, isFinished, logSet, restRemaining, skipRest, startSession } from './flow';
 
+let index = 0;
 function rx(exerciseId: string, sets: number, restSeconds: number): Prescription {
-  return { exerciseId, name: exerciseId, cue: '', metric: 'reps', sets, target: 8, rangeTop: 12, restSeconds };
+  return { exerciseId, name: exerciseId, cue: '', metric: 'reps', sets, target: 8, rangeTop: 12, restSeconds, block: 'main', group: index++ };
 }
 
 const two = [rx('push', 2, 90), rx('legs', 2, 90)];
@@ -27,6 +28,22 @@ describe('buildQueue', () => {
       [1, 0, 90],
       [0, 1, 30],
       [1, 1, 0],
+    ]);
+  });
+
+  it('alternates a superset set by set, then moves on (D-18)', () => {
+    const pull = { ...rx('pull', 3, 45), group: 0 };
+    const push = { ...rx('push', 2, 45), group: 0 };
+    const legs = { ...rx('legs', 2, 90), group: 2 };
+    const q = buildQueue([pull, push, legs], GOAL_PARAMS.hypertrophy);
+    expect(q.map((s) => [s.exerciseIndex, s.setIndex, s.restAfter])).toEqual([
+      [0, 0, 45],
+      [1, 0, 45],
+      [0, 1, 45],
+      [1, 1, 45],
+      [0, 2, 45],
+      [2, 0, 90],
+      [2, 1, 0],
     ]);
   });
 
