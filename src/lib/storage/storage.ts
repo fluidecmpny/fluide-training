@@ -8,11 +8,17 @@ import type { ActiveSession, SessionRecord } from '../session/types';
 export const STORAGE_KEY = 'fluide:data';
 /** Where unreadable data is set aside instead of being overwritten. */
 export const CORRUPTED_KEY = 'fluide:corrupted';
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
+
+/** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
+export type ThemePreference = 'dark' | 'light' | 'auto';
+const THEMES: readonly ThemePreference[] = ['dark', 'light', 'auto'];
 
 export interface Settings {
   /** The user went past the install guide (installed, or chose to stay in the browser). */
   installGuideDismissed: boolean;
+  /** Added in v2 (D-14, D-21). Dark by default (MANDAT). */
+  theme: ThemePreference;
 }
 
 export interface StoredData {
@@ -37,12 +43,18 @@ export function emptyData(): StoredData {
     programme: null,
     history: [],
     activeSession: null,
-    settings: { installGuideDismissed: false },
+    settings: { installGuideDismissed: false, theme: 'dark' },
   };
 }
 
-/** Migrations, keyed by the version they upgrade FROM. Empty while only v1 exists. */
-const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+/** Migrations, keyed by the version they upgrade FROM. */
+const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  // v1 → v2 (D-14, D-21): settings gain the theme, dark by default.
+  1: (data) => {
+    const settings = isRecord(data.settings) ? data.settings : {};
+    return { ...data, version: 2, settings: { ...settings, theme: 'dark' } };
+  },
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -79,6 +91,7 @@ export function migrate(raw: unknown): StoredData {
     settings: {
       installGuideDismissed:
         typeof settings.installGuideDismissed === 'boolean' ? settings.installGuideDismissed : base.settings.installGuideDismissed,
+      theme: THEMES.includes(settings.theme as ThemePreference) ? (settings.theme as ThemePreference) : base.settings.theme,
     },
   };
 }

@@ -34,7 +34,7 @@ function fullData(): StoredData {
     assessment: a,
     programme: r.programme,
     history: [{ date: '2026-12-05', templateId: 'A', exercises: [] }],
-    settings: { installGuideDismissed: true },
+    settings: { installGuideDismissed: true, theme: 'light' },
   };
 }
 
@@ -61,7 +61,7 @@ describe('load / save', () => {
 
 describe('migrate', () => {
   it('rejects documents from a newer app version', () => {
-    expect(() => migrate({ version: 2 })).toThrow(/newer version/);
+    expect(() => migrate({ version: 3 })).toThrow(/newer version/);
   });
 
   it('rejects non-documents', () => {
@@ -75,11 +75,43 @@ describe('migrate', () => {
   });
 
   it('fills missing fields with defaults', () => {
-    expect(migrate({ version: 1 })).toEqual(emptyData());
+    expect(migrate({ version: 2 })).toEqual(emptyData());
   });
 
   it('rejects a malformed history', () => {
-    expect(() => migrate({ version: 1, history: 'nope' })).toThrow();
+    expect(() => migrate({ version: 2, history: 'nope' })).toThrow();
+  });
+
+  it('falls back to dark on an unknown theme', () => {
+    expect(migrate({ version: 2, settings: { theme: 'neon' } }).settings.theme).toBe('dark');
+  });
+});
+
+describe('migration v1 → v2 (D-14, D-21)', () => {
+  // A v1 document as the deployed app writes it: every field kept, the theme added as dark.
+  function v1Document(): Record<string, unknown> {
+    const { settings, ...rest } = fullData();
+    return { ...rest, version: 1, settings: { installGuideDismissed: settings.installGuideDismissed } };
+  }
+
+  it('keeps every stored field and adds the dark theme', () => {
+    expect(migrate(v1Document())).toEqual({ ...fullData(), settings: { installGuideDismissed: true, theme: 'dark' } });
+  });
+
+  it('migrates a v1 document without settings', () => {
+    expect(migrate({ version: 1 })).toEqual(emptyData());
+  });
+
+  it('reads a v1 save and writes it back as v2', () => {
+    const store = memoryStore({ [STORAGE_KEY]: JSON.stringify(v1Document()) });
+    const { data, recoveredFromCorruption } = load(store);
+    expect(recoveredFromCorruption).toBe(false);
+    save(store, data);
+    expect(JSON.parse(store.items[STORAGE_KEY]!).version).toBe(2);
+  });
+
+  it('imports a v1 export file', () => {
+    expect(importJson(JSON.stringify(v1Document())).settings.theme).toBe('dark');
   });
 });
 

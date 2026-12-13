@@ -5,7 +5,7 @@ import { AppState } from './app.svelte';
 import { generateProgramme } from './engine';
 import { assessment } from './engine/testFixtures';
 import type { Programme } from './engine/types';
-import { emptyData, STORAGE_KEY, type KeyValueStore } from './storage/storage';
+import { CURRENT_VERSION, emptyData, STORAGE_KEY, type KeyValueStore } from './storage/storage';
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { items: Record<string, string> } {
   const items = { ...initial };
@@ -33,7 +33,7 @@ describe('AppState — upgrade of stored data', () => {
     const app = new AppState(store);
     expect(app.data.programme!.templates.map((t) => t.id)).toEqual(['A', 'B']);
     const saved = JSON.parse(store.items[STORAGE_KEY]!);
-    expect(saved.version).toBe(1);
+    expect(saved.version).toBe(CURRENT_VERSION); // the A/B upgrade itself changes no stored shape
     expect(saved.programme.templates).toHaveLength(2);
     expect(saved.history).toEqual(data.history);
   });

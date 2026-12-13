@@ -142,3 +142,10 @@
 - **Options** : deux objectifs à parts égales · principal + secondaire · une séance par objectif en alternance
 - **Retenue** : principal (réglages du bloc principal, ~2/3 du temps) + secondaire (son propre bloc, placé selon l'intensité : figures en tête, circuit en fin). Un exercice appartient à un seul bloc, pour que sa fourchette ne change pas d'une séance à l'autre. Schéma v2 : `goal` devient `goals`, migration + test. Précise D-14 sur le numéro : le thème passe en v3 (ou rejoint la même migration s'il est livré ensemble). Exécution en S06.
 - **Écartée nommée** : alternance par séance, qui ne travaille chaque objectif qu'une fois par semaine à 2 séances ; parts égales, moins cohérent physiologiquement.
+
+## D-21 — Thème livré seul en schéma v2, deux objectifs en v3
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « ok pour (a) »
+- **Contexte** : D-14 met le thème en schéma v2 ; D-20 donne la v2 aux deux objectifs et la v3 au thème, « ou la même migration s'il est livré ensemble ». Le thème est livré avant les objectifs.
+- **Options** : (a) le thème prend la v2 maintenant, les objectifs la v3 en S06 · (b) attendre S06 et livrer les deux dans une seule migration
+- **Retenue** : (a). Deux petites migrations testées chacune valent mieux qu'une grosse, et le thème clair n'attend pas. Précise D-20 sur le numéro seulement : `goals` arrivera par la migration v2 → v3.
+- **Écartée nommée** : (b), qui reporte le thème clair d'une session pour économiser une migration.
