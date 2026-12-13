@@ -1,6 +1,6 @@
 <script lang="ts">
   // Home tab = dashboard: this week, the next session (main action), held weeks, the month.
-  import { GOAL_PARAMS, heldWeeksStreak, monthCalendar, prescribe, weekSummary } from '../lib/engine';
+  import { estimatedMinutes, GOAL_PARAMS, heldWeeksStreak, monthCalendar, nextTemplateId, prescribe, weekSummary } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { localToday } from '../lib/platform';
 
@@ -18,8 +18,9 @@
   const history = $derived(app.data.history);
   const perWeek = $derived(programme?.sessionsPerWeek ?? 3);
   const params = $derived(GOAL_PARAMS[programme?.goal ?? 'hypertrophy']);
-  const nextTemplateId = $derived(programme ? (programme.weekPlan[history.length % programme.weekPlan.length] ?? 'A') : 'A');
-  const session = $derived(programme ? prescribe(programme, nextTemplateId) : []);
+  const nextId = $derived(programme ? nextTemplateId(programme, history.length) : 'A');
+  const session = $derived(programme ? prescribe(programme, nextId) : []);
+  const minutes = $derived(programme ? estimatedMinutes(programme, nextId) : 0);
 
   const week = $derived(weekSummary(history, today, perWeek));
   const streak = $derived(heldWeeksStreak(history, today, perWeek));
@@ -84,7 +85,7 @@
       {#if params.format === 'circuit'}
         Circuit : enchaîne les exercices, {params.roundRestSeconds} s de repos entre les tours.
       {:else}
-        Repos : {params.restSeconds} s entre les séries.
+        Environ {minutes} min, échauffement et retour au calme compris. Les exercices jumelés s’enchaînent en alternance.
       {/if}
     </p>
     <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->

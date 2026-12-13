@@ -1,6 +1,6 @@
 <script lang="ts">
   // Exercises tab: where the user stands on each exercise of the programme.
-  import { exerciseOverview, GOAL_PARAMS, programmeExercises, type ExerciseStatus } from '../lib/engine';
+  import { exerciseOverview, programmeExercises, type ExerciseStatus } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
 
   interface Props {
@@ -9,7 +9,6 @@
   let { app }: Props = $props();
 
   const programme = $derived(app.data.programme);
-  const sets = $derived(programme ? GOAL_PARAMS[programme.goal].sets : 0);
   const rows = $derived(
     programme ? programmeExercises(programme).map((id) => exerciseOverview(programme, app.data.history, id)) : [],
   );
@@ -58,7 +57,7 @@
           <p class="dose">
             {#if row.rung !== undefined}Variante {row.rung}/{row.rungCount} · {/if}
             {#if row.loadKg !== undefined}{row.loadKg} kg · {/if}
-            {sets} × {row.target} {unit(row.metric)}
+            objectif {row.target} {unit(row.metric)} par série
             <span class="muted">(jusqu'à {row.rangeTop})</span>
           </p>
         </li>

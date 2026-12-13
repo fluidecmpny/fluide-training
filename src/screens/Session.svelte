@@ -2,7 +2,7 @@
   // Session mode: built to be read from a phone lying on the floor, and used with one hand.
   import { onDestroy, onMount } from 'svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { GOAL_PARAMS, prescribe } from '../lib/engine';
+  import { EFFORT_CUE, GOAL_PARAMS, prescribe } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { currentSlot, isFinished, restRemaining } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
@@ -119,6 +119,7 @@
       <p class="label">{params.format === 'circuit' ? 'Tour' : 'Série'} {slot.setIndex + 1}/{rx.sets}</p>
       <h1 class="name">{rx.name}</h1>
       <p class="muted cue">{rx.cue}</p>
+      <p class="muted cue">{EFFORT_CUE}</p>
       <p class="goal">
         Objectif : <strong>{rx.target} {unit(rx.metric)}</strong>{#if rx.loadKg !== undefined} · <strong>{rx.loadKg} kg</strong>{/if}
         <span class="muted small">(haut de fourchette : {rx.rangeTop})</span>

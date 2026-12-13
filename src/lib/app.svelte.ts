@@ -1,7 +1,15 @@
 // Application state: the stored document, made reactive, saved after every change.
 // Screens call these methods; they never touch storage or the engine's internals.
 
-import { GOAL_PARAMS, generateProgramme, prescribe, type Assessment, type GenerationResult } from './engine';
+import {
+  GOAL_PARAMS,
+  generateProgramme,
+  nextTemplateId,
+  prescribe,
+  syncProgramme,
+  type Assessment,
+  type GenerationResult,
+} from './engine';
 import { finishSession } from './session/finish';
 import { abandonRemaining, logSet, skipRest, startSession } from './session/flow';
 import type { SessionRecord } from './session/types';
@@ -21,6 +29,21 @@ export class AppState {
     const result = load(store);
     this.data = result.data;
     this.recoveredFromCorruption = result.recoveredFromCorruption;
+    this.#syncProgramme();
+  }
+
+  /**
+   * Programmes made by an earlier engine get the current templates and states for new
+   * exercises (D-18), with no change to the stored shape. Never during a session: the
+   * session queue is indexed on the templates it started with.
+   */
+  #syncProgramme(): void {
+    const { programme, activeSession } = this.data;
+    if (!programme || activeSession) return;
+    const synced = syncProgramme(programme);
+    if (JSON.stringify(synced) === JSON.stringify(programme)) return;
+    this.data.programme = synced;
+    this.#persist();
   }
 
   #persist(): void {
@@ -53,8 +76,7 @@ export class AppState {
   startSession(today: string): void {
     const programme = this.data.programme;
     if (!programme) throw new Error('No programme');
-    // v1: a single template; the week plan alternates once A/B templates exist.
-    const templateId = programme.weekPlan[this.data.history.length % programme.weekPlan.length] ?? 'A';
+    const templateId = nextTemplateId(programme, this.data.history.length);
     this.data.activeSession = startSession(today, templateId, prescribe(programme, templateId), GOAL_PARAMS[programme.goal]);
     this.#persist();
   }
@@ -87,6 +109,8 @@ export class AppState {
     this.data.activeSession = null;
     this.lastSummary = outcome.record;
     this.#persist();
+    // A session that started before an app update finishes on its own templates; catch up now.
+    this.#syncProgramme();
   }
 
   /** Throws the session away: nothing is recorded, nothing progresses. */
