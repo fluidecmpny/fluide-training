@@ -44,4 +44,4 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-S07 (proposée, bloc 0 de PASSATIONS/S06.md) : l'audit, dû depuis 5/5. Ensuite : écran de séance (échauffement, supersets, blocs), puis deux objectifs en schéma v3 (D-20, D-21). Reporté sans date : trop facile / trop dur, export/import, re-test UI.
+S07 : l'audit, dû depuis 5/5 (ordre confirmé par fluideadmin le 13/12 : « ok l'audit d'abord »). S08 : deux objectifs en schéma v3 (D-20, D-21), pas encore codés. Ensuite : écran de séance (échauffement, supersets, blocs). Reporté sans date : trop facile / trop dur, export/import, re-test UI.
