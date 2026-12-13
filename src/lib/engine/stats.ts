@@ -220,3 +220,31 @@ export function programmeExercises(programme: Programme): string[] {
   }
   return [...seen];
 }
+
+// ---------------------------------------------------------------------------
+// Last performance, shown during a set
+// ---------------------------------------------------------------------------
+
+export interface PerformedSession extends DatedSession {
+  exercises: readonly { exerciseId: string; name: string; values: readonly number[]; loadKg?: number }[];
+}
+
+export interface LastPerformance {
+  date: IsoDate;
+  /** Variant done that day: may differ from today's after a step up or down. */
+  name: string;
+  values: readonly number[];
+  loadKg?: number;
+}
+
+/** What the user did on this exercise the last time it was in a session, or null. */
+export function lastPerformance(history: readonly PerformedSession[], exerciseId: string): LastPerformance | null {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const session = history[i]!;
+    const done = session.exercises.find((e) => e.exerciseId === exerciseId && e.values.length > 0);
+    if (done) {
+      return { date: session.date, name: done.name, values: done.values, ...(done.loadKg !== undefined ? { loadKg: done.loadKg } : {}) };
+    }
+  }
+  return null;
+}

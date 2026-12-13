@@ -1,6 +1,7 @@
 <script lang="ts">
   // Home tab = dashboard: this week, the next session (main action), held weeks, the month.
   import { estimatedMinutes, GOAL_PARAMS, heldWeeksStreak, monthCalendar, nextTemplateId, prescribe, weekSummary } from '../lib/engine';
+  import type { Block, Prescription } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { localToday } from '../lib/platform';
 
@@ -21,6 +22,25 @@
   const nextId = $derived(programme ? nextTemplateId(programme, history.length) : 'A');
   const session = $derived(programme ? prescribe(programme, nextId) : []);
   const minutes = $derived(programme ? estimatedMinutes(programme, nextId) : 0);
+
+  // The next session shown the way it will run (D-18): blocks in order, supersets side by side.
+  // A circuit runs round by round whatever the blocks: shown as one list.
+  const BLOCK_LABELS: Record<Block, string> = { skill: 'Figures', main: 'Bloc principal', accessory: 'Accessoires' };
+  const sections = $derived.by(() => {
+    if (params.format === 'circuit') return [{ title: 'Circuit', groups: session.map((rx) => [rx]) }];
+    const out: { block: Block; title: string; groups: Prescription[][] }[] = [];
+    for (const rx of session) {
+      let section = out.find((s) => s.block === rx.block);
+      if (!section) {
+        section = { block: rx.block, title: BLOCK_LABELS[rx.block], groups: [] };
+        out.push(section);
+      }
+      const group = section.groups.find((g) => g[0]!.group === rx.group);
+      if (group) group.push(rx);
+      else section.groups.push([rx]);
+    }
+    return out;
+  });
 
   const week = $derived(weekSummary(history, today, perWeek));
   const streak = $derived(heldWeeksStreak(history, today, perWeek));
@@ -71,21 +91,31 @@
 
   <div class="card next stack">
     <h2>Prochaine séance</h2>
-    <ol class="exercises">
-      {#each session as rx (rx.exerciseId)}
-        <li>
-          <span class="name">{rx.name}</span>
-          <span class="dose">
-            {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.perSide} /côté{/if}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
-          </span>
-        </li>
-      {/each}
-    </ol>
+    {#each sections as section (section.title)}
+      <div class="section">
+        <h3 class="muted">{section.title}</h3>
+        <ol class="exercises">
+          {#each section.groups as group (group[0]!.exerciseId)}
+            <li class:pair={group.length > 1}>
+              {#if group.length > 1}<p class="pair-label small">En alternance</p>{/if}
+              {#each group as rx (rx.exerciseId)}
+                <div class="row">
+                  <span class="name">{rx.name}</span>
+                  <span class="dose">
+                    {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.perSide} /côté{/if}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
+                  </span>
+                </div>
+              {/each}
+            </li>
+          {/each}
+        </ol>
+      </div>
+    {/each}
     <p class="muted small rest">
       {#if params.format === 'circuit'}
         Circuit : enchaîne les exercices, {params.roundRestSeconds} s de repos entre les tours.
       {:else}
-        Environ {minutes} min, échauffement et retour au calme compris. Les exercices jumelés s’enchaînent en alternance.
+        Environ {minutes} min, échauffement et retour au calme compris.
       {/if}
     </p>
     <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
@@ -194,15 +224,37 @@
     padding: 0;
     list-style: none;
   }
+  .section h3 {
+    margin: 0 0 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
   .exercises li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.65rem 0;
+    padding: 0.55rem 0;
     border-bottom: 1px solid var(--border);
   }
   .exercises li:last-child {
     border-bottom: none;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  /* Superset: a bar on the left ties the two exercises together. */
+  .exercises li.pair {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .pair-label {
+    margin: 0;
+    color: var(--accent-text);
+    font-weight: 600;
   }
   .dose {
     color: var(--muted);

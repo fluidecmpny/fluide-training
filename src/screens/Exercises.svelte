@@ -107,7 +107,12 @@
     border: 1px solid currentColor;
     white-space: nowrap;
   }
-  .badge.ready,
+  /* Ready = the next session can move up: filled, so it stands out from "in progress". */
+  .badge.ready {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
   .badge.progressing {
     color: var(--accent-text);
   }

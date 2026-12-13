@@ -6,6 +6,7 @@ import {
   exerciseOverview,
   exerciseStatus,
   heldWeeksStreak,
+  lastPerformance,
   monthCalendar,
   programmeExercises,
   type SessionWithEvents,
@@ -179,5 +180,32 @@ describe('programmeExercises', () => {
     expect(new Set(list).size).toBe(list.length);
     expect(list.slice(0, 3)).toEqual(['pull_row', 'push', 'legs']);
     expect(list).toContain('hinge'); // from template B
+  });
+});
+
+describe('lastPerformance', () => {
+  const rec = (exerciseId: string, name: string, values: number[], loadKg?: number) => ({
+    exerciseId,
+    name,
+    values,
+    ...(loadKg !== undefined ? { loadKg } : {}),
+  });
+  const history = [
+    { date: '2026-12-01', exercises: [rec('push', 'Pompes inclinées', [10, 10, 9]), rec('dumbbell_row', 'Rowing haltère', [12, 11], 8)] },
+    { date: '2026-12-03', exercises: [rec('pull_row', 'Rowing sous table', [8, 8])] },
+    { date: '2026-12-05', exercises: [rec('push', 'Pompes', [6, 5, 5]), rec('legs', 'Squats', [])] },
+  ];
+
+  it('returns the most recent session that holds the exercise', () => {
+    expect(lastPerformance(history, 'push')).toEqual({ date: '2026-12-05', name: 'Pompes', values: [6, 5, 5] });
+  });
+
+  it('keeps the load of loaded exercises', () => {
+    expect(lastPerformance(history, 'dumbbell_row')).toEqual({ date: '2026-12-01', name: 'Rowing haltère', values: [12, 11], loadKg: 8 });
+  });
+
+  it('skips an entry with no set done, and returns null when never done', () => {
+    expect(lastPerformance(history, 'legs')).toBeNull();
+    expect(lastPerformance([], 'push')).toBeNull();
   });
 });

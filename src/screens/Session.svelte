@@ -2,7 +2,7 @@
   // Session mode: built to be read from a phone lying on the floor, and used with one hand.
   import { onDestroy, onMount } from 'svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { EFFORT_CUE, GOAL_PARAMS, prescribe } from '../lib/engine';
+  import { EFFORT_CUE, GOAL_PARAMS, lastPerformance, prescribe } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { currentSlot, isFinished, restRemaining } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
@@ -20,6 +20,8 @@
   const slot = $derived(session ? currentSlot(session) : null);
   const rx = $derived(slot ? prescriptions[slot.exerciseIndex] : undefined);
   const finished = $derived(session ? isFinished(session) : false);
+  // What was done last time on this exercise: the number to beat, without opening another tab.
+  const last = $derived(rx ? lastPerformance(app.data.history, rx.exerciseId) : null);
 
   // Clock: rest is computed from timestamps, so it stays right after the phone sleeps.
   let now = $state(Date.now());
@@ -39,6 +41,16 @@
   // Optional stopwatch for holds.
   let holdStartedAt = $state<number | null>(null);
   const holdElapsed = $derived(holdStartedAt === null ? 0 : Math.floor((now - holdStartedAt) / 1000));
+  // Same beep as the end of rest when the hold reaches its target: no need to watch the screen.
+  let holdSignalled = false;
+  $effect(() => {
+    if (holdStartedAt === null) {
+      holdSignalled = false;
+    } else if (!holdSignalled && rx && holdElapsed >= rx.target) {
+      holdSignalled = true;
+      signalRestOver();
+    }
+  });
   function toggleHold() {
     unlockAudio();
     if (holdStartedAt === null) {
@@ -136,6 +148,12 @@
         Objectif : <strong>{rx.target} {unit(rx.metric)}{#if rx.perSide} par côté{/if}</strong>{#if rx.loadKg !== undefined} · <strong>{rx.loadKg} kg</strong>{/if}
         <span class="muted small">(haut de fourchette : {rx.rangeTop})</span>
       </p>
+      {#if last}
+        <p class="muted last">
+          Dernière fois : {last.values.join(' · ')} {unit(rx.metric)}{#if last.loadKg !== undefined} · {last.loadKg} kg{/if}{#if last.name !== rx.name}
+            ({last.name}){/if}
+        </p>
+      {/if}
     </div>
 
     {#if rx.metric === 'seconds'}
@@ -219,6 +237,9 @@
   }
   .goal {
     font-size: 1.2rem;
+  }
+  .last {
+    margin: 0;
   }
   .hold {
     min-height: 64px;

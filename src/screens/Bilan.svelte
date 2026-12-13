@@ -220,7 +220,13 @@
           {/if}
         </div>
       {/each}
-      {#if error}<p class="notice">{error}</p>{/if}
+      {#if error}
+        <!-- The engine's messages are for developers: the user gets French, the detail stays for a bug report. -->
+        <div class="notice">
+          <p>Ton programme n'a pas pu être créé. Reviens en arrière pour vérifier tes réponses ; si ça se reproduit, c'est un défaut de l'app.</p>
+          <p class="muted small detail">Détail technique : {error}</p>
+        </div>
+      {/if}
     {/if}
 
     <div class="spacer"></div>
@@ -263,5 +269,8 @@
   .nav {
     display: flex;
     gap: 0.75rem;
+  }
+  .detail {
+    margin: 0;
   }
 </style>
