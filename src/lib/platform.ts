@@ -25,7 +25,7 @@ export async function requestPersistentStorage(): Promise<void> {
   try {
     await navigator.storage?.persist?.();
   } catch {
-    // Not supported or refused: the export reminder (S03) is the safety net.
+    // Not supported or refused: the export and its reminder (D-22) are the safety net.
   }
 }
 
@@ -104,4 +104,37 @@ export function signalRestOver(): void {
     osc.start(ctx.currentTime + offset);
     osc.stop(ctx.currentTime + offset + 0.2);
   });
+}
+
+// ---------------------------------------------------------------------------
+// Export file (D-22): share sheet first, download as a fallback
+// ---------------------------------------------------------------------------
+
+export type SaveFileOutcome = 'shared' | 'downloaded' | 'cancelled';
+
+/**
+ * Hands a text file to the user. On iPhone the share sheet is the reliable way out of an
+ * installed app (save to Files, mail...); a plain download is unreliable there, so it is
+ * only the fallback for browsers without file sharing (most desktops).
+ */
+export async function saveTextFile(fileName: string, text: string): Promise<SaveFileOutcome> {
+  const file = new File([text], fileName, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'shared';
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
+      // Sharing refused for another reason (e.g. no user gesture): fall back to a download.
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return 'downloaded';
 }

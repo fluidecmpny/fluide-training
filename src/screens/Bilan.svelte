@@ -1,5 +1,6 @@
 <script lang="ts">
   // The bilan: health screening, goal, rhythm, equipment, max tests. One question block per screen.
+  import ImportBackup from '../components/ImportBackup.svelte';
   import Stepper from '../components/Stepper.svelte';
   import {
     GOAL_PARAMS,
@@ -142,6 +143,9 @@
         fluide.training n'est pas un dispositif médical. En cas de doute sur ta santé, demande l'avis d'un professionnel. Arrête un exercice
         dès qu'il provoque une douleur.
       </p>
+      <!-- A new phone has no settings tab yet: restoring an export starts here (D-22). -->
+      <p class="muted small restore">Tu changes de téléphone ? Reprends là où tu en étais :</p>
+      <ImportBackup {app} label="Importer une sauvegarde" />
     {:else if step === 'health'}
       <h2>Ta santé</h2>
       {#each QUESTIONS as q (q.key)}

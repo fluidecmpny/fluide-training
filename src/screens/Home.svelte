@@ -3,7 +3,9 @@
   import { estimatedMinutes, GOAL_PARAMS, heldWeeksStreak, monthCalendar, nextTemplateId, prescribe, weekSummary } from '../lib/engine';
   import type { Block, Prescription } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
+  import { exportBackup } from '../lib/backup';
   import { localToday } from '../lib/platform';
+  import { backupStatus } from '../lib/storage/storage';
 
   interface Props {
     app: AppState;
@@ -47,6 +49,7 @@
   const calendar = $derived(monthCalendar(history, year, month));
   const monthName = new Date(year, month - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   const trainedThisMonth = $derived(calendar.days.filter((d) => d.trained).length);
+  const backup = $derived(backupStatus(app.data, today));
 
   const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
@@ -81,6 +84,17 @@
       <p class="muted small done-msg">Semaine tenue. Une séance de plus reste possible si tu te sens frais.</p>
     {/if}
   </div>
+
+  {#if backup.reminderDue}
+    <div class="notice backup">
+      <p class="small">
+        {backup.daysSinceExport === null
+          ? 'Tes séances ne sont que sur ce téléphone, et tu ne les as jamais sauvegardées.'
+          : `Dernière sauvegarde il y a ${backup.daysSinceExport} jours.`}
+      </p>
+      <button class="btn" onclick={() => exportBackup(app)}>Exporter mes données</button>
+    </div>
+  {/if}
 
   {#if programme.conservative}
     <p class="notice">Mode prudent : tu as signalé une douleur. Arrête tout exercice qui la réveille.</p>
@@ -145,6 +159,9 @@
 <style>
   .home {
     flex: 1;
+  }
+  .backup p {
+    margin: 0 0 0.6rem;
   }
   header p,
   header h1 {

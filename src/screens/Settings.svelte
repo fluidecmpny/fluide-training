@@ -1,8 +1,10 @@
 <script lang="ts">
-  // Settings tab (D-13). Holds "Refaire le bilan", moved from the home screen, and the theme (D-14).
-  // TODO: export / import (planned with the theme by D-14, not delivered yet).
+  // Settings tab (D-13). Holds "Refaire le bilan", moved from the home screen, the theme (D-14)
+  // and the data export / import (D-22).
+  import ImportBackup from '../components/ImportBackup.svelte';
   import { GOAL_PARAMS } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
+  import { exportBackup } from '../lib/backup';
   import type { ThemePreference } from '../lib/storage/storage';
 
   const THEMES: { id: ThemePreference; label: string }[] = [
@@ -18,6 +20,11 @@
 
   const programme = $derived(app.data.programme);
   let confirmRestart = $state(false);
+  const lastExportAt = $derived(app.data.settings.lastExportAt);
+
+  function formatDate(iso: string): string {
+    return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
 </script>
 
 {#if programme}
@@ -44,7 +51,7 @@
         <dt>Durée</dt>
         <dd>{programme.sessionMinutes} min</dd>
         <dt>Dernier bilan</dt>
-        <dd>{new Date(`${programme.lastAssessedAt}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</dd>
+        <dd>{formatDate(programme.lastAssessedAt)}</dd>
       </dl>
 
       {#if confirmRestart}
@@ -54,6 +61,16 @@
       {:else}
         <button class="btn" onclick={() => (confirmRestart = true)}>Refaire le bilan</button>
       {/if}
+    </div>
+
+    <div class="card stack">
+      <h2>Mes données</h2>
+      <p class="muted small hint">
+        Tes séances ne sont enregistrées que sur ce téléphone. Exporte-les de temps en temps, et avant de changer de téléphone.
+      </p>
+      <p class="small hint">Dernière sauvegarde : {lastExportAt ? formatDate(lastExportAt) : 'jamais'}</p>
+      <button class="btn btn-primary" onclick={() => exportBackup(app)}>Exporter mes données</button>
+      <ImportBackup {app} />
     </div>
   </section>
 {/if}

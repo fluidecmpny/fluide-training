@@ -163,3 +163,10 @@
 - **Options** : (a) les maintenir en v1, avec leur place nommée dans ETAT · (b) amender le MANDAT pour en sortir une partie · (c) panacher
 - **Retenue** : (a) pour les quatre. ETAT les nomme dans sa file ; aucun ne reste « reporté sans date ».
 - **Écartée nommée** : (b) pour records et courbes, et le statu quo — un cap qui dit une chose et une app qui en fait une autre.
+
+## D-24 — Date du dernier export en schéma v3 ; deux objectifs en v4
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « ok go. on fait simple hein »
+- **Contexte** : le rappel d'export de D-22 doit savoir quand la dernière sauvegarde a eu lieu, donc la stocker. D-21 réservait la v3 aux deux objectifs (D-20), qui viennent après l'export.
+- **Options** : (a) v3 = `settings.lastExportAt` seul, les deux objectifs en v4 · (b) rappel toutes les 8 séances, sans changer le schéma
+- **Retenue** : (a). Rappel sur l'Accueil si aucun export alors qu'au moins une séance existe, ou si le dernier date de plus de 14 jours (seuil proposé par Claude, non sourcé). Précise D-21 sur le numéro seulement. Le lot 1 se pousse et un export se fait **avant** que le lot 2 (migration v4) parte.
+- **Écartée nommée** : (b), qui rappelle même juste après un export.

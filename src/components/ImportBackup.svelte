@@ -1,0 +1,60 @@
+<script lang="ts">
+  // Import of an export file (D-22): pick, check, show what it holds, replace only on confirmation.
+  // Used in the settings and on the first bilan screen (a new phone has no settings yet).
+  import type { AppState } from '../lib/app.svelte';
+  import { readBackup } from '../lib/backup';
+  import type { StoredData } from '../lib/storage/storage';
+
+  interface Props {
+    app: AppState;
+    label?: string;
+  }
+  let { app, label = 'Importer une sauvegarde' }: Props = $props();
+
+  let input: HTMLInputElement;
+  let pending = $state<StoredData | null>(null);
+  let error = $state<string | null>(null);
+
+  async function onPick(): Promise<void> {
+    const file = input.files?.[0];
+    input.value = ''; // picking the same file again must fire again
+    if (!file) return;
+    const result = await readBackup(file);
+    pending = result.ok ? result.data : null;
+    error = result.ok ? null : result.message;
+  }
+
+  function formatDate(iso: string): string {
+    return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function confirm(): void {
+    if (pending) app.importData(pending);
+    pending = null;
+  }
+</script>
+
+<input bind:this={input} type="file" accept="application/json,.json" hidden onchange={onPick} />
+
+{#if pending}
+  <div class="stack confirm">
+    <p>
+      Ce fichier contient {pending.history.length} séance{pending.history.length > 1 ? 's' : ''}{#if pending.programme}, programme du
+        {formatDate(pending.programme.lastAssessedAt)}{/if}.
+      <strong>Il remplacera tout ce qui est sur ce téléphone.</strong>
+    </p>
+    <button class="btn btn-danger" onclick={confirm}>Remplacer mes données</button>
+    <button class="btn btn-ghost" onclick={() => (pending = null)}>Annuler</button>
+  </div>
+{:else}
+  <button class="btn" onclick={() => input.click()}>{label}</button>
+{/if}
+{#if error}
+  <p class="notice small" role="alert">{error}</p>
+{/if}
+
+<style>
+  .confirm p {
+    margin: 0;
+  }
+</style>

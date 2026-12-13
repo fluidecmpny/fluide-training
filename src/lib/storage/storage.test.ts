@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { generateProgramme } from '../engine';
 import { assessment } from '../engine/testFixtures';
 import {
+  backupStatus,
   CORRUPTED_KEY,
+  CURRENT_VERSION,
   emptyData,
+  exportFileName,
   exportJson,
   importJson,
   load,
@@ -34,7 +37,7 @@ function fullData(): StoredData {
     assessment: a,
     programme: r.programme,
     history: [{ date: '2026-12-05', templateId: 'A', exercises: [] }],
-    settings: { installGuideDismissed: true, theme: 'light' },
+    settings: { installGuideDismissed: true, theme: 'light', lastExportAt: '2026-12-01' },
   };
 }
 
@@ -61,7 +64,7 @@ describe('load / save', () => {
 
 describe('migrate', () => {
   it('rejects documents from a newer app version', () => {
-    expect(() => migrate({ version: 3 })).toThrow(/newer version/);
+    expect(() => migrate({ version: CURRENT_VERSION + 1 })).toThrow(/newer version/);
   });
 
   it('rejects non-documents', () => {
@@ -95,19 +98,19 @@ describe('migration v1 → v2 (D-14, D-21)', () => {
   }
 
   it('keeps every stored field and adds the dark theme', () => {
-    expect(migrate(v1Document())).toEqual({ ...fullData(), settings: { installGuideDismissed: true, theme: 'dark' } });
+    expect(migrate(v1Document())).toEqual({ ...fullData(), settings: { installGuideDismissed: true, theme: 'dark', lastExportAt: null } });
   });
 
   it('migrates a v1 document without settings', () => {
     expect(migrate({ version: 1 })).toEqual(emptyData());
   });
 
-  it('reads a v1 save and writes it back as v2', () => {
+  it('reads a v1 save and writes it back at the current version', () => {
     const store = memoryStore({ [STORAGE_KEY]: JSON.stringify(v1Document()) });
     const { data, recoveredFromCorruption } = load(store);
     expect(recoveredFromCorruption).toBe(false);
     save(store, data);
-    expect(JSON.parse(store.items[STORAGE_KEY]!).version).toBe(2);
+    expect(JSON.parse(store.items[STORAGE_KEY]!).version).toBe(CURRENT_VERSION);
   });
 
   it('imports a v1 export file', () => {
@@ -115,7 +118,67 @@ describe('migration v1 → v2 (D-14, D-21)', () => {
   });
 });
 
+describe('migration v2 → v3 (D-24)', () => {
+  // A v2 document as the deployed app writes it: theme set, no export date yet.
+  function v2Document(): Record<string, unknown> {
+    const data = fullData();
+    return { ...data, version: 2, settings: { installGuideDismissed: true, theme: 'light' } };
+  }
+
+  it('keeps every stored field and marks the data as never exported', () => {
+    expect(migrate(v2Document())).toEqual({ ...fullData(), settings: { installGuideDismissed: true, theme: 'light', lastExportAt: null } });
+  });
+
+  it('reads a v2 save and writes it back as v3', () => {
+    const store = memoryStore({ [STORAGE_KEY]: JSON.stringify(v2Document()) });
+    const { data, recoveredFromCorruption } = load(store);
+    expect(recoveredFromCorruption).toBe(false);
+    save(store, data);
+    expect(JSON.parse(store.items[STORAGE_KEY]!)).toMatchObject({ version: 3, settings: { lastExportAt: null } });
+  });
+
+  it('imports a v2 export file', () => {
+    expect(importJson(JSON.stringify(v2Document())).history).toEqual(fullData().history);
+  });
+
+  it('drops an export date that is not a YYYY-MM-DD date', () => {
+    expect(migrate({ version: 3, settings: { lastExportAt: 'yesterday' } }).settings.lastExportAt).toBeNull();
+    expect(migrate({ version: 3, settings: { lastExportAt: 20261201 } }).settings.lastExportAt).toBeNull();
+  });
+});
+
+describe('export reminder (D-22, D-24)', () => {
+  const session = { date: '2026-12-01', templateId: 'A', exercises: [] };
+  const status = (lastExportAt: string | null, sessions: number, today = '2026-12-20') =>
+    backupStatus({ history: Array.from({ length: sessions }, () => session), settings: { ...emptyData().settings, lastExportAt } }, today);
+
+  it('stays quiet when there is nothing to lose yet', () => {
+    expect(status(null, 0)).toEqual({ daysSinceExport: null, reminderDue: false });
+  });
+
+  it('reminds as soon as one session exists and nothing was ever exported', () => {
+    expect(status(null, 1)).toEqual({ daysSinceExport: null, reminderDue: true });
+  });
+
+  it('stays quiet up to 13 days after an export, reminds from 14', () => {
+    expect(status('2026-12-07', 5)).toEqual({ daysSinceExport: 13, reminderDue: false });
+    expect(status('2026-12-06', 5)).toEqual({ daysSinceExport: 14, reminderDue: true });
+  });
+
+  it('counts days across a month and a year boundary', () => {
+    expect(status('2026-12-25', 5, '2027-01-08').daysSinceExport).toBe(14);
+  });
+
+  it('never counts negative days (phone clock moved back)', () => {
+    expect(status('2026-12-25', 5).daysSinceExport).toBe(0);
+  });
+});
+
 describe('export / import', () => {
+  it('names the file after the export day', () => {
+    expect(exportFileName('2026-12-13')).toBe('fluide-training-2026-12-13.json');
+  });
+
   it('round-trips through an exported file', () => {
     expect(importJson(exportJson(fullData()))).toEqual(fullData());
   });

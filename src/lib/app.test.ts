@@ -5,7 +5,7 @@ import { AppState } from './app.svelte';
 import { generateProgramme } from './engine';
 import { assessment } from './engine/testFixtures';
 import type { Programme } from './engine/types';
-import { CURRENT_VERSION, emptyData, STORAGE_KEY, type KeyValueStore } from './storage/storage';
+import { CURRENT_VERSION, emptyData, importJson, STORAGE_KEY, type KeyValueStore } from './storage/storage';
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { items: Record<string, string> } {
   const items = { ...initial };
@@ -61,5 +61,39 @@ describe('AppState — upgrade of stored data', () => {
       app.endSessionEarly();
     }
     expect(ids).toEqual(['A', 'B', 'A']);
+  });
+});
+
+describe('AppState — export / import (D-22)', () => {
+  function appWithProgramme() {
+    const result = generateProgramme(assessment());
+    if (result.status !== 'ok') throw new Error('expected a programme');
+    const data = { ...emptyData(), programme: result.programme, history: [{ date: '2026-12-01', templateId: 'A', exercises: [] }] };
+    const store = memoryStore({ [STORAGE_KEY]: JSON.stringify(data) });
+    return { app: new AppState(store), store };
+  }
+
+  it('writes the export day into the file without marking the export yet', () => {
+    const { app } = appWithProgramme();
+    const file = importJson(app.exportText('2026-12-13'));
+    expect(file.settings.lastExportAt).toBe('2026-12-13');
+    expect(file.history).toEqual(app.data.history);
+    expect(app.data.settings.lastExportAt).toBeNull(); // a cancelled share sheet must not count
+  });
+
+  it('saves the export date once the file was handed over', () => {
+    const { app, store } = appWithProgramme();
+    app.markExported('2026-12-13');
+    expect(JSON.parse(store.items[STORAGE_KEY]!).settings.lastExportAt).toBe('2026-12-13');
+  });
+
+  it('replaces everything with an imported file and saves it', () => {
+    const { app: source } = appWithProgramme();
+    const file = importJson(source.exportText('2026-12-13'));
+    const store = memoryStore();
+    const fresh = new AppState(store);
+    fresh.importData(file);
+    expect(fresh.data.history).toEqual(file.history);
+    expect(JSON.parse(store.items[STORAGE_KEY]!).programme).toEqual(fresh.data.programme);
   });
 });

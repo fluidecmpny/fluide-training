@@ -8,7 +8,7 @@ import type { ActiveSession, SessionRecord } from '../session/types';
 export const STORAGE_KEY = 'fluide:data';
 /** Where unreadable data is set aside instead of being overwritten. */
 export const CORRUPTED_KEY = 'fluide:corrupted';
-export const CURRENT_VERSION = 2;
+export const CURRENT_VERSION = 3;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
 export type ThemePreference = 'dark' | 'light' | 'auto';
@@ -19,6 +19,8 @@ export interface Settings {
   installGuideDismissed: boolean;
   /** Added in v2 (D-14, D-21). Dark by default (MANDAT). */
   theme: ThemePreference;
+  /** Added in v3 (D-24): local date (YYYY-MM-DD) of the last export, null if never. */
+  lastExportAt: string | null;
 }
 
 export interface StoredData {
@@ -43,9 +45,11 @@ export function emptyData(): StoredData {
     programme: null,
     history: [],
     activeSession: null,
-    settings: { installGuideDismissed: false, theme: 'dark' },
+    settings: { installGuideDismissed: false, theme: 'dark', lastExportAt: null },
   };
 }
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Migrations, keyed by the version they upgrade FROM. */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
@@ -53,6 +57,11 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   1: (data) => {
     const settings = isRecord(data.settings) ? data.settings : {};
     return { ...data, version: 2, settings: { ...settings, theme: 'dark' } };
+  },
+  // v2 → v3 (D-24): settings gain the date of the last export, never exported so far.
+  2: (data) => {
+    const settings = isRecord(data.settings) ? data.settings : {};
+    return { ...data, version: 3, settings: { ...settings, lastExportAt: null } };
   },
 };
 
@@ -92,6 +101,8 @@ export function migrate(raw: unknown): StoredData {
       installGuideDismissed:
         typeof settings.installGuideDismissed === 'boolean' ? settings.installGuideDismissed : base.settings.installGuideDismissed,
       theme: THEMES.includes(settings.theme as ThemePreference) ? (settings.theme as ThemePreference) : base.settings.theme,
+      lastExportAt:
+        typeof settings.lastExportAt === 'string' && ISO_DATE.test(settings.lastExportAt) ? settings.lastExportAt : base.settings.lastExportAt,
     },
   };
 }
@@ -131,4 +142,30 @@ export function importJson(text: string): StoredData {
     throw new Error('File is not valid JSON');
   }
   return migrate(parsed);
+}
+
+/** Name of an export file made on `today` (YYYY-MM-DD). */
+export function exportFileName(today: string): string {
+  return `fluide-training-${today}.json`;
+}
+
+/** Days without an export after which the home screen reminds the user (D-24, not sourced). */
+export const EXPORT_REMINDER_DAYS = 14;
+
+export interface BackupStatus {
+  /** Whole days since the last export, null if never exported. */
+  daysSinceExport: number | null;
+  /** The home screen should show the export reminder. */
+  reminderDue: boolean;
+}
+
+/**
+ * Export reminder rule (D-22, D-24): due when sessions exist and nothing was ever exported,
+ * or when the last export is EXPORT_REMINDER_DAYS old or more. Dates are local YYYY-MM-DD.
+ */
+export function backupStatus(data: Pick<StoredData, 'history' | 'settings'>, today: string): BackupStatus {
+  const last = data.settings.lastExportAt;
+  if (last === null) return { daysSinceExport: null, reminderDue: data.history.length > 0 };
+  const days = Math.max(0, Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${last}T00:00:00Z`)) / 86_400_000));
+  return { daysSinceExport: days, reminderDue: days >= EXPORT_REMINDER_DAYS };
 }

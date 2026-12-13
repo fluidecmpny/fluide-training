@@ -13,7 +13,7 @@ import {
 import { finishSession } from './session/finish';
 import { abandonRemaining, logSet, skipRest, startSession } from './session/flow';
 import type { SessionRecord } from './session/types';
-import { load, save, type KeyValueStore, type StoredData, type ThemePreference } from './storage/storage';
+import { exportJson, load, save, type KeyValueStore, type StoredData, type ThemePreference } from './storage/storage';
 
 export class AppState {
   data: StoredData = $state() as StoredData;
@@ -59,6 +59,26 @@ export class AppState {
   setTheme(theme: ThemePreference): void {
     this.data.settings.theme = theme;
     this.#persist();
+  }
+
+  /** Text of an export file made on `today`; the file already carries that date as the last export (D-22). */
+  exportText(today: string): string {
+    const snapshot = $state.snapshot(this.data) as StoredData;
+    return exportJson({ ...snapshot, settings: { ...snapshot.settings, lastExportAt: today } });
+  }
+
+  /** Called once the file was actually handed over (shared or downloaded), not when cancelled. */
+  markExported(today: string): void {
+    this.data.settings.lastExportAt = today;
+    this.#persist();
+  }
+
+  /** Replaces everything on this phone with an imported file (already checked by importJson). */
+  importData(data: StoredData): void {
+    this.data = data;
+    this.lastSummary = null;
+    this.#persist();
+    this.#syncProgramme();
   }
 
   completeAssessment(assessment: Assessment): GenerationResult {
