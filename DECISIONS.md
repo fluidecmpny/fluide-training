@@ -113,3 +113,11 @@
 - **Options** : fluide (Claude) · fluide.train · FTrainer (fluideadmin)
 - **Retenue** : FTrainer sous l'icône ; fluide.training partout ailleurs (titre, textes, nom complet du manifest).
 - **Écartée nommée** : fluide.training tronqué par iOS.
+
+## D-17 — Dépôt public pseudonyme, garde-fou local
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « Plan validé », sur un plan d'audit de publication qui énumérait la réécriture d'historique, le garde-fou et l'épinglage des actions
+- **Contexte** : avant le premier push d'un dépôt public (D-07), l'audit de publication a trouvé l'identité civile du porteur dans les 21 commits (auteur, committer), dans la LICENSE et, pour le prénom, dans la doc de travail. Tout ce qui est poussé une fois sur un dépôt public peut être aspiré sans retour possible.
+- **Options** : publier tel quel · pseudonymiser l'historique avant le premier push · garder la doc de travail dans un dépôt privé séparé
+- **Retenue** : pseudonymiser. Dans le dépôt, le porteur s'écrit **fluideadmin** ; l'identité git et le titulaire de la LICENSE sont **fluidecmpny** avec l'adresse noreply GitHub, réglés dans la config git **locale** du dépôt. L'historique a été réécrit le 13/12 avant tout push (l'ancien nom de code de l'app y devient « Prototype »). Deux hooks locaux non versionnés (`.git/hooks/pre-commit`, `commit-msg`) refusent tout commit qui porterait l'identité civile ou une adresse personnelle. Les actions du workflow sont épinglées par SHA de commit (une étiquette peut être déplacée par qui contrôle l'action, un SHA non).
+- **Écartée nommée** : publier tel quel (fuite d'identité irréversible) ; dépôt privé séparé pour la doc (double gestion, gain marginal une fois la doc pseudonymisée).
+- **Reste ouvert** : la clé de stockage `fluide:data` porte encore l'ancien nom de code ; la changer touche au format stocké et à D-12, à trancher par fluideadmin.

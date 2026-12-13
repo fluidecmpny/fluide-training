@@ -1,8 +1,8 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-05 (S04) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 4/5
+> **Dernière mise à jour** : 2026-12-13 (complément de S04) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 4/5
 
 ## Phase en cours
-Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé). S04 : app renommée fluide.training (FTrainer sous l’icône), barre d’onglets Accueil · Exercices · Réglages, tableau de bord et liste d’exercices avec badge d’état, sur un moteur de statistiques pur et testé ; toujours pas déployée.
+Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé). S04 : app renommée fluide.training (FTrainer sous l’icône), barre d’onglets Accueil · Exercices · Réglages, tableau de bord et liste d’exercices avec badge d’état, sur un moteur de statistiques pur et testé ; toujours pas déployée. Le 13/12 : audit de publication, historique pseudonymisé et garde-fou local (D-17) ; dépôt prêt pour le premier push, pas encore poussé.
 
 ## Carte des fichiers
 | Fichier | Rôle (une ligne) | Pièce |
@@ -36,7 +36,7 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | src/App.svelte, src/main.ts, index.html | Aiguillage des écrans selon l’état stocké, onglets sur les écrans du programme ; meta iOS | App.svelte · « Screen routing, driven by the stored state only » |
 | vite.config.ts | Config Vite + Vitest + PWA (manifest, service worker hors ligne, mise à jour D-11) | vite.config.ts · « Offline first (MANDAT): the whole app shell is precached » |
 | public/ | Icônes fournies par fluideadmin (192, 512, maskable 512, sources SVG) ; la maskable sert aussi d'icône iPhone | icon.svg · « stop-color="#FF7A18" » |
-| .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main | deploy.yml · « A red check or test blocks the deploy » |
+| .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
 S05 : boutons trop facile / trop dur, export/import avec rappel, re-test côté UI, thème Sombre · Clair · Auto avec schéma v2 (D-14), accent orange (D-15, lecture « dans les deux thèmes » à confirmer). Rappel : la position de l’export est réservée dans l’onglet Réglages.
