@@ -2,7 +2,7 @@
 > **Dernière mise à jour** : 2026-12-13 (complément de S04) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 4/5
 
 ## Phase en cours
-Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé). S04 : app renommée fluide.training (FTrainer sous l’icône), barre d’onglets Accueil · Exercices · Réglages, tableau de bord et liste d’exercices avec badge d’état, sur un moteur de statistiques pur et testé ; toujours pas déployée. Le 13/12 : audit de publication, historique pseudonymisé et garde-fou local (D-17) ; dépôt prêt pour le premier push, pas encore poussé.
+Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé). S04 : app renommée fluide.training (FTrainer sous l’icône), barre d’onglets Accueil · Exercices · Réglages, tableau de bord et liste d’exercices avec badge d’état, sur un moteur de statistiques pur et testé. Le 13/12 : audit de publication, historique pseudonymisé et garde-fou local (D-17), puis premier déploiement réussi sur https://fluidecmpny.github.io/fluide-training/ ; une séance de 45 min annoncée dure ~15 min en usage réel (mesure de fluideadmin).
 
 ## Carte des fichiers
 | Fichier | Rôle (une ligne) | Pièce |
@@ -39,4 +39,4 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-S05 : boutons trop facile / trop dur, export/import avec rappel, re-test côté UI, thème Sombre · Clair · Auto avec schéma v2 (D-14), accent orange (D-15, lecture « dans les deux thèmes » à confirmer). Rappel : la position de l’export est réservée dans l’onglet Réglages.
+S05 : revue « coach sportif » des séances générées (logique d’effort, enchaînements, durée réelle vs annoncée) et de l’interface, à partir d’une source de référence lue dans le texte ; cadrage avant code. Détail : PASSATIONS/S04.md, bloc 0. Reporté sans date : trop facile / trop dur, export/import, re-test UI, thème D-14, accent D-15. S06 : audit (compteur 5/5).
