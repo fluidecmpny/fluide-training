@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-13 (S06) · **Sondé par audit** : aucun · **Sessions depuis dernier audit** : 6/5 (audit reporté par fluideadmin)
+> **Dernière mise à jour** : 2026-12-13 (S07) · **Sondé par audit** : A01 (2026-12-13) · **Sessions depuis dernier audit** : 0/5
 
 ## Phase en cours
 Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séance et écrans (bilan, accueil, séance, résumé) faits en S02. S03 : PWA hors ligne et workflow de déploiement écrits ; parcours complet vérifié dans Chrome headless (hors ligne compris), toujours **sans test sur un vrai téléphone** ni déploiement effectif (dépôt GitHub pas encore créé). S04 : app renommée fluide.training (FTrainer sous l’icône), barre d’onglets Accueil · Exercices · Réglages, tableau de bord et liste d’exercices avec badge d’état, sur un moteur de statistiques pur et testé. Le 13/12 : audit de publication, historique pseudonymisé et garde-fou local (D-17), puis premier déploiement réussi sur https://fluidecmpny.github.io/fluide-training/ ; une séance de 45 min annoncée dure ~15 min en usage réel (mesure de fluideadmin). S05 : revue « coach sportif » sur la prise de position ACSM 2026 ; séances A/B remplies selon une durée estimée, supersets, catalogue enrichi (D-18, D-19) ; échauffement et retour au calme calculés mais **pas encore affichés** dans l'écran de séance. S06 : thème Sombre · Clair · Auto et accent orange (D-14, D-15), schéma de stockage v2 (D-21), trois corrections d'ergonomie ; rien de tout cela n'a été vu à l'écran ni poussé.
@@ -11,6 +11,7 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | CLAUDE.md | Consignes locales : stack, arborescence, règles, tests | CLAUDE.md · « Le moteur est pur » |
 | DECISIONS.md | Registre des décisions structurantes | DECISIONS.md · « Registre append-only des décisions structurantes » |
 | PASSATIONS/ | Passations datées, une par session | PASSATIONS/S01.md · « PASSATION — S01 → S02 » |
+| AUDITS/ | Audits à mandat inversé, un fichier par audit (skill audit-de-projet) | AUDITS/A01.md · « Ce qui a avancé sur le produit » |
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
 | src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données) ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
 | src/lib/catalog/sessions.ts | Recettes des séances A/B, exercices d'échauffement et de retour au calme (données, D-18) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
