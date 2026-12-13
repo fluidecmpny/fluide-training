@@ -121,3 +121,24 @@
 - **Retenue** : pseudonymiser. Dans le dépôt, le porteur s'écrit **fluideadmin** ; l'identité git et le titulaire de la LICENSE sont **fluidecmpny** avec l'adresse noreply GitHub, réglés dans la config git **locale** du dépôt. L'historique a été réécrit le 13/12 avant tout push (l'ancien nom de code de l'app y devient « Prototype »). Deux hooks locaux non versionnés (`.git/hooks/pre-commit`, `commit-msg`) refusent tout commit qui porterait l'identité civile ou une adresse personnelle. Les actions du workflow sont épinglées par SHA de commit (une étiquette peut être déplacée par qui contrôle l'action, un SHA non).
 - **Écartée nommée** : publier tel quel (fuite d'identité irréversible) ; dépôt privé séparé pour la doc (double gestion, gain marginal une fois la doc pseudonymisée).
 - **Clé de stockage** : renommée en `fluide:data` / `fluide:corrupted` le 13/12 (fluideadmin : « ok pour renommer »), par une seconde réécriture d’historique faite avant tout push et toute installation, donc sans migration. Effet de bord assumé : dans l’historique réécrit, D-12 retient déjà `fluide:data`. À partir d’ici, la règle de D-12 s’applique à cette clé : elle ne change plus.
+
+## D-18 — Anatomie de séance de coach, séances A/B, durée calculée
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « ok tout validé, tu peux dérouler », sur le cadrage S05 (blocs A à C)
+- **Contexte** : une séance annoncée 45 min dure ~15 min (mesure fluideadmin). Le moteur fait une séance type, un exercice par famille, sans échauffement, et la durée ne sert qu'à plafonner un nombre d'exercices jamais atteint.
+- **Options** : garder une séance type en ajoutant des séries · séances A/B à ossature fixe, remplies selon une durée calculée
+- **Retenue** : ossature échauffement → figures → bloc principal (poly-articulaires, tirage et poussée en superset antagoniste) → accessoires et gainage → retour au calme. Deux séances A/B en alternance, toutes deux corps entier. Le moteur estime la durée (échauffement + séries × (effort + mise en place + repos) + retour au calme) et remplit la séance jusqu'à la durée annoncée, sous test. Ordre d'après l'ACSM 2009 (« large before small… multiple-joint before single-joint »). Échauffement et retour au calme : pratique de coach, non sourcés.
+- **Écartée nommée** : ajouter des séries à la séance actuelle, qui allonge sans corriger les mouvements absents (charnière, poussée verticale, tirage horizontal avec barre).
+
+## D-19 — Catalogue enrichi, ajouts en fin d'échelle seulement, réglages recalés sur l'ACSM
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « ok tout validé, tu peux dérouler », sur le cadrage S05 (blocs D et E)
+- **Contexte** : le niveau d'un utilisateur est stocké comme un rang dans l'échelle ; insérer un barreau au milieu décalerait tout le monde. Les réglages chiffrés n'avaient jamais été confrontés à une source.
+- **Options** : réordonner les échelles existantes (migration) · n'ajouter qu'en fin d'échelle ou dans de nouvelles échelles
+- **Retenue** : nouvelles échelles (charnière, poussée verticale, gainage latéral, gainage dynamique, élastique épaules, L-sit, front lever) et nouveaux exercices haltères ; les échelles existantes ne reçoivent de barreaux qu'en fin. Force : 3 séries, 180 s de repos. Consigne « garde 2 répétitions en réserve » (ACSM 2026). Pas de charge haltère de 1 kg sous 20 kg, 2 kg au-delà (ACSM 2009 vise 2-10 % ; le matériel impose 1 kg minimum).
+- **Écartée nommée** : réordonner les échelles existantes, qui demande une migration des niveaux stockés pour un gain d'ordre seulement.
+
+## D-20 — Deux objectifs au plus : un principal, un secondaire ; schéma v2
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « ok tout validé, tu peux dérouler », sur le cadrage S05 (bloc F)
+- **Contexte** : fluideadmin veut pouvoir choisir deux objectifs (« deux maximum ») et que l'app mélange les exercices. Le schéma stocke un seul objectif.
+- **Options** : deux objectifs à parts égales · principal + secondaire · une séance par objectif en alternance
+- **Retenue** : principal (réglages du bloc principal, ~2/3 du temps) + secondaire (son propre bloc, placé selon l'intensité : figures en tête, circuit en fin). Un exercice appartient à un seul bloc, pour que sa fourchette ne change pas d'une séance à l'autre. Schéma v2 : `goal` devient `goals`, migration + test. Précise D-14 sur le numéro : le thème passe en v3 (ou rejoint la même migration s'il est livré ensemble). Exécution en S06.
+- **Écartée nommée** : alternance par séance, qui ne travaille chaque objectif qu'une fois par semaine à 2 séances ; parts égales, moins cohérent physiologiquement.
