@@ -8,3 +8,6 @@ dist/
 .vscode/
 .idea/
 coverage/
+
+# Claude Code local settings (machine-specific)
+.claude/
