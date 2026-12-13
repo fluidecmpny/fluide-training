@@ -41,7 +41,10 @@ src/
     engine/      # pure TS, no DOM: assessment, programme generation, progression
     catalog/     # exercise & progression data (data, not logic)
     storage/     # the only module touching localStorage; schema version + migrations
-    session/     # rest timer, wake lock, in-session state
+    session/     # rest timer, in-session state, session finish
+    platform.ts  # local date, iOS detection, wake lock, beep (browser APIs, with fallbacks)
+    theme.ts     # palette choice applied to the page (D-14)
+    app.svelte.ts # reactive app state, saved after every change
   screens/       # Svelte screens (bilan, programme, séance, suivi, réglages)
   components/    # reusable UI pieces
 public/          # manifest, icons

@@ -149,3 +149,17 @@
 - **Options** : (a) le thème prend la v2 maintenant, les objectifs la v3 en S06 · (b) attendre S06 et livrer les deux dans une seule migration
 - **Retenue** : (a). Deux petites migrations testées chacune valent mieux qu'une grosse, et le thème clair n'attend pas. Précise D-20 sur le numéro seulement : `goals` arrivera par la migration v2 → v3.
 - **Écartée nommée** : (b), qui reporte le thème clair d'une session pour économiser une migration.
+
+## D-22 — Export / import et rappel d'export avant la migration v3
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « Export d'abord (Recommandé) », réception d'A01 (P1)
+- **Contexte** : A01 n°1. MANDAT (périmètre v1), D-08 et D-14 prévoient l'export ; il n'a pas été livré, l'app est publique, et la migration v2 → v3 (D-20, D-21) touchera des historiques réels dont personne n'a de copie. `exportJson` / `importJson` existent et sont testés dans storage.ts.
+- **Options** : (a) export/import et rappel avant les deux objectifs · (b) deux objectifs d'abord, export ensuite · (c) export seul, rappel plus tard
+- **Retenue** : (a). Écran Réglages (exporter, importer) et rappel d'export, en tête de S08, puis les deux objectifs.
+- **Écartée nommée** : (b), migrer des historiques réels sans moyen de les sauvegarder avant.
+
+## D-23 — Records, courbes, re-test et matériel modifiable restent en v1
+- **Date** : 2026-12-13 · **Statut** : validée fluideadmin (13/12) — « Oui, tout (Recommandé) » et, pour records et courbes, « Gardés en v1 », réception d'A01 (P2)
+- **Contexte** : A01 n°2. Records et courbes (MANDAT, objectif 5 et périmètre v1), re-test périodique (MANDAT, objectif 4 ; moteur prêt dans retest.ts) et matériel « modifiable ensuite » (D-06) sont absents de l'app, sans décision qui les reporte.
+- **Options** : (a) les maintenir en v1, avec leur place nommée dans ETAT · (b) amender le MANDAT pour en sortir une partie · (c) panacher
+- **Retenue** : (a) pour les quatre. ETAT les nomme dans sa file ; aucun ne reste « reporté sans date ».
+- **Écartée nommée** : (b) pour records et courbes, et le statu quo — un cap qui dit une chose et une app qui en fait une autre.
