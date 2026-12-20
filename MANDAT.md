@@ -32,7 +32,10 @@ compte ni lien entre utilisateurs (D-02).
    fourchette de répétitions est atteint sur toutes les séries. Un re-test périodique recale
    le programme.
 5. **Motiver l'assiduité** : calendrier de régularité, semaines tenues d'affilée, records
-   personnels et courbes de progression. On vise la rigueur, pas la gamification gadget.
+   personnels et courbes de progression. Un avatar progresse avec le pratiquant (campagne
+   solo, D-26) : il ne gagne que ce que le pratiquant gagne réellement — barreaux montés,
+   régularité, re-tests (les boss) — jamais le volume brut. Rigueur d'abord : le jeu reflète
+   la progression, il ne la remplace pas.
 
 ## Principes d'ergonomie
 
@@ -54,9 +57,19 @@ compte ni lien entre utilisateurs (D-02).
 - Installation sur l'écran d'accueil (PWA) avec un guide spécifique pour iPhone (D-08)
 - Déploiement sur GitHub Pages, dépôt public sous licence MIT
 
+## Refonte (D-27)
+
+Quatre lots, dans cet ordre, sur les retours d'un testeur :
+
+1. Fiches « Comment faire » plus complètes pour chaque exercice (D-28)
+2. Matériel modifiable à tout moment et catalogue étendu (D-06, D-23)
+3. Composition des séances : fil guidé ou choix libre ; écran de séance
+4. Jeu : avatar et campagne solo (D-26), règles écrites avant le code
+
 ## Hors périmètre v1
 
-- Comptes, synchronisation entre appareils, fonctions sociales, classements
+- Comptes, synchronisation entre appareils, fonctions sociales, classements (rouvrable par
+  une D-nn neuve qui remplacerait D-01 / D-02, D-26)
 - Nutrition, comptage de calories
 - Génération par IA
 - Application native publiée sur les stores

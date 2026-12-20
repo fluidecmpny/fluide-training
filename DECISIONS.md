@@ -177,3 +177,24 @@
 - **Options** : (a) secondaire limité à Callisthénie (figures en tête) et Affinage (accessoires en circuit final, repos courts, fourchettes du principal) · (b) tout objectif en secondaire, objectif mémorisé exercice par exercice
 - **Retenue** : (a). Stockage v4 : `goal` reste et porte le principal, `secondaryGoal` facultatif s'ajoute (Assessment et Programme) au lieu du renommage en `goals` prévu par D-20. Avant toute migration, le document brut est copié sous une clé à part. Précise D-20 (forme du stockage, choix offerts) et D-24 (contenu de la v4).
 - **Écartée nommée** : (b), un schéma plus lourd pour combiner des objectifs du même axe (Force, Prise de muscle, Endurance).
+
+## D-26 — Le jeu entre dans le cap : campagne solo dont les boss sont les re-tests
+- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — « va pour la campagne solo »
+- **Contexte** : retours d'un ami testeur : un avatar façon mini-RPG qui progresse avec le pratiquant. Le MANDAT (objectif 5) dit « pas la gamification gadget » ; le but du jeu restait ouvert.
+- **Options** : (a) duels en ligne entre avatars · (b) mini-jeu de récolte pendant la séance · (c) campagne solo : caractéristiques indexées sur les familles de mouvement, boss = re-test, équipement gagné par la régularité
+- **Retenue** : (c), locale. Le jeu ne récompense que la progression réelle (barreaux, régularité), jamais le volume brut. Le MANDAT est à réécrire en conséquence. fluideadmin se dit « prêt à challenger l'aspect hors ligne, site statique » plus tard : ce serait une D-nn neuve remplaçant D-01 / D-02, rien n'est tranché ici.
+- **Écartée nommée** : (a) maintenant, qui exige serveur et comptes (D-01, D-02) ; (b), qui récompense le temps passé et dispute l'écran de séance.
+
+## D-27 — Ordre de la refonte : descriptions, matériel, composition des séances, jeu
+- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — « va pour […] l'ordre proposé »
+- **Contexte** : quatre demandes du testeur (séances composables, exercices mieux décrits, matériel ajoutable à tout moment, avatar). Trois touchent au schéma de stockage.
+- **Options** : jeu d'abord (le plus motivant) · du moins risqué au plus structurant, jeu en dernier
+- **Retenue** : (1) descriptions d'exercices, sans changement de schéma · (2) matériel modifiable et catalogue étendu (D-06, D-23), avec la question des exercices au temps ou à la distance · (3) composition des séances, mode guidé ou libre ; l'écran de séance (lot 3 de S08) s'y rattache · (4) jeu, règles écrites avant le code. Le jeu se nourrit des trois autres.
+- **Écartée nommée** : jeu d'abord : il dépendrait d'un catalogue et de séances encore en mouvement.
+
+## D-28 — Fiches « Comment faire » en données du catalogue, par identifiant, jamais stockées
+- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — plan S09 approuvé, D-28 nommée ; format « Texte structuré », relecture par fluideadmin seul
+- **Contexte** : lot 1 de D-27. Un exercice n'est décrit que par une ligne (`cue`). Les prescriptions sont calculées à l'affichage et jamais stockées : une fiche lue dans le catalogue ne touche pas au schéma.
+- **Options** : champs ajoutés à `Step` / `LoadedExercise` dans catalog.ts · fichier de données à part, indexé par identifiant
+- **Retenue** : `src/lib/catalog/howto.ts` (placement, étapes, respiration, erreurs fréquentes, sécurité), texte seul, un test de complétude lie fiches et catalogue. Fiches relues par fluideadmin seul, pas par un coach.
+- **Écartée nommée** : champs dans catalog.ts, qui triplerait le fichier des échelles ; schémas SVG et liens vidéo (coût, hors ligne).
