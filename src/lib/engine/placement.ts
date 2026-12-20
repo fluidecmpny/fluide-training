@@ -94,6 +94,21 @@ export function defaultLadderState(progressionId: string, goal: Goal, equipment:
   return ladderState(progressionId, index, rangeBottom(progressionId, index, goal));
 }
 
+/**
+ * Equipment was removed and the current rung needs it (D-29): one doable rung down, at the
+ * range bottom (the cautious side); nothing doable below → the first doable rung above.
+ * A ladder that is no longer offered at all keeps its state untouched, for the day the
+ * equipment comes back. A rung still doable is left as it is.
+ */
+export function fitLadderToEquipment(state: ExerciseState, goal: Goal, equipment: readonly Equipment[]): ExerciseState {
+  const progression = getProgression(state.exerciseId);
+  if (isStepAvailable(getStep(progression, state.stepIndex), equipment)) return state;
+  const index =
+    previousAvailableStep(progression, state.stepIndex, equipment) ?? nextAvailableStep(progression, state.stepIndex, equipment);
+  if (index === null) return state;
+  return ladderState(progression.id, index, rangeBottom(progression.id, index, goal));
+}
+
 /** Starting load: a share of the heaviest dumbbell owned, rounded down to the kilo (D-19). */
 export function startingLoadKg(maxDumbbellKg: number): number {
   const raw = Math.floor(maxDumbbellKg * START_LOAD_SHARE);

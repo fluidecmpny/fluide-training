@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimatedMinutes, generateProgramme, nextTemplateId, prescribe, syncProgramme, testOptions } from './generate';
+import { changeEquipment, estimatedMinutes, generateProgramme, nextTemplateId, prescribe, syncProgramme, testOptions } from './generate';
 import { assessment, NO_RISK } from './testFixtures';
 import { GOAL_PARAMS } from './rules';
 import type { Assessment, Equipment, Goal, Programme } from './types';
@@ -318,5 +318,76 @@ describe('warm-up with equipment (D-29)', () => {
     const ids = warmupFor(['push', 'legs'], ['pullup_bar']).map((d) => d.id);
     expect(ids).not.toContain('rower_warmup');
     expect(ids).not.toContain('rope_warmup');
+  });
+});
+
+describe('changeEquipment (D-29)', () => {
+  const withBar = () =>
+    ok(assessment({ equipment: ['pullup_bar', 'bands'], tests: [{ progressionId: 'pull_bar', stepId: 'band_pullup', max: 10 }] }));
+
+  it('takes a ladder out of the sessions when its equipment goes, and keeps its state', () => {
+    const p = withBar();
+    const before = p.states['pull_bar']!;
+    const q = changeEquipment(p, ['bands']);
+    expect(allExercises(q)).not.toContain('pull_bar');
+    expect(q.states['pull_bar']).toEqual(before);
+    expect(q.equipment).toEqual(['bands']);
+  });
+
+  it('finds the kept state again when the equipment comes back', () => {
+    const p = withBar();
+    const back = changeEquipment(changeEquipment(p, ['bands']), ['pullup_bar', 'bands']);
+    expect(back.states['pull_bar']).toEqual(p.states['pull_bar']);
+    expect(allExercises(back)).toContain('pull_bar');
+  });
+
+  it('steps down to the doable rung below, at the range bottom, when the current rung needs removed equipment', () => {
+    const p = withBar();
+    expect(p.states['pull_bar']!.stepIndex).toBe(3); // band_pullup
+    const q = changeEquipment(p, ['pullup_bar']);
+    const s = q.states['pull_bar']!;
+    expect(s.stepIndex).toBe(2); // negative_pullup
+    expect(s.target).toBe(GOAL_PARAMS.hypertrophy.repRange[0]);
+    expect(s.misses).toBe(0);
+  });
+
+  // TODO: the « nothing doable below → first doable rung above » branch is unreachable with
+  // today's catalog (every ladder offered starts with a rung its own equipment allows): untested.
+  it('lands on a bodyweight rung when an elastic rung goes (horizontal pull)', () => {
+    const p = ok(assessment({ equipment: ['bands'], tests: [{ progressionId: 'pull_row', stepId: 'band_row', max: 10 }] }));
+    expect(p.states['pull_row']!.stepIndex).toBe(1); // band_row
+    const q = changeEquipment(p, []);
+    expect(q.states['pull_row']!.stepIndex).toBe(0);
+  });
+
+  it('brings a dumbbell load down to the new heaviest dumbbell, and leaves lighter loads alone', () => {
+    const p = ok(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 30 }));
+    const heavy = { ...p, states: { ...p.states, goblet_squat: { ...p.states['goblet_squat']!, loadKg: 24 } } };
+    const q = changeEquipment(heavy, ['dumbbells'], 16);
+    expect(q.states['goblet_squat']!.loadKg).toBe(16);
+    expect(q.states['biceps_curl']!.loadKg).toBe(p.states['biceps_curl']!.loadKg);
+    expect(q.maxDumbbellKg).toBe(16);
+  });
+
+  it('forgets the heaviest dumbbell when dumbbells are removed, and requires it when they are added', () => {
+    const p = ok(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20 }));
+    const q = changeEquipment(p, []);
+    expect(q.maxDumbbellKg).toBeUndefined();
+    expect(allExercises(q)).not.toContain('dumbbell_rdl');
+    expect(() => changeEquipment(q, ['dumbbells'])).toThrow();
+  });
+
+  it('creates states for what became doable and brings it into the sessions', () => {
+    const p = ok(assessment({ sessionMinutes: 60, goal: 'endurance' }));
+    expect(p.states['wheel_rollout']).toBeUndefined();
+    const q = changeEquipment(p, ['ab_wheel']);
+    expect(q.states['wheel_rollout']!.stepIndex).toBe(0);
+    expect(allExercises(q)).toContain('wheel_rollout');
+  });
+
+  it('keeps every progress made on exercises the change does not touch', () => {
+    const p = withBar();
+    const q = changeEquipment(p, ['pullup_bar', 'bands', 'kettlebell']);
+    for (const [id, state] of Object.entries(p.states)) expect(q.states[id], id).toEqual(state);
   });
 });

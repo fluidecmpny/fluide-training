@@ -12,7 +12,7 @@ import {
   stepIndexOf,
 } from './catalogQueries';
 import { baseLayout, budgetSeconds, estimateSeconds, layoutSession, type LayoutContext } from './layout';
-import { defaultLadderState, defaultLoadedState, placeFromTest } from './placement';
+import { defaultLadderState, defaultLoadedState, fitLadderToEquipment, placeFromTest } from './placement';
 import { MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, rangeFor } from './rules';
 import { screen } from './screening';
 import type {
@@ -196,6 +196,33 @@ export function syncProgramme(programme: Programme): Programme {
   }
   const templates = buildTemplates({ ...programme, states });
   return { ...programme, states, templates, weekPlan: buildWeekPlan(templates, programme.sessionsPerWeek) };
+}
+
+/**
+ * Changes the equipment of a programme without a new bilan (D-29). Rules:
+ * - a ladder whose current rung needs removed equipment goes one doable rung down (fitLadderToEquipment);
+ * - a ladder or dumbbell exercise no longer doable leaves the sessions, its state is KEPT;
+ * - a dumbbell load above the new heaviest dumbbell is brought down to it;
+ * - then syncProgramme: states for what became doable, templates rebuilt.
+ * Must not run during a session, like syncProgramme.
+ */
+export function changeEquipment(programme: Programme, equipment: readonly Equipment[], maxDumbbellKg?: number): Programme {
+  const owned = [...new Set(equipment)];
+  const heaviest = owned.includes('dumbbells') ? maxDumbbellKg : undefined;
+  if (owned.includes('dumbbells') && !(heaviest !== undefined && heaviest > 0)) {
+    throw new Error('maxDumbbellKg is required when dumbbells are owned');
+  }
+  const states: Record<string, ExerciseState> = {};
+  for (const [id, state] of Object.entries(programme.states)) {
+    if (state.kind === 'ladder') {
+      states[id] = isProgressionAvailable(getProgression(id), owned) ? fitLadderToEquipment(state, programme.goal, owned) : state;
+    } else {
+      states[id] =
+        heaviest !== undefined && state.loadKg !== undefined && state.loadKg > heaviest ? { ...state, loadKg: heaviest } : state;
+    }
+  }
+  const { maxDumbbellKg: _previous, ...rest } = programme;
+  return syncProgramme({ ...rest, equipment: owned, ...(heaviest !== undefined ? { maxDumbbellKg: heaviest } : {}), states });
 }
 
 /** What the session screen shows for a template: exercises in order, with sets, rest and superset group. */

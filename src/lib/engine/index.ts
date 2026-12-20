@@ -3,6 +3,7 @@
 export * from './types';
 export { screen } from './screening';
 export {
+  changeEquipment,
   estimatedMinutes,
   generateProgramme,
   nextTemplateId,
