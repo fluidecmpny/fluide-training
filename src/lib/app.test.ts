@@ -97,3 +97,24 @@ describe('AppState — export / import (D-22)', () => {
     expect(JSON.parse(store.items[STORAGE_KEY]!).programme).toEqual(fresh.data.programme);
   });
 });
+
+describe('AppState — equipment change (D-29)', () => {
+  it('applies the change, saves it in the same stored version, and keeps the history', () => {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment({ equipment: ['pullup_bar'] }));
+    app.changeEquipment(['pullup_bar', 'kettlebell']);
+    const saved = JSON.parse(store.items[STORAGE_KEY]!);
+    expect(saved.version).toBe(CURRENT_VERSION);
+    expect(saved.programme.equipment).toEqual(['pullup_bar', 'kettlebell']);
+    expect(saved.programme.states.kb_hinge).toBeDefined();
+  });
+
+  it('refuses a change during a session', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    app.startSession('2026-12-20');
+    expect(() => app.changeEquipment(['ab_wheel'])).toThrow();
+    expect(app.data.programme!.equipment).toEqual([]);
+  });
+});

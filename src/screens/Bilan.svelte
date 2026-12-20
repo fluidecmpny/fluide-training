@@ -1,5 +1,6 @@
 <script lang="ts">
   // The bilan: health screening, goal, rhythm, equipment, max tests. One question block per screen.
+  import EquipmentPicker from '../components/EquipmentPicker.svelte';
   import ImportBackup from '../components/ImportBackup.svelte';
   import Stepper from '../components/Stepper.svelte';
   import {
@@ -69,16 +70,8 @@
   let sessionMinutes = $state<30 | 45 | 60>(45);
 
   // --- Equipment ----------------------------------------------------------
-  const EQUIPMENT: { key: Equipment; label: string }[] = [
-    { key: 'pullup_bar', label: 'Barre de traction' },
-    { key: 'dumbbells', label: 'Haltères' },
-    { key: 'bands', label: 'Élastiques de musculation' },
-  ];
   let equipment = $state<Equipment[]>([]);
   let maxDumbbellKg = $state(10);
-  function toggleEquipment(key: Equipment) {
-    equipment = equipment.includes(key) ? equipment.filter((e) => e !== key) : [...equipment, key];
-  }
 
   // --- Tests --------------------------------------------------------------
   const options = $derived(goal ? testOptions(goal, equipment, secondaryGoal ?? undefined) : []);
@@ -213,15 +206,7 @@
     {:else if step === 'equipment'}
       <h2>Ton matériel</h2>
       <p class="muted">Le poids du corps suffit. Coche ce que tu as en plus.</p>
-      {#each EQUIPMENT as item (item.key)}
-        <button class="choice" aria-pressed={equipment.includes(item.key)} onclick={() => toggleEquipment(item.key)}>{item.label}</button>
-      {/each}
-      {#if equipment.includes('dumbbells')}
-        <div class="card stack">
-          <p>Haltère le plus lourd dont tu disposes (par main)</p>
-          <Stepper bind:value={maxDumbbellKg} min={1} max={60} unit="kg" label="Charge maximale" />
-        </div>
-      {/if}
+      <EquipmentPicker bind:equipment bind:maxDumbbellKg />
     {:else if step === 'tests'}
       <h2>Tes tests</h2>
       <p class="muted">

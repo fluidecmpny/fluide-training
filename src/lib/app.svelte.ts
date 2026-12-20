@@ -2,11 +2,13 @@
 // Screens call these methods; they never touch storage or the engine's internals.
 
 import {
+  changeEquipment,
   generateProgramme,
   nextTemplateId,
   prescribe,
   syncProgramme,
   type Assessment,
+  type Equipment,
   type GenerationResult,
 } from './engine';
 import { finishSession } from './session/finish';
@@ -89,6 +91,18 @@ export class AppState {
       this.#persist();
     }
     return result;
+  }
+
+  /**
+   * New equipment without a new bilan (D-29). Progress is kept (see changeEquipment).
+   * Refused during a session: its queue is indexed on the templates it started with.
+   */
+  changeEquipment(equipment: Equipment[], maxDumbbellKg?: number): void {
+    const { programme, activeSession } = this.data;
+    if (!programme) throw new Error('No programme');
+    if (activeSession) throw new Error('Equipment cannot change during a session');
+    this.data.programme = changeEquipment(programme, equipment, maxDumbbellKg);
+    this.#persist();
   }
 
   /** Back to the bilan. History is kept. */
