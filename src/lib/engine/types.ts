@@ -62,6 +62,32 @@ export interface LoadedExercise {
   perSide?: boolean;
 }
 
+/**
+ * « Comment faire » sheet for a rung, a dumbbell exercise or a drill (D-28).
+ * Catalog data, looked up by id at display time: never stored.
+ */
+export interface HowTo {
+  /** Starting position and set-up. */
+  setup: string;
+  /** The movement, in order. */
+  steps: string[];
+  breathing?: string;
+  /** Frequent mistakes to avoid. */
+  mistakes: string[];
+  /** Only where there is a real risk. */
+  safety?: string;
+}
+
+/** Everything the « Comment faire » sheet shows for one exercise of a programme. */
+export interface ExerciseGuide {
+  name: string;
+  cue: string;
+  howTo: HowTo;
+  /** Name of the previous / next doable rung (ladders only). */
+  easier?: string;
+  harder?: string;
+}
+
 /** Role of an exercise in a session (D-18). Order of execution: skill, main, accessory. */
 export type Block = 'skill' | 'main' | 'accessory';
 

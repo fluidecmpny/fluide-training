@@ -14,6 +14,7 @@ export {
   type TestOption,
 } from './generate';
 export { cooldownFor, warmupFor } from './warmup';
+export { exerciseGuide, howTo } from './catalogQueries';
 export { applyResult, type ProgressOutcome } from './progress';
 export { applyRetest, isRetestDue, daysBetween } from './retest';
 export { EFFORT_CUE, GOAL_PARAMS, goalsLabel, rangeFor, SECONDARY_GOAL_LABELS, type GoalParams } from './rules';

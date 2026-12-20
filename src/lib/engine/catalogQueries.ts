@@ -1,7 +1,8 @@
 // Read-only helpers over the catalog, aware of the user's equipment.
 
 import { LOADED_EXERCISES, PROGRESSIONS } from '../catalog/catalog';
-import type { Equipment, LoadedExercise, Progression, Step } from './types';
+import { HOW_TO } from '../catalog/howto';
+import type { Equipment, ExerciseGuide, HowTo, LoadedExercise, Progression, Programme, Step } from './types';
 
 function hasAll(owned: readonly Equipment[], required: readonly Equipment[] | undefined): boolean {
   return (required ?? []).every((item) => owned.includes(item));
@@ -68,4 +69,39 @@ export function firstAvailableStep(progression: Progression, equipment: readonly
   const index = progression.steps.findIndex((s) => isStepAvailable(s, equipment));
   if (index < 0) throw new Error(`No doable step in ${progression.id}`);
   return index;
+}
+
+/** « Comment faire » sheet for a rung, a dumbbell exercise or a drill (D-28). */
+export function howTo(id: string): HowTo | undefined {
+  return HOW_TO[id];
+}
+
+/** Names of the previous and next doable rungs around `index`, for « plus facile / plus dur ». */
+export function ladderNeighbours(
+  progression: Progression,
+  index: number,
+  equipment: readonly Equipment[],
+): { easier?: string; harder?: string } {
+  const below = previousAvailableStep(progression, index, equipment);
+  const above = nextAvailableStep(progression, index, equipment);
+  return {
+    ...(below !== null ? { easier: getStep(progression, below).name } : {}),
+    ...(above !== null ? { harder: getStep(progression, above).name } : {}),
+  };
+}
+
+/** What the « Comment faire » sheet shows for an exercise of the programme, or `null` without a sheet. */
+export function exerciseGuide(programme: Programme, exerciseId: string): ExerciseGuide | null {
+  const state = programme.states[exerciseId];
+  if (!state) return null;
+  if (state.kind === 'ladder') {
+    const progression = getProgression(exerciseId);
+    const step = getStep(progression, state.stepIndex);
+    const sheet = howTo(step.id);
+    if (!sheet) return null;
+    return { name: step.name, cue: step.cue, howTo: sheet, ...ladderNeighbours(progression, state.stepIndex, programme.equipment) };
+  }
+  const exercise = getLoadedExercise(exerciseId);
+  const sheet = howTo(exercise.id);
+  return sheet ? { name: exercise.name, cue: exercise.cue, howTo: sheet } : null;
 }
