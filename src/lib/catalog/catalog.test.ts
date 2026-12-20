@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOADED_EXERCISES, PROGRESSIONS } from './catalog';
 import { COOLDOWN_DRILLS, SESSION_BLUEPRINTS, WARMUP_DRILLS } from './sessions';
+import { HOW_TO } from './howto';
 import { isProgressionAvailable } from '../engine/catalogQueries';
 import type { Family } from '../engine/types';
 
@@ -90,5 +91,37 @@ describe('session blueprints (D-18)', () => {
       expect(new Set(drills.map((d) => d.id)).size).toBe(drills.length);
       expect(drills.some((d) => d.area === 'general')).toBe(true);
     }
+  });
+});
+
+describe('« Comment faire » sheets (D-28)', () => {
+  // Sheets are keyed by rung, dumbbell exercise or drill id: those ids must not collide.
+  const owners = [
+    ...PROGRESSIONS.flatMap((p) => p.steps.map((s) => s.id)),
+    ...LOADED_EXERCISES.map((e) => e.id),
+    ...WARMUP_DRILLS.map((d) => d.id),
+    ...COOLDOWN_DRILLS.map((d) => d.id),
+  ];
+
+  it('key on ids that are unique across rungs, dumbbell exercises and drills', () => {
+    expect(new Set(owners).size).toBe(owners.length);
+  });
+
+  it('exist for every rung, dumbbell exercise and drill, with steps and mistakes', () => {
+    for (const id of owners) {
+      const sheet = HOW_TO[id];
+      expect(sheet, `missing sheet: ${id}`).toBeDefined();
+      expect(sheet!.setup.trim(), id).not.toBe('');
+      expect(sheet!.steps.length, id).toBeGreaterThanOrEqual(2);
+      expect(sheet!.mistakes.length, id).toBeGreaterThanOrEqual(1);
+      for (const text of [...sheet!.steps, ...sheet!.mistakes, sheet!.breathing ?? 'x', sheet!.safety ?? 'x']) {
+        expect(text.trim(), id).not.toBe('');
+      }
+    }
+  });
+
+  it('have no orphan: every sheet belongs to the catalog', () => {
+    const known = new Set(owners);
+    for (const id of Object.keys(HOW_TO)) expect(known.has(id), `orphan sheet: ${id}`).toBe(true);
   });
 });
