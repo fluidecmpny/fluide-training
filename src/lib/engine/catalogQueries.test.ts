@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getProgression, howTo, ladderNeighbours, stepIndexOf } from './catalogQueries';
+import { exerciseGuide, getProgression, howTo, ladderNeighbours, stepIndexOf } from './catalogQueries';
+import { generateProgramme } from './generate';
+import { assessment } from './testFixtures';
 
 describe('ladderNeighbours (D-28)', () => {
   const pull = getProgression('pull_bar');
@@ -25,5 +27,27 @@ describe('ladderNeighbours (D-28)', () => {
 describe('howTo', () => {
   it('returns nothing for an unknown id', () => {
     expect(howTo('no_such_exercise')).toBeUndefined();
+  });
+});
+
+describe('exerciseGuide (D-28)', () => {
+  it('shows the sheet of the current rung, with its neighbours', () => {
+    const result = generateProgramme(assessment());
+    if (result.status !== 'ok') throw new Error('programme expected');
+    const programme = result.programme;
+    const push = getProgression('push');
+    programme.states['push'] = { ...programme.states['push']!, stepIndex: stepIndexOf(push, 'pushup') };
+
+    const guide = exerciseGuide(programme, 'push');
+    expect(guide?.name).toBe('Pompes');
+    expect(guide?.howTo).toBe(howTo('pushup'));
+    expect(guide?.easier).toBe('Pompes sur les genoux');
+    expect(guide?.harder).toBe('Pompes diamant');
+  });
+
+  it('returns null for an exercise outside the programme', () => {
+    const result = generateProgramme(assessment());
+    if (result.status !== 'ok') throw new Error('programme expected');
+    expect(exerciseGuide(result.programme, 'no_such_exercise')).toBeNull();
   });
 });
