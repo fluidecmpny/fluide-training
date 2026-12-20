@@ -556,7 +556,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Coupe le balancement avant la répétition suivante.',
     ],
     breathing: 'Souffle en montant, inspire en descendant.',
-    mistakes: ['Utiliser l’élan.', 'Plier les genoux en fin de série sans le dire : ça redevient un relevé de genoux.'],
+    mistakes: ['Utiliser l’élan.', 'Plier les genoux en fin de série : ça redevient un relevé de genoux.'],
   },
   toes_to_bar: {
     setup: 'Suspendu à la barre, prise largeur d’épaules, bras tendus, épaules engagées.',
@@ -567,5 +567,174 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
     breathing: 'Souffle en montant, inspire en descendant.',
     mistakes: ['Élan des hanches (kipping).', 'Toucher la barre avec les tibias.'],
+  },
+  // --- Figures: équilibre (ATR) -------------------------------------------------
+  pike_hold: {
+    setup: 'Mains au sol largeur d’épaules, doigts écartés. Monte les hanches pour former un V à l’envers, pieds rapprochés des mains.',
+    steps: [
+      'Pousse le sol, bras tendus, oreilles entre les bras.',
+      'Avance les épaules au-dessus des mains pour charger les bras.',
+      'Tiens le temps visé.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Bras pliés.', 'Dos rond : monte les hanches plutôt que de rapprocher les pieds à tout prix.'],
+    safety: 'Échauffe bien les poignets avant.',
+  },
+  wall_walk_hold: {
+    setup: 'À quatre pattes dos au mur, les pieds contre le mur.',
+    steps: [
+      'Monte les pieds le long du mur en reculant les mains vers le mur.',
+      'Arrête-toi à une hauteur que tu contrôles, ventre face au mur, bras tendus.',
+      'Tiens le temps visé, puis redescends en avançant les mains, pied après pied.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Se précipiter vers le mur.', 'Épaules qui s’affaissent : pousse le sol.'],
+    safety: 'Espace dégagé autour de toi, pas de meuble derrière. Échauffe les poignets. Redescends toujours en marchant avec les mains, sans te laisser tomber.',
+  },
+  chest_to_wall_handstand: {
+    setup: 'Monte en marchant les pieds au mur jusqu’à la verticale : mains à 10–20 cm du mur, ventre et pointes de pieds contre le mur.',
+    steps: [
+      'Pousse le sol, bras tendus, épaules vers les oreilles.',
+      'Serre fessiers et abdos : corps aligné, sans dos creux.',
+      'Regard entre les mains. Tiens le temps visé.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Dos très creusé, en banane.', 'Mains trop loin du mur.'],
+    safety: 'Espace dégagé, sol non glissant. Redescends toujours en marchant avec les mains. Pas de tête en bas en cas de tension artérielle non contrôlée ou de problème aux yeux : demande un avis médical.',
+  },
+  freestanding_handstand: {
+    setup: 'Face à un espace dégagé, sur un sol non glissant. Mains au sol largeur d’épaules, doigts écartés.',
+    steps: [
+      'Monte d’un coup de pied contrôlé, jambes l’une après l’autre.',
+      'Corrige l’équilibre avec les doigts et la paume, corps gainé et aligné.',
+      'Fais des tentatives courtes : le chrono compte le temps cumulé en équilibre.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Lancer trop fort et passer de l’autre côté.', 'Bras qui plient.'],
+    safety: 'Apprends d’abord à sortir : pivot (une main se décale, on retombe sur les pieds de côté) ou roulade. Jamais près d’un meuble ou d’une vitre.',
+  },
+  // --- Figures: muscle-up --------------------------------------------------------
+  explosive_pullup: {
+    setup: 'Prise paumes vers l’avant, largeur d’épaules, bras tendus.',
+    steps: [
+      'Tire le plus vite et le plus haut possible : vise la poitrine à la barre, voire plus bas.',
+      'Garde les jambes serrées, sans élan.',
+      'Redescends en contrôle jusqu’aux bras tendus.',
+    ],
+    breathing: 'Souffle fort en tirant.',
+    mistakes: ['Balancer les jambes.', 'Enchaîner des répétitions lentes : chaque répétition doit être explosive, sinon arrête la série.'],
+  },
+  negative_muscle_up: {
+    setup: 'Monte au-dessus de la barre en t’aidant d’une chaise ou d’un saut : bras tendus, barre aux hanches.',
+    steps: [
+      'Descends lentement en pliant les bras : la poitrine s’approche de la barre.',
+      'Passe la transition (poitrine au-dessus puis sous la barre) en contrôle.',
+      'Finis par une traction négative jusqu’aux bras tendus.',
+    ],
+    breathing: 'Souffle lentement pendant la descente.',
+    mistakes: ['Tomber à la transition.', 'Prise trop large.'],
+    safety: 'Exigeant pour les coudes et les épaules : peu de répétitions, arrête à la moindre douleur articulaire.',
+  },
+  muscle_up: {
+    setup: 'Prise paumes vers l’avant, mains largeur d’épaules ou un peu moins, poignets au-dessus de la barre si possible (prise « fausse »).',
+    steps: [
+      'Tire de façon explosive vers les hanches, poitrine au-dessus de la barre.',
+      'Bascule les poignets et le buste par-dessus la barre.',
+      'Pousse jusqu’aux bras tendus au-dessus de la barre.',
+      'Redescends en contrôle.',
+    ],
+    breathing: 'Souffle fort pendant la traction et la bascule.',
+    mistakes: ['Un bras passe avant l’autre (« poulet »).', 'Tirer vers le menton au lieu des hanches.'],
+    safety: 'Arrête à la moindre douleur aux coudes ou aux épaules.',
+  },
+  // --- Figures: L-sit ------------------------------------------------------------
+  foot_supported_l_sit: {
+    setup: 'Assis entre deux chaises stables (ou au sol), mains sur les assises à côté des hanches, jambes tendues devant toi, talons au sol.',
+    steps: [
+      'Pousse fort, bras tendus, épaules basses (loin des oreilles).',
+      'Décolle les fesses, en gardant les talons au sol.',
+      'Tiens le temps visé.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Épaules qui remontent vers les oreilles.', 'Bras pliés.'],
+    safety: 'Les chaises ne doivent ni glisser ni basculer : teste-les avant.',
+  },
+  tuck_l_sit: {
+    setup: 'Mains sur deux chaises stables ou au sol à côté des hanches.',
+    steps: [
+      'Pousse, bras tendus, épaules basses.',
+      'Décolle fesses et pieds, genoux groupés contre la poitrine.',
+      'Tiens le temps visé.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Épaules qui remontent.', 'Pieds qui traînent au sol.'],
+    safety: 'Chaises stables uniquement.',
+  },
+  one_leg_l_sit: {
+    setup: 'Comme le L-sit groupé, mains sur deux chaises stables ou au sol.',
+    steps: [
+      'Décolle, épaules basses.',
+      'Tends une jambe à l’horizontale, l’autre reste groupée.',
+      'Tiens le temps visé. Change de jambe tendue à chaque série.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['La jambe tendue tombe sous l’horizontale.', 'Épaules qui remontent.'],
+    safety: 'Chaises stables uniquement.',
+  },
+  full_l_sit: {
+    setup: 'Mains sur deux chaises stables ou au sol à côté des hanches.',
+    steps: [
+      'Pousse, bras tendus, épaules basses.',
+      'Décolle et tends les deux jambes à l’horizontale, pointes de pieds tendues.',
+      'Tiens le temps visé.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Genoux pliés.', 'Jambes sous l’horizontale.'],
+    safety: 'Chaises stables uniquement.',
+  },
+  // --- Figures: front lever ------------------------------------------------------
+  tuck_front_lever: {
+    setup: 'Suspendu à la barre, prise paumes vers l’avant largeur d’épaules, bras tendus.',
+    steps: [
+      'Groupe les genoux contre la poitrine.',
+      'Bras tendus, tire la barre vers tes hanches : le dos monte jusqu’à l’horizontale.',
+      'Tiens le temps visé, puis redescends en contrôle.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Plier les bras.', 'Dos rond et hanches qui tombent.'],
+    safety: 'Exigeant pour les coudes et les épaules : échauffe-les et arrête à la moindre douleur articulaire.',
+  },
+  advanced_tuck_front_lever: {
+    setup: 'Comme le front lever groupé, à la barre bras tendus.',
+    steps: [
+      'Monte à l’horizontale genoux groupés.',
+      'Ouvre les hanches : dos plat, cuisses écartées de la poitrine, genoux toujours pliés.',
+      'Tiens le temps visé.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Dos qui s’arrondit.', 'Bras qui plient.'],
+    safety: 'Arrête à la moindre douleur aux coudes ou aux épaules.',
+  },
+  one_leg_front_lever: {
+    setup: 'Suspendu à la barre, bras tendus.',
+    steps: [
+      'Monte à l’horizontale, une jambe tendue, l’autre groupée.',
+      'Corps horizontal, bras tendus.',
+      'Tiens le temps visé. Change de jambe tendue à chaque série.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Hanches qui tombent sous l’horizontale.', 'Bras pliés.'],
+    safety: 'Arrête à la moindre douleur aux coudes ou aux épaules.',
+  },
+  straddle_front_lever: {
+    setup: 'Suspendu à la barre, bras tendus.',
+    steps: [
+      'Monte à l’horizontale, jambes tendues et largement écartées.',
+      'Corps horizontal de la tête aux pieds, bras tendus.',
+      'Tiens le temps visé.',
+    ],
+    breathing: 'Respire calmement, sans bloquer.',
+    mistakes: ['Hanches qui cassent.', 'Bras pliés.'],
+    safety: 'Arrête à la moindre douleur aux coudes ou aux épaules.',
   },
 };
