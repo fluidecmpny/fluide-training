@@ -438,4 +438,134 @@ export const HOW_TO: Record<string, HowTo> = {
     mistakes: ['Plier les hanches (fesses en arrière) pour se faciliter la descente.', 'Chuter sans freiner.'],
     safety: 'Très exigeant pour l’arrière des cuisses : peu de répétitions, mains prêtes à amortir, et fortes courbatures possibles au début. Le meuble doit être assez lourd pour ne pas bouger.',
   },
+  // --- Core: gainage -------------------------------------------------------------
+  knee_plank: {
+    setup: 'Avant-bras au sol, coudes sous les épaules, genoux au sol, pieds relevés ou posés.',
+    steps: [
+      'Aligne genoux, hanches et épaules.',
+      'Rentre légèrement le nombril et serre les fessiers.',
+      'Tiens la position sans bouger le temps visé.',
+    ],
+    breathing: 'Respire normalement, sans bloquer.',
+    mistakes: ['Fesses en l’air.', 'Bloquer sa respiration.'],
+  },
+  plank: {
+    setup: 'Avant-bras au sol, coudes sous les épaules, jambes tendues sur la pointe des pieds.',
+    steps: [
+      'Forme une ligne droite des talons à la tête.',
+      'Serre fessiers et abdos, pousse le sol avec les avant-bras.',
+      'Regard vers le sol, juste devant tes mains. Tiens le temps visé.',
+    ],
+    breathing: 'Respire normalement, sans bloquer.',
+    mistakes: ['Bassin qui s’affaisse : le bas du dos se creuse.', 'Fesses trop hautes.', 'Tête qui pend.'],
+  },
+  plank_leg_lift: {
+    setup: 'En planche sur les avant-bras, pieds légèrement écartés.',
+    steps: [
+      'Lève une jambe tendue de quelques centimètres, sans tourner le bassin.',
+      'Tiens la moitié du temps visé, puis change de jambe.',
+      'Le bassin reste immobile et parallèle au sol.',
+    ],
+    breathing: 'Respire normalement, sans bloquer.',
+    mistakes: ['Lever la jambe trop haut : le dos se creuse.', 'Bassin qui pivote.'],
+  },
+  tuck_hollow: {
+    setup: 'Allongé sur le dos, genoux ramenés vers la poitrine, bras le long du corps ou tendus vers les pieds.',
+    steps: [
+      'Plaque le bas du dos au sol : aucun espace sous les lombaires.',
+      'Décolle la tête et les épaules, menton légèrement rentré.',
+      'Tiens la position le temps visé.',
+    ],
+    breathing: 'Respire par petites inspirations, sans relâcher le ventre.',
+    mistakes: ['Le bas du dos se décolle.', 'Tirer sur la nuque.'],
+  },
+  hollow_body: {
+    setup: 'Allongé sur le dos, bras tendus au-dessus de la tête, jambes tendues et serrées.',
+    steps: [
+      'Plaque le bas du dos au sol.',
+      'Décolle épaules, bras et jambes : le corps forme une banane.',
+      'Descends les jambes aussi bas que possible sans que le dos se décolle, puis tiens.',
+    ],
+    breathing: 'Respire par petites inspirations, sans relâcher le ventre.',
+    mistakes: ['Lombaires qui se décollent : remonte les jambes ou plie les genoux.', 'Bras qui tombent derrière la tête.'],
+  },
+  knee_side_plank: {
+    setup: 'Allongé sur le côté, coude sous l’épaule, genoux pliés à 90° l’un sur l’autre.',
+    steps: [
+      'Monte la hanche : genoux, hanches et épaules alignés.',
+      'Tiens le temps visé, puis change de côté.',
+    ],
+    breathing: 'Respire normalement, sans bloquer.',
+    mistakes: ['Hanche qui retombe.', 'Coude trop loin de l’épaule.'],
+  },
+  side_plank: {
+    setup: 'Allongé sur le côté, coude sous l’épaule, jambes tendues, pieds l’un sur l’autre ou l’un devant l’autre.',
+    steps: [
+      'Monte la hanche : le corps forme une ligne des pieds à la tête.',
+      'Ne laisse ni la hanche descendre ni les fesses partir en arrière.',
+      'Tiens le temps visé, puis change de côté.',
+    ],
+    breathing: 'Respire normalement, sans bloquer.',
+    mistakes: ['Hanche qui descend en fin de série.', 'Buste qui tourne vers le sol.'],
+  },
+  side_plank_leg_lift: {
+    setup: 'En planche latérale, jambes tendues l’une sur l’autre.',
+    steps: [
+      'Lève la jambe du dessus, tendue, d’une vingtaine de centimètres.',
+      'Garde la hanche haute et le bassin immobile.',
+      'Tiens le temps visé, puis change de côté.',
+    ],
+    breathing: 'Respire normalement, sans bloquer.',
+    mistakes: ['Jambe levée vers l’avant au lieu de dans l’axe du corps.', 'Hanche du dessous qui s’affaisse.'],
+  },
+  dead_bug: {
+    setup: 'Sur le dos, bras tendus vers le plafond, hanches et genoux pliés à 90°, tibias parallèles au sol.',
+    steps: [
+      'Plaque le bas du dos au sol.',
+      'Allonge lentement un bras derrière la tête et la jambe opposée vers le sol, sans les poser.',
+      'Reviens au centre, puis change de côté. Compte les répétitions par côté.',
+    ],
+    breathing: 'Souffle en allongeant, inspire en revenant.',
+    mistakes: ['Le bas du dos se décolle quand la jambe s’allonge.', 'Aller vite.'],
+  },
+  lying_leg_raise: {
+    setup: 'Sur le dos, jambes tendues, mains à plat sous les fesses ou le long du corps.',
+    steps: [
+      'Plaque le bas du dos au sol.',
+      'Monte les jambes tendues jusqu’à la verticale.',
+      'Redescends lentement, et arrête-toi juste avant que le dos se décolle.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Bas du dos qui se creuse en bas du mouvement.', 'Laisser tomber les jambes.'],
+  },
+  hanging_knee_raise: {
+    setup: 'Suspendu à la barre, bras tendus, épaules engagées (omoplates tirées vers le bas).',
+    steps: [
+      'Monte les genoux vers la poitrine en enroulant le bassin.',
+      'Redescends lentement jusqu’aux jambes tendues.',
+      'Coupe le balancement avant la répétition suivante.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Se balancer pour monter.', 'Monter les genoux sans enrouler le bassin.'],
+  },
+  hanging_leg_raise: {
+    setup: 'Suspendu à la barre, bras tendus, épaules engagées, jambes serrées.',
+    steps: [
+      'Monte les jambes tendues jusqu’à l’horizontale.',
+      'Tiens une seconde, puis redescends lentement.',
+      'Coupe le balancement avant la répétition suivante.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Utiliser l’élan.', 'Plier les genoux en fin de série sans le dire : ça redevient un relevé de genoux.'],
+  },
+  toes_to_bar: {
+    setup: 'Suspendu à la barre, prise largeur d’épaules, bras tendus, épaules engagées.',
+    steps: [
+      'Enroule le bassin et monte les pieds jusqu’à toucher la barre.',
+      'Pousse légèrement la barre vers le bas avec les bras tendus pour t’aider.',
+      'Redescends en contrôle, sans te balancer.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Élan des hanches (kipping).', 'Toucher la barre avec les tibias.'],
+  },
 };
