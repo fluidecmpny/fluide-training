@@ -198,3 +198,17 @@
 - **Options** : champs ajoutés à `Step` / `LoadedExercise` dans catalog.ts · fichier de données à part, indexé par identifiant
 - **Retenue** : `src/lib/catalog/howto.ts` (placement, étapes, respiration, erreurs fréquentes, sécurité), texte seul, un test de complétude lie fiches et catalogue. Fiches relues par fluideadmin seul, pas par un coach.
 - **Écartée nommée** : champs dans catalog.ts, qui triplerait le fichier des échelles ; schémas SVG et liens vidéo (coût, hors ligne).
+
+## D-29 — Lot 2 : six accessoires facultatifs, matériel modifiable dans Réglages, sans version de schéma
+- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — plan S10 « ok parfait, validé » ; schéma « 3. ok » ; « ok go pour l'option (b) »
+- **Contexte** : lot 2 de D-27. Le testeur veut ajouter du matériel à tout moment ; corde et rameur se mesurent souvent en mètres, unité que le moteur ignore.
+- **Options** : unités — échauffement seul · intervalles en secondes · nouvelle unité (mètres, calories) ; schéma — v5 de principe · élargissement des listes sans version ; roue et swiss ball en gainage — case en fin de recette (a) · tête de la case gainage dynamique (b)
+- **Retenue** : kettlebell, swiss ball, roue, anneaux ou sangles, corde, rameur ; sept échelles en fin de catalogue (kettlebell sans poids stocké, progression par le mouvement) ; corde en secondes et à l'échauffement, rameur à l'échauffement ; option (b) pour le gainage, cases en fin de recette pour le reste ; `changeEquipment` : état gardé, barreau devenu impossible → barreau faisable en dessous au bas de fourchette, charge ramenée à l'haltère max ; pas de version de schéma : listes élargies, données stockées valides telles quelles.
+- **Écartée nommée** : nouvelle unité (aucun repère de progression, déborde sur le lot 3) ; médecine-ball, parallettes (D-06), step, barre et disques ; option (a), qui donnait trois exercices de gainage par séance contre la règle de S05.
+
+## D-30 — Records, courbes et re-test (D-23) entre le lot 3 et le jeu
+- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — « 4. ok ça me va »
+- **Contexte** : D-23 les maintient en v1 mais D-27 ne leur donnait pas de place dans l'ordre de la refonte.
+- **Options** : avant le lot 3 · entre le lot 3 et le jeu · après le jeu
+- **Retenue** : entre le lot 3 et le jeu : le jeu s'en nourrit (les re-tests y sont les boss, D-26).
+- **Écartée nommée** : après le jeu, qui bâtirait la campagne sur des boss absents de l'app.
