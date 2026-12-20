@@ -737,4 +737,197 @@ export const HOW_TO: Record<string, HowTo> = {
     mistakes: ['Hanches qui cassent.', 'Bras pliés.'],
     safety: 'Arrête à la moindre douleur aux coudes ou aux épaules.',
   },
+  // --- Haltères ------------------------------------------------------------------
+  overhead_press: {
+    setup: 'Debout, pieds largeur de bassin, un haltère dans chaque main à hauteur d’épaules, paumes vers l’avant ou face à face.',
+    steps: [
+      'Serre fessiers et abdos : le bas du dos ne se creuse pas.',
+      'Pousse les haltères au-dessus de la tête jusqu’aux bras tendus.',
+      'Redescends en contrôle à hauteur d’épaules.',
+    ],
+    breathing: 'Souffle en poussant, inspire en redescendant.',
+    mistakes: ['Se cambrer pour finir la poussée.', 'Prendre de l’élan avec les jambes.'],
+  },
+  dumbbell_row: {
+    setup: 'Une main et un genou sur un banc ou une chaise solide, dos plat parallèle au sol. L’haltère dans l’autre main, bras tendu.',
+    steps: [
+      'Tire l’haltère vers la hanche, coude près du corps.',
+      'Serre l’omoplate en haut, sans tourner le buste.',
+      'Redescends en contrôle jusqu’au bras tendu.',
+      'Fais toutes les répétitions d’un côté, puis change.',
+    ],
+    breathing: 'Souffle en tirant, inspire en redescendant.',
+    mistakes: ['Tourner le buste pour monter l’haltère.', 'Dos rond.'],
+  },
+  goblet_squat: {
+    setup: 'Debout, pieds largeur d’épaules, pointes légèrement ouvertes. Un haltère tenu verticalement contre la poitrine, à deux mains.',
+    steps: [
+      'Descends en envoyant les hanches vers l’arrière, buste droit, coudes entre les genoux.',
+      'Garde les genoux dans l’axe des pieds et les talons au sol.',
+      'Remonte en poussant dans tout le pied.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Haltère qui s’éloigne de la poitrine.', 'Genoux qui rentrent.', 'Talons qui décollent.'],
+  },
+  dumbbell_rdl: {
+    setup: 'Debout, pieds largeur de bassin, un haltère dans chaque main devant les cuisses. Genoux légèrement fléchis.',
+    steps: [
+      'Envoie les hanches loin vers l’arrière, dos plat, haltères qui glissent le long des jambes.',
+      'Descends jusqu’à sentir l’étirement à l’arrière des cuisses, souvent sous les genoux.',
+      'Remonte en poussant les hanches vers l’avant, fessiers serrés.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Dos qui s’arrondit.', 'Plier les genoux comme un squat.', 'Haltères qui s’éloignent des jambes.'],
+    safety: 'Le dos reste plat : arrête la descente là où il commence à s’arrondir, même si c’est haut.',
+  },
+  floor_press: {
+    setup: 'Sur le dos, genoux pliés, un haltère dans chaque main, bras tendus au-dessus de la poitrine.',
+    steps: [
+      'Descends les haltères, coudes à 45° du corps.',
+      'Arrête quand le haut des bras touche le sol, sans rebondir.',
+      'Pousse jusqu’aux bras tendus.',
+    ],
+    breathing: 'Inspire en descendant, souffle en poussant.',
+    mistakes: ['Coudes à 90° du corps.', 'Rebondir sur le sol.'],
+  },
+  reverse_lunge: {
+    setup: 'Debout, un haltère dans chaque main le long du corps, pieds largeur de bassin.',
+    steps: [
+      'Fais un grand pas en arrière.',
+      'Descends jusqu’à ce que le genou arrière frôle le sol, buste droit.',
+      'Pousse sur le talon avant pour revenir debout.',
+      'Alterne, ou fais toutes les répétitions d’une jambe puis change. Compte par jambe.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Pas trop court.', 'Genou avant qui rentre vers l’intérieur.'],
+  },
+  biceps_curl: {
+    setup: 'Debout, un haltère dans chaque main, bras tendus, paumes vers l’avant, coudes contre le corps.',
+    steps: [
+      'Plie les coudes pour monter les haltères vers les épaules.',
+      'Les coudes restent collés au corps et immobiles.',
+      'Redescends lentement jusqu’aux bras tendus.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Balancer le buste.', 'Coudes qui avancent.', 'Descente trop rapide.'],
+  },
+  lateral_raise: {
+    setup: 'Debout, un haltère dans chaque main le long du corps, coudes légèrement fléchis.',
+    steps: [
+      'Monte les bras sur les côtés jusqu’à hauteur d’épaules, pas plus.',
+      'Mène avec les coudes, sans hausser les épaules.',
+      'Redescends lentement.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Monter trop haut.', 'Prendre de l’élan.', 'Charge trop lourde : c’est un petit muscle.'],
+  },
+  triceps_extension: {
+    setup: 'Debout ou assis, un haltère tenu à deux mains au-dessus de la tête, bras tendus.',
+    steps: [
+      'Plie les coudes pour descendre l’haltère derrière la tête, coudes pointés vers le plafond.',
+      'Descends en contrôle, sans écarter les coudes.',
+      'Tends les bras pour remonter.',
+    ],
+    breathing: 'Inspire en descendant, souffle en tendant.',
+    mistakes: ['Coudes qui s’écartent.', 'Dos qui se cambre.'],
+    safety: 'Tiens l’haltère fermement : il passe au-dessus de ta tête.',
+  },
+  // --- Échauffement -------------------------------------------------------------
+  march_jacks: {
+    setup: 'Debout, un peu d’espace autour de toi.',
+    steps: [
+      'Commence par une marche sur place en montant les genoux.',
+      'Accélère progressivement, ou passe aux jumping jacks si tes genoux et ton sol le permettent.',
+      'Continue 1 à 2 minutes, jusqu’à te sentir réchauffé.',
+    ],
+    breathing: 'Respire librement : tu dois pouvoir parler.',
+    mistakes: ['Partir trop vite : c’est un échauffement, pas une série.'],
+  },
+  arm_circles: {
+    setup: 'Debout, bras tendus sur les côtés à hauteur d’épaules.',
+    steps: ['Fais 10 cercles vers l’avant, petits puis de plus en plus grands.', 'Puis 10 cercles vers l’arrière.'],
+    mistakes: ['Hausser les épaules.', 'Aller vite et par à-coups.'],
+  },
+  scap_pushup: {
+    setup: 'En position de pompe bras tendus (ou genoux au sol).',
+    steps: [
+      'Sans plier les coudes, laisse la poitrine descendre entre les épaules : les omoplates se rapprochent.',
+      'Pousse le sol pour écarter les omoplates : le haut du dos s’arrondit légèrement.',
+      'Fais 10 répétitions lentes.',
+    ],
+    mistakes: ['Plier les bras.', 'Bassin qui s’affaisse.'],
+  },
+  wrist_circles: {
+    setup: 'Debout ou à genoux.',
+    steps: [
+      'Doigts entrelacés, fais 10 rotations des poignets dans chaque sens.',
+      'À quatre pattes, mains au sol doigts vers l’avant, balance doucement le poids vers l’avant 20 s.',
+      'Puis mains retournées, doigts vers les genoux, 20 s en reculant doucement.',
+    ],
+    mistakes: ['Forcer l’appui : la tension doit rester confortable.'],
+  },
+  hip_circles: {
+    setup: 'Debout, pieds largeur d’épaules, mains sur les hanches.',
+    steps: ['Dessine de grands cercles avec le bassin, 10 dans un sens.', 'Puis 10 dans l’autre sens.'],
+    mistakes: ['Bouger les épaules au lieu du bassin.'],
+  },
+  bodyweight_squat_slow: {
+    setup: 'Debout, pieds largeur d’épaules, bras devant toi.',
+    steps: ['Descends en 3 secondes, aussi bas que confortable.', 'Remonte normalement. Fais 10 répétitions.'],
+    mistakes: ['Talons qui décollent.', 'Aller chercher l’amplitude maximale à froid.'],
+  },
+  glute_bridge_warmup: {
+    setup: 'Sur le dos, genoux pliés, pieds à plat largeur de bassin.',
+    steps: ['Monte le bassin en serrant les fessiers.', 'Tiens 2 secondes en haut, redescends. Fais 10 répétitions.'],
+    mistakes: ['Creuser le bas du dos au lieu de serrer les fessiers.'],
+  },
+  // --- Retour au calme ------------------------------------------------------------
+  breathing: {
+    setup: 'Allongé sur le dos, genoux pliés ou jambes tendues, une main sur le ventre.',
+    steps: [
+      'Inspire par le nez en gonflant doucement le ventre, environ 4 secondes.',
+      'Souffle lentement par la bouche, environ 6 secondes.',
+      'Continue 1 minute.',
+    ],
+    mistakes: ['Forcer l’inspiration.'],
+  },
+  chest_stretch: {
+    setup: 'Debout à côté d’un mur, avant-bras posé contre le mur, coude à hauteur d’épaule.',
+    steps: [
+      'Tourne doucement le buste à l’opposé du mur jusqu’à sentir l’étirement dans la poitrine.',
+      'Tiens 30 secondes, puis change de côté.',
+    ],
+    breathing: 'Respire lentement, relâche à l’expiration.',
+    mistakes: ['Forcer jusqu’à la douleur.', 'Hausser l’épaule.'],
+  },
+  lat_stretch: {
+    setup: 'À genoux, fesses vers les talons.',
+    steps: [
+      'Penche le buste vers l’avant et allonge les bras loin devant toi, front vers le sol.',
+      'Laisse le dos s’étirer, tiens 45 secondes.',
+    ],
+    breathing: 'Respire lentement par le ventre.',
+    mistakes: ['Garder les fesses en l’air.'],
+    safety: 'Si les genoux sont sensibles, glisse un coussin entre les fesses et les talons.',
+  },
+  hip_flexor_stretch: {
+    setup: 'En fente basse : un genou au sol (sur un coussin), l’autre pied devant, genou plié à 90°.',
+    steps: [
+      'Serre le fessier de la jambe arrière et avance doucement le bassin.',
+      'Tu sens l’étirement à l’avant de la hanche arrière. Tiens 30 secondes.',
+      'Change de côté.',
+    ],
+    breathing: 'Respire lentement, relâche à l’expiration.',
+    mistakes: ['Cambrer le bas du dos au lieu d’avancer le bassin.'],
+  },
+  hamstring_stretch: {
+    setup: 'Assis, une jambe tendue devant toi, l’autre pliée, pied contre la cuisse.',
+    steps: [
+      'Penche-toi vers l’avant depuis les hanches, dos droit.',
+      'Arrête quand tu sens l’étirement à l’arrière de la cuisse. Tiens 30 secondes.',
+      'Change de côté.',
+    ],
+    breathing: 'Respire lentement, relâche à l’expiration.',
+    mistakes: ['Arrondir le dos pour aller plus loin.', 'Donner des à-coups.'],
+  },
 };
