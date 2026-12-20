@@ -1,6 +1,7 @@
 <script lang="ts">
   // Exercises tab: where the user stands on each exercise of the programme.
-  import { exerciseOverview, programmeExercises, type ExerciseStatus } from '../lib/engine';
+  import HowToSheet from '../components/HowToSheet.svelte';
+  import { exerciseGuide, exerciseOverview, programmeExercises, type ExerciseGuide, type ExerciseStatus } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
 
   interface Props {
@@ -12,6 +13,9 @@
   const rows = $derived(
     programme ? programmeExercises(programme).map((id) => exerciseOverview(programme, app.data.history, id)) : [],
   );
+
+  // « Comment faire » sheet (D-28): a row opens it when the exercise has one.
+  let openGuide = $state<ExerciseGuide | null>(null);
 
   // `steady` has no badge: nothing to report.
   const BADGES: Record<Exclude<ExerciseStatus, 'steady'>, string> = {
@@ -35,7 +39,9 @@
 
     <ul class="list">
       {#each rows as row (row.exerciseId)}
-        <li class="card row">
+        {@const guide = exerciseGuide(programme, row.exerciseId)}
+        <li>
+          <button class="card row" disabled={!guide} onclick={() => (openGuide = guide)} aria-label="{row.name} : comment faire">
           <div class="head">
             <div>
               <p class="muted small family">{row.ladderName ?? 'Haltères'}</p>
@@ -60,10 +66,15 @@
             objectif {row.target} {unit(row.metric)} par série
             <span class="muted">(jusqu'à {row.rangeTop})</span>
           </p>
+          {#if guide}<p class="muted small more">Comment faire ?</p>{/if}
+          </button>
         </li>
       {/each}
     </ul>
   </section>
+  {#if openGuide}
+    <HowToSheet guide={openGuide} onclose={() => (openGuide = null)} />
+  {/if}
 {/if}
 
 <style>
@@ -79,6 +90,18 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .row:disabled {
+    cursor: default;
+  }
+  .more {
+    margin: 0;
+    color: var(--accent-text);
   }
   .head {
     display: flex;

@@ -1,8 +1,9 @@
 <script lang="ts">
   // Session mode: built to be read from a phone lying on the floor, and used with one hand.
   import { onDestroy, onMount } from 'svelte';
+  import HowToSheet from '../components/HowToSheet.svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { EFFORT_CUE, lastPerformance, prescribe } from '../lib/engine';
+  import { EFFORT_CUE, exerciseGuide, lastPerformance, prescribe } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { currentSlot, isFinished, restRemaining } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
@@ -21,6 +22,9 @@
   const finished = $derived(session ? isFinished(session) : false);
   // What was done last time on this exercise: the number to beat, without opening another tab.
   const last = $derived(rx ? lastPerformance(app.data.history, rx.exerciseId) : null);
+  // « Comment faire » sheet (D-28) for the current or next exercise; hidden if it has no sheet.
+  const guide = $derived(rx && programme ? exerciseGuide(programme, rx.exerciseId) : null);
+  let showGuide = $state(false);
 
   // Clock: rest is computed from timestamps, so it stays right after the phone sleeps.
   let now = $state(Date.now());
@@ -135,6 +139,9 @@
       <p class="muted">
         Ensuite : <strong>{rx.name}</strong> — {rx.circuit ? 'tour' : 'série'} {slot!.setIndex + 1}/{rx.sets}
       </p>
+      {#if guide}
+        <button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>
+      {/if}
     </div>
     <button class="btn" onclick={() => app.skipRest()}>Passer le repos</button>
   {:else if rx && slot}
@@ -143,6 +150,9 @@
       <h1 class="name">{rx.name}</h1>
       <p class="muted cue">{rx.cue}</p>
       <p class="muted cue">{EFFORT_CUE}</p>
+      {#if guide}
+        <button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>
+      {/if}
       <p class="goal">
         Objectif : <strong>{rx.target} {unit(rx.metric)}{#if rx.perSide} par côté{/if}</strong>{#if rx.loadKg !== undefined} · <strong>{rx.loadKg} kg</strong>{/if}
         <span class="muted small">(haut de fourchette : {rx.rangeTop})</span>
@@ -165,6 +175,9 @@
     <button class="btn btn-primary big" onclick={validateSet}>Valider la série</button>
   {/if}
 </section>
+{#if showGuide && guide}
+  <HowToSheet {guide} onclose={() => (showGuide = false)} />
+{/if}
 {/if}
 
 <style>
@@ -242,6 +255,10 @@
   }
   .hold {
     min-height: 64px;
+  }
+  .howto {
+    align-self: center;
+    margin-top: 0.5rem;
   }
   .big {
     min-height: 72px;
