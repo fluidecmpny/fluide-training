@@ -42,9 +42,10 @@
   };
   const equipmentSummary = $derived.by(() => {
     if (!programme || programme.equipment.length === 0) return 'Poids du corps seulement';
-    return programme.equipment
+    const text = programme.equipment
       .map((e) => (e === 'dumbbells' && programme.maxDumbbellKg ? `haltères (${programme.maxDumbbellKg} kg max)` : EQUIPMENT_NAMES[e]))
       .join(', ');
+    return text.charAt(0).toUpperCase() + text.slice(1);
   });
   function startEquipment() {
     if (!programme) return;
