@@ -246,7 +246,7 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
     breathing: 'Souffle en tirant, inspire en revenant.',
     mistakes: ['Se pencher en arrière pour tirer.', 'Épaules qui montent vers les oreilles.'],
-    safety: 'Côté porte : ancre du côté qui se ferme vers toi, pour que la porte ne s’ouvre pas sous la traction.',
+    safety: 'Ancré dans une porte : ferme-la à clé et place-toi du côté où elle s’ouvre en poussant. En tirant, tu la plaques contre son cadre au lieu de l’ouvrir.',
   },
   table_row_bent: {
     setup: 'Allongé sous une table solide, poitrine sous le bord. Saisis le bord, mains largeur d’épaules, genoux pliés, pieds à plat.',
@@ -301,5 +301,141 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
     breathing: 'Souffle en tirant, inspire en revenant.',
     mistakes: ['Coudes qui descendent : ça devient un tirage horizontal.', 'Se pencher en arrière.'],
+  },
+  // --- Legs: squats -----------------------------------------------------------
+  assisted_squat: {
+    setup: 'Debout face à un support stable (dossier de chaise lourde, rampe, montant de porte), pieds largeur d’épaules, pointes légèrement ouvertes. Tiens le support à deux mains.',
+    steps: [
+      'Envoie les hanches vers l’arrière et plie les genoux, comme pour t’asseoir.',
+      'Descends aussi bas que tu peux en gardant les talons au sol, en t’aidant des bras juste ce qu’il faut.',
+      'Remonte en poussant dans les talons, jusqu’aux jambes tendues.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Tirer surtout avec les bras : ils aident, les jambes travaillent.', 'Talons qui se décollent.'],
+  },
+  squat: {
+    setup: 'Debout, pieds largeur d’épaules ou un peu plus, pointes légèrement ouvertes. Bras tendus devant toi pour l’équilibre.',
+    steps: [
+      'Envoie les hanches vers l’arrière et plie les genoux en même temps.',
+      'Garde les genoux dans l’axe des pieds et le buste fier.',
+      'Descends au moins jusqu’aux cuisses parallèles au sol, si tes talons restent au sol.',
+      'Remonte en poussant le sol avec tout le pied.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Genoux qui rentrent vers l’intérieur.', 'Talons qui décollent.', 'Dos qui s’arrondit en bas.'],
+  },
+  lunge: {
+    setup: 'Debout, pieds largeur de bassin, mains sur les hanches.',
+    steps: [
+      'Fais un grand pas en avant.',
+      'Descends à la verticale jusqu’à ce que le genou arrière frôle le sol, buste droit.',
+      'Pousse sur le pied avant pour revenir debout.',
+      'Alterne les jambes. Compte les répétitions par jambe.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Pas trop court : le genou avant part loin devant.', 'Genou avant qui rentre vers l’intérieur.', 'Buste qui se penche vers l’avant.'],
+  },
+  bulgarian_split_squat: {
+    setup: 'Dos à une chaise ou un banc, à environ un grand pas. Pose le dessus du pied arrière sur le siège.',
+    steps: [
+      'Descends à la verticale en pliant la jambe avant, buste droit ou légèrement penché.',
+      'Va jusqu’à ce que le genou arrière approche du sol.',
+      'Pousse dans le talon avant pour remonter.',
+      'Fais toutes les répétitions d’une jambe, puis change. Compte les répétitions par jambe.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Pied avant trop près de la chaise : le talon décolle.', 'Pousser avec la jambe arrière.'],
+    safety: 'Chaise stable, calée contre un mur si elle glisse.',
+  },
+  assisted_pistol: {
+    setup: 'Debout sur une jambe à côté d’un support stable, une main dessus. L’autre jambe tendue devant toi.',
+    steps: [
+      'Descends lentement sur la jambe d’appui, hanches vers l’arrière, jambe libre tendue devant.',
+      'Garde le talon au sol et le genou dans l’axe du pied.',
+      'Descends aussi bas que tu contrôles, puis remonte en t’aidant du support le moins possible.',
+      'Compte les répétitions par jambe.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Genou qui rentre vers l’intérieur.', 'Tomber en bas au lieu de descendre.'],
+    safety: 'Descends seulement jusqu’où tu peux remonter. Une douleur dans le genou (pas la fatigue musculaire) arrête la série.',
+  },
+  pistol_squat: {
+    setup: 'Debout sur une jambe, l’autre tendue devant toi, bras tendus devant pour l’équilibre.',
+    steps: [
+      'Descends lentement sur la jambe d’appui, hanches vers l’arrière, jambe libre décollée du sol.',
+      'Garde le talon au sol et le genou dans l’axe du pied.',
+      'Descends jusqu’en bas, puis remonte sans élan.',
+      'Compte les répétitions par jambe.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Rebondir en bas.', 'Genou qui rentre vers l’intérieur.', 'Talon qui décolle.'],
+    safety: 'Garde un support à portée de main pour les premières séances. Une douleur dans le genou arrête la série.',
+  },
+  // --- Legs: charnière de hanche ----------------------------------------------
+  glute_bridge: {
+    setup: 'Allongé sur le dos, genoux pliés, pieds à plat largeur de bassin, talons à une main des fesses. Bras le long du corps.',
+    steps: [
+      'Pousse dans les talons pour monter le bassin.',
+      'Serre les fessiers en haut : épaules, hanches et genoux alignés.',
+      'Tiens une seconde, puis redescends sans poser complètement les fesses.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Creuser le bas du dos en haut au lieu de serrer les fessiers.', 'Pousser sur les pointes de pieds.'],
+  },
+  single_leg_glute_bridge: {
+    setup: 'Comme le pont fessier, mais une jambe tendue en l’air dans le prolongement de la cuisse.',
+    steps: [
+      'Pousse dans le talon de la jambe au sol pour monter le bassin.',
+      'Garde le bassin de niveau : il ne doit pas pencher du côté de la jambe levée.',
+      'Redescends en contrôle. Fais toutes les répétitions d’un côté, puis change.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Bassin qui bascule d’un côté.', 'Monter avec le bas du dos.'],
+  },
+  single_leg_hip_thrust: {
+    setup: 'Le haut du dos (sous les omoplates) appuyé contre un canapé ou un banc stable, fesses au sol, un pied à plat, l’autre jambe levée.',
+    steps: [
+      'Pousse dans le talon au sol pour monter le bassin.',
+      'Monte jusqu’à l’alignement épaule, hanche, genou, menton rentré.',
+      'Serre le fessier une seconde, puis redescends en contrôle.',
+      'Fais toutes les répétitions d’un côté, puis change.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Dos qui se cambre en haut.', 'Pied trop loin : ce sont les ischios qui travaillent au lieu des fessiers.'],
+    safety: 'Le support doit être lourd ou calé contre un mur : il ne doit pas reculer.',
+  },
+  sliding_leg_curl: {
+    setup: 'Sur le dos, sur un sol lisse (parquet, carrelage). Talons sur une serviette ou des chaussettes, genoux pliés.',
+    steps: [
+      'Monte le bassin comme pour un pont fessier.',
+      'Fais glisser les talons vers l’avant jusqu’aux jambes presque tendues, bassin haut.',
+      'Ramène les talons vers les fesses en gardant le bassin haut.',
+    ],
+    breathing: 'Inspire en tendant les jambes, souffle en les ramenant.',
+    mistakes: ['Laisser tomber le bassin pendant que les jambes s’allongent.', 'Aller trop vite.'],
+    safety: 'Une crampe à l’arrière de la cuisse est fréquente au début : arrête, étire doucement, reprends plus tard.',
+  },
+  single_leg_sliding_leg_curl: {
+    setup: 'Comme le leg curl glissé, mais un seul talon sur la serviette, l’autre jambe levée.',
+    steps: [
+      'Monte le bassin.',
+      'Fais glisser le talon vers l’avant, bassin haut, puis ramène-le vers les fesses.',
+      'Fais toutes les répétitions d’un côté, puis change.',
+    ],
+    breathing: 'Inspire en tendant la jambe, souffle en la ramenant.',
+    mistakes: ['Bassin qui bascule ou qui tombe.', 'Amplitude réduite.'],
+    safety: 'Arrête à la première crampe.',
+  },
+  nordic_negative: {
+    setup: 'À genoux sur un coussin, chevilles calées sous un meuble lourd (ou tenues par quelqu’un). Corps droit des genoux à la tête.',
+    steps: [
+      'Penche-toi vers l’avant en gardant les hanches tendues : le corps reste droit.',
+      'Freine la chute avec l’arrière des cuisses, le plus lentement possible.',
+      'Quand tu ne peux plus freiner, amortis avec les mains comme pour une pompe.',
+      'Repousse-toi pour revenir à genoux.',
+    ],
+    breathing: 'Souffle lentement pendant la descente.',
+    mistakes: ['Plier les hanches (fesses en arrière) pour se faciliter la descente.', 'Chuter sans freiner.'],
+    safety: 'Très exigeant pour l’arrière des cuisses : peu de répétitions, mains prêtes à amortir, et fortes courbatures possibles au début. Le meuble doit être assez lourd pour ne pas bouger.',
   },
 };
