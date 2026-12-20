@@ -264,3 +264,59 @@ describe('warm-up and cool-down', () => {
     expect(warmupFor(['core']).every((d) => d.area === 'general')).toBe(true);
   });
 });
+
+describe('optional accessories (D-29)', () => {
+  const ALL_ACCESSORIES: Equipment[] = ['kettlebell', 'swiss_ball', 'ab_wheel', 'rings', 'jump_rope', 'rower'];
+  const CORE_LADDERS = ['core', 'core_side', 'core_dynamic', 'ball_core', 'wheel_rollout'];
+
+  it('leaves the sessions of a user without them exactly as before', () => {
+    for (const equipment of [[], ['pullup_bar'], ['pullup_bar', 'dumbbells', 'bands']] as Equipment[][]) {
+      const p = ok(assessment({ equipment, maxDumbbellKg: 20, sessionMinutes: 60 }));
+      for (const id of ['kb_hinge', 'kb_squat', 'ball_core', 'ball_hamstring', 'wheel_rollout', 'ring_row', 'jump_rope']) {
+        expect(allExercises(p), `${equipment.join(',')}: ${id}`).not.toContain(id);
+      }
+    }
+  });
+
+  it('brings the new ladders into long sessions when owned', () => {
+    const p = ok(assessment({ equipment: ALL_ACCESSORIES, sessionMinutes: 60, goal: 'endurance' }));
+    const ids = allExercises(p);
+    expect(ids).toContain('wheel_rollout');
+    expect(ids).toContain('ball_core');
+  });
+
+  it('never puts a third core exercise in a session (option b)', () => {
+    for (const minutes of [30, 45, 60] as const) {
+      const p = ok(assessment({ equipment: ALL_ACCESSORIES, sessionMinutes: minutes, goal: 'endurance' }));
+      for (const t of p.templates) {
+        expect(t.exercises.filter((id) => CORE_LADDERS.includes(id)).length, `${minutes} min ${t.id}`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
+  it('gives the wheel the dynamic core slot of A and the ball the one of B when both are owned', () => {
+    const p = ok(assessment({ equipment: ['swiss_ball', 'ab_wheel'], sessionMinutes: 60, goal: 'endurance' }));
+    expect(p.templates[0]!.exercises).toContain('wheel_rollout');
+    expect(p.templates[0]!.exercises).not.toContain('core_dynamic');
+    expect(p.templates[1]!.exercises).toContain('ball_core');
+  });
+});
+
+describe('warm-up with equipment (D-29)', () => {
+  it('replaces the general bodyweight drill with the rower, at its place, rower before rope', async () => {
+    const { warmupFor } = await import('./warmup');
+    const plain = warmupFor(['push']).map((d) => d.id);
+    const rope = warmupFor(['push'], ['jump_rope']).map((d) => d.id);
+    const both = warmupFor(['push'], ['jump_rope', 'rower']).map((d) => d.id);
+    expect(plain[0]).toBe('march_jacks');
+    expect(rope).toEqual(['rope_warmup', ...plain.slice(1)]);
+    expect(both).toEqual(['rower_warmup', ...plain.slice(1)]);
+  });
+
+  it('never shows a drill needing equipment that is not owned', async () => {
+    const { warmupFor } = await import('./warmup');
+    const ids = warmupFor(['push', 'legs'], ['pullup_bar']).map((d) => d.id);
+    expect(ids).not.toContain('rower_warmup');
+    expect(ids).not.toContain('rope_warmup');
+  });
+});

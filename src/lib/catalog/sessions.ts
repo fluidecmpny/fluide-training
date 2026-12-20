@@ -28,12 +28,18 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['core'] },
       { block: 'accessory', choices: ['pull_row', 'dumbbell_row', 'shoulder_health'] },
       { block: 'accessory', choices: ['floor_press'] },
-      { block: 'accessory', choices: ['core_dynamic'] },
+      // Equipment ladders first (D-29, option b): they take the dynamic core slot, never a third one.
+      { block: 'accessory', choices: ['wheel_rollout', 'ball_core', 'core_dynamic'] },
       { block: 'accessory', choices: ['biceps_curl'] },
       { block: 'accessory', choices: ['shoulder_health'] },
       // Bodyweight only: keeps long sessions fuller once vertical pushing is unlocked.
       // No third core exercise on purpose: a shorter honest session beats core filler.
       { block: 'accessory', choices: ['push_vertical'] },
+      // Optional accessories (D-29): an empty slot without the equipment, so nothing changes
+      // for anyone else. Finer preferences between them and the slots above belong to lot 3.
+      { block: 'accessory', choices: ['kb_hinge', 'ball_hamstring'] },
+      { block: 'accessory', choices: ['ring_row'] },
+      { block: 'accessory', choices: ['jump_rope'] },
     ],
   },
   {
@@ -50,15 +56,22 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['pull_bar', 'dumbbell_row', 'shoulder_health'] },
       { block: 'accessory', choices: ['overhead_press', 'push'] },
       { block: 'accessory', choices: ['reverse_lunge', 'goblet_squat'] },
-      { block: 'accessory', choices: ['core_dynamic'] },
+      { block: 'accessory', choices: ['ball_core', 'wheel_rollout', 'core_dynamic'] },
       { block: 'accessory', choices: ['lateral_raise'] },
       { block: 'accessory', choices: ['triceps_extension'] },
+      // Optional accessories (D-29), see session A.
+      { block: 'accessory', choices: ['kb_squat', 'ball_hamstring'] },
+      { block: 'accessory', choices: ['ring_row'] },
+      { block: 'accessory', choices: ['jump_rope'] },
     ],
   },
 ];
 
 export const WARMUP_DRILLS: Drill[] = [
   { id: 'march_jacks', name: 'Montées de genoux ou jumping jacks', cue: '1 à 2 min, rythme qui monte doucement.', area: 'general' },
+  // Optional accessories (D-29): when owned, they take the place of march_jacks; rower first.
+  { id: 'rower_warmup', name: 'Rameur', cue: '3 min, rythme facile qui monte doucement.', area: 'general', requires: ['rower'], replaces: 'march_jacks' },
+  { id: 'rope_warmup', name: 'Corde à sauter', cue: '2 min en petits sauts souples, pauses libres.', area: 'general', requires: ['jump_rope'], replaces: 'march_jacks' },
   { id: 'arm_circles', name: 'Cercles de bras', cue: '10 vers l’avant, 10 vers l’arrière.', area: 'upper' },
   { id: 'scap_pushup', name: 'Pompes scapulaires', cue: '10, bras tendus : seules les omoplates bougent.', area: 'upper' },
   { id: 'wrist_circles', name: 'Rotations et appuis des poignets', cue: '10 rotations, puis 20 s d’appui doigts vers l’avant et vers l’arrière.', area: 'wrists' },

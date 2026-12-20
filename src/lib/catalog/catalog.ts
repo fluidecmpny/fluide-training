@@ -182,6 +182,88 @@ export const PROGRESSIONS: Progression[] = [
       { id: 'straddle_front_lever', name: 'Front lever jambes écartées', metric: 'seconds', cue: 'Jambes tendues et écartées, corps horizontal.' },
     ],
   },
+  // --- Added in S10, lot 2 (D-29): optional accessories ------------------------
+  // Kettlebell ladders progress by movement at a constant load: no bell weight is stored,
+  // the user picks a bell mastered for about 12 reps (see the sheets).
+  {
+    id: 'kb_hinge',
+    family: 'legs',
+    name: 'Charnière kettlebell',
+    requires: ['kettlebell'],
+    steps: [
+      { id: 'kb_deadlift', name: 'Soulevé de terre kettlebell', metric: 'reps', cue: 'Kettlebell entre les pieds, hanches vers l’arrière, dos plat.' },
+      { id: 'kb_two_hand_swing', name: 'Swing à deux mains', metric: 'reps', cue: 'Les hanches propulsent, les bras ne font que tenir. Jusqu’à hauteur de poitrine.' },
+      { id: 'kb_one_hand_swing', name: 'Swing à une main', metric: 'reps', perSide: true, cue: 'Reps par bras. Épaule basse, buste qui ne tourne pas.' },
+    ],
+  },
+  {
+    id: 'kb_squat',
+    family: 'legs',
+    name: 'Squat kettlebell',
+    requires: ['kettlebell'],
+    steps: [
+      { id: 'kb_goblet_squat', name: 'Squat gobelet kettlebell', metric: 'reps', cue: 'Kettlebell tenue par les cornes contre la poitrine, buste droit.' },
+      { id: 'kb_pause_goblet_squat', name: 'Squat gobelet pause', metric: 'reps', cue: 'Tenir 3 s en bas, sans s’affaisser, puis remonter.' },
+      { id: 'kb_goblet_lunge', name: 'Fentes arrière gobelet', metric: 'reps', perSide: true, cue: 'Reps par jambe. Kettlebell contre la poitrine, grand pas en arrière.' },
+    ],
+  },
+  {
+    id: 'ball_core',
+    family: 'core',
+    name: 'Gainage swiss ball',
+    requires: ['swiss_ball'],
+    steps: [
+      { id: 'ball_plank', name: 'Planche avant-bras sur ballon', metric: 'seconds', cue: 'Avant-bras sur le ballon, corps aligné, le ballon ne bouge pas.' },
+      { id: 'ball_rollout', name: 'Rollout sur ballon', metric: 'reps', cue: 'À genoux, rouler le ballon devant soi sans creuser le dos.' },
+      { id: 'ball_stir_the_pot', name: 'Touiller la marmite', metric: 'reps', perSide: true, cue: 'Reps par sens. En planche sur le ballon, petits cercles avec les avant-bras.' },
+    ],
+  },
+  {
+    id: 'ball_hamstring',
+    family: 'legs',
+    name: 'Ischios swiss ball',
+    requires: ['swiss_ball'],
+    steps: [
+      { id: 'ball_bridge', name: 'Pont pieds sur ballon', metric: 'reps', cue: 'Sur le dos, talons sur le ballon, monter le bassin et tenir 2 s.' },
+      { id: 'ball_leg_curl', name: 'Leg curl sur ballon', metric: 'reps', cue: 'Bassin haut, ramener le ballon vers les fesses avec les talons.' },
+      { id: 'ball_single_leg_curl', name: 'Leg curl sur ballon une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une jambe en l’air, bassin de niveau.' },
+    ],
+  },
+  {
+    id: 'wheel_rollout',
+    family: 'core',
+    name: 'Roue abdominale',
+    requires: ['ab_wheel'],
+    steps: [
+      { id: 'wheel_kneeling_partial', name: 'Rollout à genoux, mi-amplitude', metric: 'reps', cue: 'À genoux, rouler à mi-chemin, bas du dos neutre.' },
+      { id: 'wheel_kneeling', name: 'Rollout à genoux', metric: 'reps', cue: 'Rouler loin sans creuser le dos, revenir en serrant les abdos.' },
+      { id: 'wheel_standing_wall', name: 'Rollout debout vers un mur', metric: 'reps', cue: 'Debout, rouler jusqu’au mur qui arrête la roue.' },
+    ],
+  },
+  {
+    id: 'ring_row',
+    family: 'pull',
+    name: 'Rowing aux anneaux',
+    requires: ['rings'],
+    steps: [
+      { id: 'ring_row_incline', name: 'Rowing anneaux, buste haut', metric: 'reps', cue: 'Pieds proches de l’ancrage, corps incliné, tirer la poitrine aux mains.' },
+      { id: 'ring_row_horizontal', name: 'Rowing anneaux, corps horizontal', metric: 'reps', cue: 'Anneaux bas, corps gainé comme une planche.' },
+      { id: 'ring_row_elevated', name: 'Rowing anneaux, pieds surélevés', metric: 'reps', cue: 'Pieds sur une chaise, corps horizontal, coudes près du corps.' },
+      { id: 'ring_archer_row', name: 'Rowing archer aux anneaux', metric: 'reps', perSide: true, cue: 'Reps par bras. On tire vers une main, l’autre bras reste tendu.' },
+    ],
+  },
+  // Rope skipping in timed intervals: same unit as a hold, no new metric (D-29).
+  {
+    id: 'jump_rope',
+    family: 'legs',
+    name: 'Corde à sauter',
+    requires: ['jump_rope'],
+    steps: [
+      { id: 'rope_basic', name: 'Sauts à la corde, pieds joints', metric: 'seconds', cue: 'Petits sauts sur l’avant du pied, les poignets font tourner la corde.' },
+      { id: 'rope_alternate', name: 'Sauts à la corde, pas de course', metric: 'seconds', cue: 'Un pied après l’autre, comme en courant sur place.' },
+      { id: 'rope_double_under', name: 'Double sauts à la corde', metric: 'seconds', cue: 'Deux tours de corde par saut, saut un peu plus haut. Repos dès que ça casse.' },
+    ],
+  },
 ];
 
 export const LOADED_EXERCISES: LoadedExercise[] = [

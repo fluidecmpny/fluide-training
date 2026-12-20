@@ -930,4 +930,284 @@ export const HOW_TO: Record<string, HowTo> = {
     breathing: 'Respire lentement, relâche à l’expiration.',
     mistakes: ['Arrondir le dos pour aller plus loin.', 'Donner des à-coups.'],
   },
+
+  // --- Optional accessories, lot 2 (D-29) ------------------------------------------
+  // Kettlebell: one bell, the movement progresses, not the load.
+  kb_deadlift: {
+    setup: 'Choisis une kettlebell que tu soulèves sans effort 12 fois. Pieds largeur de hanches, kettlebell au sol entre les pieds, au niveau des chevilles.',
+    steps: [
+      'Pousse les hanches vers l’arrière, genoux légèrement fléchis, dos plat, jusqu’à saisir la poignée à deux mains.',
+      'Épaules basses, bras tendus : ce sont les bras d’une grue, ils ne tirent pas.',
+      'Pousse le sol avec les pieds et avance les hanches pour te redresser, fessiers serrés en haut.',
+      'Redescends en renvoyant les hanches vers l’arrière, la kettlebell frôle les jambes.',
+    ],
+    breathing: 'Inspire et gaine en bas, souffle en te redressant.',
+    mistakes: ['Arrondir le dos pour aller chercher la kettlebell.', 'Plier les genoux comme un squat au lieu de reculer les hanches.', 'Se pencher en arrière en haut.'],
+    safety: 'C’est la base du swing : maîtrise-le avant de passer au barreau suivant. Une douleur dans le bas du dos arrête la série.',
+  },
+  kb_two_hand_swing: {
+    setup: 'Kettlebell posée un pas devant toi. Pieds un peu plus larges que les hanches. Vérifie que personne ni rien n’est devant ou derrière toi.',
+    steps: [
+      'Hanches en arrière, dos plat, saisis la poignée à deux mains et bascule la kettlebell entre tes jambes, haut entre les cuisses.',
+      'Avance les hanches d’un coup sec, fessiers serrés : c’est cette poussée qui fait monter la kettlebell, pas les bras.',
+      'La kettlebell monte jusqu’à hauteur de poitrine, bras tendus et détendus, corps droit comme une planche debout.',
+      'Laisse-la redescendre ; au dernier moment, renvoie les hanches en arrière pour l’accompagner entre les jambes.',
+      'Pour finir, laisse-la ralentir et repose-la devant toi, dos plat.',
+    ],
+    breathing: 'Souffle fort et court quand les hanches avancent, inspire quand la kettlebell redescend.',
+    mistakes: ['Faire un squat au lieu d’une charnière : genoux qui avancent, hanches qui descendent.', 'Lever la kettlebell avec les bras ou les épaules.', 'Se cambrer en arrière en haut du mouvement.', 'Kettlebell qui passe sous les genoux au lieu de rester haute entre les cuisses.'],
+    safety: 'Mouvement technique : la première séance, reste léger et arrête à la moindre gêne dans le bas du dos. Ne lâche jamais la poignée, et garde de l’espace libre autour de toi.',
+  },
+  kb_one_hand_swing: {
+    setup: 'Comme le swing à deux mains, mais une seule main sur le centre de la poignée. L’autre bras libre, il suit le mouvement.',
+    steps: [
+      'Bascule la kettlebell entre les jambes, dos plat, épaule du bras de travail tirée vers l’arrière et vers le bas.',
+      'Avance les hanches d’un coup sec : la kettlebell monte jusqu’à hauteur de poitrine.',
+      'Garde le buste face à l’avant : la kettlebell essaie de te faire tourner, tes abdos l’en empêchent.',
+      'Fais toutes les répétitions d’un côté, puis change de main.',
+    ],
+    breathing: 'Souffle court quand les hanches avancent, inspire à la descente.',
+    mistakes: ['Épaule qui remonte vers l’oreille.', 'Buste qui pivote vers la kettlebell.', 'Bras qui tire au lieu des hanches.'],
+    safety: 'Ne passe à une main qu’avec un swing à deux mains solide. Si la prise faiblit, repose la kettlebell au lieu de finir la série.',
+  },
+  kb_goblet_squat: {
+    setup: 'Tiens la kettlebell par les cornes (les côtés de la poignée), contre le haut de la poitrine, coudes vers le bas. Pieds largeur d’épaules, pointes légèrement ouvertes.',
+    steps: [
+      'Descends en écartant les genoux dans l’axe des pieds, buste droit, kettlebell collée à toi.',
+      'Descends aussi bas que tu peux en gardant les talons au sol et le dos droit.',
+      'Pousse le sol pour remonter jusqu’aux jambes tendues.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Talons qui décollent.', 'Genoux qui rentrent vers l’intérieur.', 'Kettlebell qui s’éloigne de la poitrine et tire le buste vers l’avant.'],
+  },
+  kb_pause_goblet_squat: {
+    setup: 'Même position que le squat gobelet, kettlebell contre la poitrine.',
+    steps: [
+      'Descends en contrôle jusqu’en bas du squat.',
+      'Tiens 3 secondes en bas, sans t’affaisser : dos droit, genoux ouverts, tension dans les jambes.',
+      'Remonte en poussant fort dans le sol.',
+    ],
+    breathing: 'Inspire en descendant, respire calmement pendant la pause, souffle en remontant.',
+    mistakes: ['Se relâcher en bas et s’asseoir sur les talons.', 'Écourter la pause.'],
+  },
+  kb_goblet_lunge: {
+    setup: 'Debout, kettlebell par les cornes contre la poitrine, pieds largeur de hanches.',
+    steps: [
+      'Fais un grand pas en arrière et descends jusqu’à ce que le genou arrière frôle le sol.',
+      'Le genou avant reste au-dessus de la cheville, le buste reste droit.',
+      'Pousse sur le pied avant pour revenir debout.',
+      'Fais toutes les répétitions d’une jambe, puis change.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Pas trop court : le genou avant dépasse loin devant les orteils.', 'Buste qui se penche vers l’avant.', 'Genou arrière qui tape le sol.'],
+    safety: 'Si l’équilibre est précaire, fais-les près d’un mur pour pouvoir t’y rattraper.',
+  },
+
+  // Swiss ball
+  ball_plank: {
+    setup: 'À genoux derrière le ballon, pose les avant-bras dessus, coudes sous les épaules. Puis tends les jambes, pieds écartés pour la stabilité.',
+    steps: [
+      'Aligne talons, hanches et épaules, fessiers et abdos serrés.',
+      'Garde le ballon immobile : c’est tout l’exercice.',
+      'Tiens la durée en respirant, puis repose les genoux au sol.',
+    ],
+    breathing: 'Respire calmement sans relâcher le ventre.',
+    mistakes: ['Bassin qui s’affaisse ou fesses en l’air.', 'Pieds serrés au début : écarte-les, tu les rapprocheras plus tard.'],
+    safety: 'Choisis un ballon bien gonflé et un sol qui n’est pas glissant.',
+  },
+  ball_rollout: {
+    setup: 'À genoux sur un tapis, ballon devant toi, avant-bras ou poings posés dessus.',
+    steps: [
+      'Gaine le ventre et serre les fessiers : ton corps forme une ligne des genoux aux épaules.',
+      'Roule le ballon vers l’avant en avançant hanches et bras en même temps.',
+      'Va aussi loin que tu peux sans que le bas du dos se creuse.',
+      'Ramène le ballon en contractant les abdos, jusqu’au départ.',
+    ],
+    breathing: 'Inspire en partant, souffle en revenant.',
+    mistakes: ['Bas du dos qui se creuse en fin de course.', 'Fesses qui restent en arrière pendant que seuls les bras avancent.'],
+    safety: 'La moindre gêne dans le bas du dos signale que tu vas trop loin : raccourcis l’amplitude.',
+  },
+  ball_stir_the_pot: {
+    setup: 'En planche avant-bras sur le ballon, comme pour la planche sur ballon, pieds écartés.',
+    steps: [
+      'Dessine de petits cercles avec les avant-bras, comme si tu touillais une marmite.',
+      'Le reste du corps ne bouge pas : bassin immobile, dos plat.',
+      'Fais les répétitions dans un sens, puis autant dans l’autre.',
+    ],
+    breathing: 'Respire régulièrement, sans bloquer.',
+    mistakes: ['Cercles trop grands qui font bouger le bassin.', 'Fesses qui remontent pour se soulager.'],
+    safety: 'Ballon bien gonflé, sol non glissant.',
+  },
+  ball_bridge: {
+    setup: 'Allongé sur le dos, bras le long du corps, paumes au sol. Talons posés sur le dessus du ballon, jambes tendues.',
+    steps: [
+      'Serre les fessiers et monte le bassin jusqu’à aligner épaules, hanches et talons.',
+      'Tiens 2 secondes en haut sans laisser le ballon rouler.',
+      'Redescends le bassin lentement.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Cambrer le bas du dos au lieu de serrer les fessiers.', 'Appuyer fort sur la nuque.'],
+  },
+  ball_leg_curl: {
+    setup: 'Comme le pont sur ballon : sur le dos, talons sur le ballon, bassin monté.',
+    steps: [
+      'Bassin haut, ramène le ballon vers tes fesses en pliant les genoux.',
+      'Arrête quand les pieds sont à plat sur le ballon, bassin toujours haut.',
+      'Repousse le ballon lentement jusqu’aux jambes tendues, sans laisser tomber le bassin.',
+    ],
+    breathing: 'Souffle en ramenant, inspire en repoussant.',
+    mistakes: ['Bassin qui retombe pendant le mouvement.', 'Repousser le ballon trop vite.'],
+    safety: 'Une crampe à l’arrière de la cuisse arrête la série : étire doucement et reprends plus tard.',
+  },
+  ball_single_leg_curl: {
+    setup: 'Comme le leg curl sur ballon, mais un seul talon sur le ballon, l’autre jambe tendue vers le plafond.',
+    steps: [
+      'Monte le bassin et garde-le de niveau, sans pencher d’un côté.',
+      'Ramène le ballon vers toi avec un seul talon, puis repousse-le lentement.',
+      'Fais toutes les répétitions d’une jambe, puis change.',
+    ],
+    breathing: 'Souffle en ramenant, inspire en repoussant.',
+    mistakes: ['Bassin qui bascule du côté de la jambe libre.', 'Ballon qui part sur le côté.'],
+    safety: 'Une crampe à l’arrière de la cuisse arrête la série.',
+  },
+
+  // Ab wheel
+  wheel_kneeling_partial: {
+    setup: 'À genoux sur un tapis ou un coussin, roue au sol sous les épaules, bras tendus.',
+    steps: [
+      'Rentre le nombril et serre les fessiers : le dos reste plat.',
+      'Roule vers l’avant jusqu’à mi-chemin environ, en avançant hanches et épaules ensemble.',
+      'Reviens en contractant les abdos, sans plier les bras.',
+    ],
+    breathing: 'Inspire en partant, souffle en revenant.',
+    mistakes: ['Bas du dos qui se creuse.', 'Fesses qui restent en arrière : seuls les bras avancent.', 'Revenir en tirant avec les bras.'],
+    safety: 'Exercice exigeant pour le bas du dos : arrête à la moindre gêne, et commence avec très peu d’amplitude.',
+  },
+  wheel_kneeling: {
+    setup: 'À genoux sur un tapis ou un coussin, roue sous les épaules, bras tendus.',
+    steps: [
+      'Gaine le ventre et serre les fessiers.',
+      'Roule loin devant toi, jusqu’à ce que le corps soit presque à l’horizontale, sans creuser le dos.',
+      'Reviens en contractant les abdos, bras tendus.',
+    ],
+    breathing: 'Inspire en partant, souffle en revenant.',
+    mistakes: ['Dos creusé en fin de course.', 'Aller plus loin que ce que les abdos tiennent.'],
+    safety: 'Arrête la série dès que tu ne peux plus garder le dos plat : les dernières répétitions mal faites chargent le bas du dos.',
+  },
+  wheel_standing_wall: {
+    setup: 'Debout, pieds largeur de hanches, à environ un mètre cinquante d’un mur. Roue au sol devant tes pieds, jambes tendues ou à peine fléchies.',
+    steps: [
+      'Gaine le ventre fort, fessiers serrés.',
+      'Roule vers le mur : le mur arrête la roue et limite l’amplitude.',
+      'Reviens en contractant les abdos, sans plier les bras ni creuser le dos.',
+      'Éloigne-toi du mur de quelques centimètres quand c’est facile.',
+    ],
+    breathing: 'Inspire en partant, souffle en revenant.',
+    mistakes: ['Se placer trop loin du mur trop tôt.', 'Bas du dos qui se creuse.'],
+    safety: 'Barreau avancé : n’y viens qu’avec des rollouts à genoux complets faciles. Une gêne dans le bas du dos arrête la série.',
+  },
+
+  // Rings or suspension straps
+  ring_row_incline: {
+    setup: 'Anneaux ou sangles accrochés à un point solide (barre, poutre, porte prévue pour), poignées à hauteur de taille. Saisis-les et recule les pieds : corps incliné, presque debout.',
+    steps: [
+      'Bras tendus, corps gainé des talons à la tête.',
+      'Tire la poitrine vers les mains, coudes près du corps, omoplates serrées.',
+      'Redescends en contrôle jusqu’aux bras tendus.',
+      'Pour rendre plus dur, avance les pieds vers le point d’ancrage.',
+    ],
+    breathing: 'Souffle en tirant, inspire en redescendant.',
+    mistakes: ['Bassin qui casse vers l’arrière.', 'Épaules qui montent vers les oreilles.', 'Demi-amplitude.'],
+    safety: 'Vérifie l’ancrage et les sangles avant chaque séance. Une porte ne convient qu’avec un système prévu pour, ouvert du côté opposé à toi.',
+  },
+  ring_row_horizontal: {
+    setup: 'Anneaux bas, à environ un mètre du sol. Sous les anneaux, saisis-les bras tendus, talons au sol, corps à l’horizontale ou presque.',
+    steps: [
+      'Gaine le corps comme une planche.',
+      'Tire la poitrine jusqu’aux mains, coudes près du corps.',
+      'Redescends lentement jusqu’aux bras tendus.',
+    ],
+    breathing: 'Souffle en tirant, inspire en redescendant.',
+    mistakes: ['Fesses qui tombent.', 'Tirer le menton vers l’avant au lieu de la poitrine.'],
+    safety: 'Vérifie l’ancrage et les sangles avant chaque séance.',
+  },
+  ring_row_elevated: {
+    setup: 'Comme le rowing horizontal, mais les pieds sur une chaise stable : le corps est à l’horizontale.',
+    steps: [
+      'Corps gainé, bras tendus.',
+      'Tire la poitrine jusqu’aux mains, coudes près du corps.',
+      'Redescends lentement.',
+    ],
+    breathing: 'Souffle en tirant, inspire en redescendant.',
+    mistakes: ['Bassin qui s’affaisse.', 'Mouvement qui s’arrête avant que la poitrine atteigne les mains.'],
+    safety: 'Chaise stable qui ne glisse pas, ancrage vérifié.',
+  },
+  ring_archer_row: {
+    setup: 'Position du rowing horizontal, un anneau dans chaque main.',
+    steps: [
+      'Tire vers une main : ce bras plie, l’autre reste tendu sur le côté et aide peu.',
+      'Redescends lentement.',
+      'Fais toutes les répétitions d’un côté, puis change.',
+    ],
+    breathing: 'Souffle en tirant, inspire en redescendant.',
+    mistakes: ['Plier aussi le bras qui doit rester tendu.', 'Corps qui tourne.'],
+    safety: 'Ancrage vérifié avant chaque séance.',
+  },
+
+  // Jump rope, in timed intervals
+  rope_basic: {
+    setup: 'Corde réglée : un pied dessus, les poignées arrivent aux aisselles. Chaussures et sol amortissant (pas de carrelage sur béton si possible).',
+    steps: [
+      'Coudes près du corps, ce sont les poignets qui font tourner la corde.',
+      'Saute juste assez pour laisser passer la corde, sur l’avant du pied, genoux souples.',
+      'Si tu te prends les pieds, repars aussitôt : le chrono continue.',
+    ],
+    breathing: 'Respire régulièrement, sans bloquer.',
+    mistakes: ['Sauter trop haut.', 'Tourner la corde avec les bras entiers.', 'Atterrir sur les talons.'],
+    safety: 'Mollets et tendons d’Achille travaillent beaucoup : une douleur au talon ou au tibia arrête la séance de corde.',
+  },
+  rope_alternate: {
+    setup: 'Même réglage de corde, même sol amortissant.',
+    steps: [
+      'Fais passer la corde sous un pied puis sous l’autre, comme en courant sur place.',
+      'Petits pas, sur l’avant du pied, rythme régulier.',
+      'Les poignets font tout le travail, coudes près du corps.',
+    ],
+    breathing: 'Respire régulièrement.',
+    mistakes: ['Monter les genoux trop haut.', 'Accélérer au point de perdre le rythme.'],
+    safety: 'Une douleur au talon ou au tibia arrête la séance de corde.',
+  },
+  rope_double_under: {
+    setup: 'Même réglage de corde. Une corde légère et rapide aide beaucoup.',
+    steps: [
+      'Enchaîne quelques sauts simples pour prendre le rythme.',
+      'Saute un peu plus haut et accélère les poignets : la corde passe deux fois sous les pieds.',
+      'Enchaîne dès que tu peux ; quand ça casse, repars en sauts simples puis retente.',
+    ],
+    breathing: 'Respire régulièrement, sans retenir ton souffle pendant les doubles.',
+    mistakes: ['Plier les jambes vers l’arrière pour gagner du temps.', 'Tourner avec les bras au lieu des poignets.'],
+    safety: 'Très exigeant pour les mollets : commence par des séries courtes. Une douleur au talon ou au tibia arrête la séance de corde.',
+  },
+
+  // Warm-up drills needing equipment (they replace march_jacks)
+  rower_warmup: {
+    setup: 'Assis sur le rameur, pieds sanglés, résistance basse.',
+    steps: [
+      'Pousse d’abord avec les jambes, puis bascule légèrement le buste en arrière, puis tire la poignée vers le bas des côtes.',
+      'Reviens dans l’ordre inverse : bras, buste, puis jambes.',
+      'Rythme facile, que tu montes doucement sur 3 minutes.',
+    ],
+    breathing: 'Souffle en tirant, inspire en revenant.',
+    mistakes: ['Tirer avec les bras avant de pousser avec les jambes.', 'Dos arrondi.'],
+  },
+  rope_warmup: {
+    setup: 'Corde réglée : un pied dessus, les poignées arrivent aux aisselles.',
+    steps: [
+      'Petits sauts souples sur l’avant du pied, poignets qui tournent la corde.',
+      'Fais des pauses libres : c’est un échauffement, pas un effort.',
+      'Continue 2 minutes au total.',
+    ],
+    breathing: 'Respire régulièrement.',
+    mistakes: ['Partir trop vite.', 'Sauter trop haut.'],
+  },
 };

@@ -86,6 +86,18 @@ describe('session blueprints (D-18)', () => {
     }
   });
 
+  it('only let a drill replace a bodyweight drill of the same area, and only with equipment (D-29)', () => {
+    for (const drills of [WARMUP_DRILLS, COOLDOWN_DRILLS]) {
+      for (const d of drills.filter((x) => x.replaces)) {
+        const target = drills.find((x) => x.id === d.replaces);
+        expect(target, d.id).toBeDefined();
+        expect(target!.requires, d.id).toBeUndefined();
+        expect(target!.area, d.id).toBe(d.area);
+        expect(d.requires?.length, d.id).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('have warm-up and cool-down drills with unique ids and a general drill each', () => {
     for (const drills of [WARMUP_DRILLS, COOLDOWN_DRILLS]) {
       expect(new Set(drills.map((d) => d.id)).size).toBe(drills.length);

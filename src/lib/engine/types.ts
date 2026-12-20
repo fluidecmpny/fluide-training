@@ -4,8 +4,21 @@
 /** Movement family. `skill` = calisthenics figures (handstand, muscle-up...). */
 export type Family = 'push' | 'pull' | 'legs' | 'core' | 'skill';
 
-/** Equipment the user may own. Bodyweight is always available, hence not listed. */
-export type Equipment = 'pullup_bar' | 'dumbbells' | 'bands';
+/**
+ * Equipment the user may own. Bodyweight is always available, hence not listed.
+ * The last six are optional accessories added in lot 2 (D-29): widening this list needs no
+ * schema version, stored data stays valid as it is.
+ */
+export type Equipment =
+  | 'pullup_bar'
+  | 'dumbbells'
+  | 'bands'
+  | 'kettlebell'
+  | 'swiss_ball'
+  | 'ab_wheel'
+  | 'rings'
+  | 'jump_rope'
+  | 'rower';
 
 /** Training goals offered at the bilan (D-05). `toning` = « affinage silhouette ». */
 export type Goal = 'strength' | 'hypertrophy' | 'endurance' | 'skills' | 'toning';
@@ -113,6 +126,10 @@ export interface Drill {
   cue: string;
   /** `general` drills are always included; the others when the session trains that area. */
   area: 'general' | 'upper' | 'lower' | 'wrists';
+  /** Equipment needed (D-29). Missing equipment = drill skipped. */
+  requires?: Equipment[];
+  /** Id of the bodyweight drill this one takes the place of when the equipment is owned (D-29). */
+  replaces?: string;
 }
 
 // ---------------------------------------------------------------------------
