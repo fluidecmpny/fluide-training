@@ -212,3 +212,17 @@
 - **Options** : avant le lot 3 · entre le lot 3 et le jeu · après le jeu
 - **Retenue** : entre le lot 3 et le jeu : le jeu s'en nourrit (les re-tests y sont les boss, D-26).
 - **Écartée nommée** : après le jeu, qui bâtirait la campagne sur des boss absents de l'app.
+
+## D-31 — Lot 3 : échauffement et repères dans l'écran de séance, choix de la séance et retouche du jour
+- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — « ok pour A, swing validé, ensuite B1 + B2 »
+- **Contexte** : lot 3 de D-27. `warmupFor` / `cooldownFor` existent sans écran ; les séances A/B sont imposées ; la séance A porte deux charnières quand on a une kettlebell (S10).
+- **Options** : B1 choisir sa séance · B2 retouche du jour (remplacer par une alternative de la même case, retirer) · B3 retouches gardées d'une séance à l'autre · B4 mode libre sur tout le catalogue
+- **Retenue** : (A) écrans d'échauffement et de retour au calme sans minuteur, nom du bloc, « En alternance avec » ; B1 + B2 ; en séance A, la charnière kettlebell passe devant le pont fessier dans la case charnière. B3 reste ouverte (« pourquoi pas », 20/12) : à reprendre après usage de B2, par une D-nn propre.
+- **Écartée nommée** : B4, qui retire au moteur l'équilibre du programme (MANDAT, garde-fous) et rend la durée estimée fragile.
+
+## D-32 — Schéma v5 : la séance en cours porte la liste de ses exercices du jour
+- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — « ok pour le schéma v5 et le plan, tu déroules »
+- **Contexte** : la retouche du jour (D-31, B2) remplace des exercices ; la séance en cours ne stocke que la file des séries et relit la séance A/B du programme, donc un rechargement ou la clôture créditeraient le mauvais exercice.
+- **Options** : (a) v5, champ facultatif `exercises` dans `ActiveSession`, migration sans transformation · (b) même champ sans version, sur le précédent de D-29 · (c) retrait seul, sans remplacement
+- **Retenue** : (a). La règle du CLAUDE.md local est explicite pour un champ ajouté ; une migration d'identité coûte peu et passe par la copie avant migration (D-25).
+- **Écartée nommée** : (b), précédent de contournement de la règle de schéma ; (c), qui perd « pas de barre aujourd'hui, le rowing à la place ».
