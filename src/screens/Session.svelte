@@ -3,9 +3,9 @@
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from '../components/HowToSheet.svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { EFFORT_CUE, exerciseGuide, lastPerformance } from '../lib/engine';
+  import { cooldownFor, EFFORT_CUE, exerciseGuide, GOAL_PARAMS, lastPerformance, warmupFor, type Block } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
-  import { currentSlot, isFinished, restRemaining, sessionPrescriptions } from '../lib/session/flow';
+  import { currentSlot, isBeforeStart, isFinished, partnersOf, restRemaining, sessionPrescriptions } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
 
   interface Props {
@@ -20,6 +20,26 @@
   const slot = $derived(session ? currentSlot(session) : null);
   const rx = $derived(slot ? prescriptions[slot.exerciseIndex] : undefined);
   const finished = $derived(session ? isFinished(session) : false);
+
+  // Warm-up before the first set, cool-down after the last (D-31). Not timed, not stored: the
+  // warm-up shows again if the app reloads before the first set, which is harmless.
+  const todayIds = $derived.by(() => {
+    if (!session) return [];
+    const inQueue = new Set(session.queue.map((s) => s.exerciseIndex));
+    return prescriptions.flatMap((p, i) => (inQueue.has(i) ? [p.exerciseId] : []));
+  });
+  const warmup = $derived(programme ? warmupFor(todayIds, programme.equipment) : []);
+  const cooldown = $derived(programme ? cooldownFor(todayIds, programme.equipment) : []);
+  let warmupDone = $state(false);
+  const showWarmup = $derived(session ? isBeforeStart(session) && !warmupDone && warmup.length > 0 : false);
+
+  // Where we are in the session: block name, and the exercise alternated with this one.
+  const BLOCK_LABELS: Record<Block, string> = { skill: 'Figures', main: 'Bloc principal', accessory: 'Accessoires' };
+  const circuitLabel = $derived(programme && GOAL_PARAMS[programme.goal].format === 'circuit' ? 'Circuit' : 'Circuit final');
+  const blockLabel = $derived(rx ? (rx.circuit ? circuitLabel : BLOCK_LABELS[rx.block]) : '');
+  const partnerNames = $derived(
+    session && slot ? partnersOf(session, prescriptions, slot.exerciseIndex).map((j) => prescriptions[j]!.name) : [],
+  );
   // What was done last time on this exercise: the number to beat, without opening another tab.
   const last = $derived(rx ? lastPerformance(app.data.history, rx.exerciseId) : null);
   // « Comment faire » sheet (D-28) for the current or next exercise; hidden if it has no sheet.
@@ -126,12 +146,32 @@
     <p class="notice small">Ton téléphone ne permet pas de garder l'écran allumé automatiquement : désactive le verrouillage auto le temps de la séance.</p>
   {/if}
 
-  {#if finished}
-    <div class="center stack">
-      <h1>Séance terminée</h1>
-      <p class="muted">Bravo. Enregistre-la pour mettre ton programme à jour.</p>
+  {#if showWarmup}
+    <div class="phase stack">
+      <p class="label">Échauffement</p>
+      <h1 class="name">On chauffe d'abord</h1>
+      <ol class="drills">
+        {#each warmup as drill (drill.id)}
+          <li><strong>{drill.name}</strong><span class="muted">{drill.cue}</span></li>
+        {/each}
+      </ol>
     </div>
-    <button class="btn btn-primary" onclick={() => app.finishSession()}>Enregistrer la séance</button>
+    <button class="btn btn-primary big" onclick={() => (warmupDone = true)}>C'est parti</button>
+    <button class="btn btn-ghost" onclick={() => (warmupDone = true)}>Passer l'échauffement</button>
+  {:else if finished}
+    <div class="phase stack">
+      <p class="label">Séance terminée</p>
+      <h1 class="name">Retour au calme</h1>
+      {#if cooldown.length > 0}
+        <ol class="drills">
+          {#each cooldown as drill (drill.id)}
+            <li><strong>{drill.name}</strong><span class="muted">{drill.cue}</span></li>
+          {/each}
+        </ol>
+      {/if}
+      <p class="muted">Bravo. Enregistre la séance pour mettre ton programme à jour.</p>
+    </div>
+    <button class="btn btn-primary big" onclick={() => app.finishSession()}>Enregistrer la séance</button>
   {:else if rest > 0 && rx}
     <div class="center">
       <p class="label">Repos</p>
@@ -146,8 +186,11 @@
     <button class="btn" onclick={() => app.skipRest()}>Passer le repos</button>
   {:else if rx && slot}
     <div class="exercise">
-      <p class="label">{rx.circuit ? 'Tour' : 'Série'} {slot.setIndex + 1}/{rx.sets}</p>
+      <p class="label">{blockLabel} · {rx.circuit ? 'Tour' : 'Série'} {slot.setIndex + 1}/{rx.sets}</p>
       <h1 class="name">{rx.name}</h1>
+      {#if partnerNames.length > 0}
+        <p class="pair">En alternance avec {partnerNames.join(' et ')}</p>
+      {/if}
       <p class="muted cue">{rx.cue}</p>
       <p class="muted cue">{EFFORT_CUE}</p>
       {#if guide}
@@ -263,5 +306,28 @@
   .big {
     min-height: 72px;
     font-size: 1.2rem;
+  }
+  .phase {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .drills {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 1.1rem;
+  }
+  .drills li {
+    display: flex;
+    flex-direction: column;
+  }
+  .pair {
+    margin: 0 0 0.5rem;
+    color: var(--accent-text);
+    font-weight: 600;
   }
 </style>
