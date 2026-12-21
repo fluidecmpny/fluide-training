@@ -226,3 +226,10 @@
 - **Options** : (a) v5, champ facultatif `exercises` dans `ActiveSession`, migration sans transformation · (b) même champ sans version, sur le précédent de D-29 · (c) retrait seul, sans remplacement
 - **Retenue** : (a). La règle du CLAUDE.md local est explicite pour un champ ajouté ; une migration d'identité coûte peu et passe par la copie avant migration (D-25).
 - **Écartée nommée** : (b), précédent de contournement de la règle de schéma ; (c), qui perd « pas de barre aujourd'hui, le rowing à la place ».
+
+## D-33 — Pas d'audit au changement de phase : la cadence 5 seule déclenche l'audit
+- **Date** : 2026-12-21 · **Statut** : validée fluideadmin (21/12) — « Et non pour l'audit de changement de phase »
+- **Contexte** : la skill `audit-de-projet` prévoit aussi un audit à chaque changement de phase ; la question était ouverte depuis S09.
+- **Options** : audit à chaque changement de phase en plus de la cadence · cadence seule
+- **Retenue** : cadence seule (5 sessions), choix de fluideadmin.
+- **Écartée nommée** : l'audit au changement de phase, qui ajoutait une session d'audit hors compteur.

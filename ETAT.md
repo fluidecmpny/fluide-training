@@ -51,4 +51,4 @@ Construction v1. Moteur et catalogue testés (S01). Stockage, déroulé de séan
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Refonte, ordre D-27 : fluideadmin relève K7 (24 fiches du lot 2, Réglages › Matériel), pousse le lot 3 et l'essaie sur iPhone (choix et retouche du jour, échauffement, migration v5). Ensuite records, courbes et re-test (D-23, place fixée par D-30), puis le jeu. Reporté sans date : trop facile / trop dur.
+Refonte, ordre D-27 : fluideadmin essaie le lot 3 sur iPhone, K8 (choix et retouche du jour, échauffement, retour au calme, migration v5). Ensuite records, courbes et re-test (D-23, place fixée par D-30), puis le jeu. Reporté sans date : trop facile / trop dur.
