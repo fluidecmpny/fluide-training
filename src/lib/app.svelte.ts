@@ -115,7 +115,7 @@ export class AppState {
   startSession(today: string): void {
     const programme = this.data.programme;
     if (!programme) throw new Error('No programme');
-    const templateId = nextTemplateId(programme, this.data.history.length);
+    const templateId = nextTemplateId(programme, this.data.history.at(-1)?.templateId);
     this.data.activeSession = startSession(today, templateId, prescribe(programme, templateId));
     this.#persist();
   }

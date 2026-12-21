@@ -21,7 +21,7 @@
   const history = $derived(app.data.history);
   const perWeek = $derived(programme?.sessionsPerWeek ?? 3);
   const params = $derived(GOAL_PARAMS[programme?.goal ?? 'hypertrophy']);
-  const nextId = $derived(programme ? nextTemplateId(programme, history.length) : 'A');
+  const nextId = $derived(programme ? nextTemplateId(programme, history.at(-1)?.templateId) : 'A');
   const session = $derived(programme ? prescribe(programme, nextId) : []);
   const minutes = $derived(programme ? estimatedMinutes(programme, nextId) : 0);
 

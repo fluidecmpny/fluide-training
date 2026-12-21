@@ -114,11 +114,17 @@ function buildWeekPlan(templates: readonly SessionTemplate[], sessionsPerWeek: n
   return Array.from({ length: sessionsPerWeek }, (_, i) => templates[i % templates.length]!.id);
 }
 
-/** Template of the next session: strict alternation over the sessions done, across week boundaries. */
-export function nextTemplateId(programme: Programme, sessionsDone: number): string {
+/**
+ * Template of the next session: the one after the last session done, across week boundaries.
+ * Follows the last session rather than counting sessions, so that choosing B on a day meant for
+ * A (D-31) does not shift the alternation. Same result as counting for anyone who never chose.
+ * Unknown or missing last template (no history, legacy id): the first template.
+ */
+export function nextTemplateId(programme: Programme, lastTemplateId: string | undefined): string {
   const { templates } = programme;
   if (templates.length === 0) throw new Error('Programme has no template');
-  return templates[sessionsDone % templates.length]!.id;
+  const last = templates.findIndex((t) => t.id === lastTemplateId);
+  return templates[(last + 1) % templates.length]!.id;
 }
 
 function initialState(id: string, assessment: Assessment, conservative: boolean): ExerciseState {

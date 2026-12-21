@@ -205,9 +205,23 @@ describe('estimated duration (D-18)', () => {
 });
 
 describe('nextTemplateId', () => {
-  it('alternates strictly, across week boundaries', () => {
+  it('starts with A, then follows the last session done, across week boundaries', () => {
     const p = ok(assessment({ sessionsPerWeek: 3 }));
-    expect([0, 1, 2, 3, 4].map((n) => nextTemplateId(p, n))).toEqual(['A', 'B', 'A', 'B', 'A']);
+    expect(nextTemplateId(p, undefined)).toBe('A');
+    expect(nextTemplateId(p, 'A')).toBe('B');
+    expect(nextTemplateId(p, 'B')).toBe('A');
+  });
+
+  it('keeps the alternation after a session chosen out of turn (D-31)', () => {
+    const p = ok(assessment());
+    // A, then B chosen again instead of A: the next one is A, not B.
+    const done = ['A', 'B', 'B'];
+    expect(nextTemplateId(p, done.at(-1))).toBe('A');
+  });
+
+  it('falls back to A when the last template is unknown (legacy history)', () => {
+    const p = ok(assessment());
+    expect(nextTemplateId(p, 'Z')).toBe('A');
   });
 });
 
