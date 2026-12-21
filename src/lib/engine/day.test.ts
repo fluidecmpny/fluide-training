@@ -3,7 +3,7 @@
 // layout.ts (removal, order).
 import { describe, expect, it } from 'vitest';
 import { SESSION_BLUEPRINTS } from '../catalog/sessions';
-import { estimatedDayMinutes, estimatedMinutes, generateProgramme, prescribe, prescribeExercises, slotAlternatives } from './generate';
+import { estimatedDayMinutes, estimatedMinutes, exerciseName, generateProgramme, prescribe, prescribeExercises, slotAlternatives } from './generate';
 import { removeFromDay, sessionOrder } from './layout';
 import { GOAL_PARAMS } from './rules';
 import { assessment } from './testFixtures';
@@ -104,5 +104,13 @@ describe('removeFromDay', () => {
   it('leaves the session untouched when nothing is removed', () => {
     expect(removeFromDay(p, rxs, [])).toEqual(rxs);
     expect(estimatedDayMinutes(p, rxs)).toBe(estimatedMinutes(p, 'A'));
+  });
+});
+
+describe('exerciseName', () => {
+  it('names a ladder by its current rung, a loaded exercise by itself', () => {
+    const p = ok(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20 }));
+    expect(exerciseName(p, 'hinge')).toBe(prescribe(p, 'A').find((rx) => rx.exerciseId === 'hinge')!.name);
+    expect(exerciseName(p, 'dumbbell_rdl')).toBe('Soulevé de terre jambes tendues');
   });
 });

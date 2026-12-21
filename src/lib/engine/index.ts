@@ -5,6 +5,7 @@ export { screen } from './screening';
 export {
   changeEquipment,
   estimatedDayMinutes,
+  exerciseName,
   estimatedMinutes,
   generateProgramme,
   nextTemplateId,

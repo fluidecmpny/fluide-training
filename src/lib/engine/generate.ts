@@ -317,6 +317,13 @@ export function estimatedMinutes(programme: Programme, templateId: string): numb
   return Math.round(estimateSeconds(programme, layoutSession(programme, template.exercises)) / 60);
 }
 
+/** Name shown for an exercise of the programme: the current rung of a ladder, or the loaded exercise. */
+export function exerciseName(programme: Programme, exerciseId: string): string {
+  const state = programme.states[exerciseId];
+  if (!state) throw new Error(`Missing state for ${exerciseId}`);
+  return state.kind === 'ladder' ? getStep(getProgression(exerciseId), state.stepIndex).name : getLoadedExercise(exerciseId).name;
+}
+
 /** Estimated minutes of today's session as prescribed, removed exercises (0 sets) included as nothing (D-31). */
 export function estimatedDayMinutes(programme: Programme, prescriptions: readonly Prescription[]): number {
   return Math.round(estimateSeconds(programme, prescriptions) / 60);
