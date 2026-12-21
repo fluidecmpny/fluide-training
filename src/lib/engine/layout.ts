@@ -179,7 +179,7 @@ export function baseLayout(ctx: LayoutContext, exerciseIds: readonly string[]): 
       return { exerciseId, block, group: i, circuit: true, sets, restSeconds: CIRCUIT_PARAMS.restSeconds };
     }
     const sets = block === 'main' ? params.sets : ACCESSORY_SETS;
-    const rest = block === 'accessory' ? Math.min(params.restSeconds, ACCESSORY_MAX_REST) : params.restSeconds;
+    const rest = straightRest(params, block);
     const paired = groupSize(groups[i]!) > 1;
     return {
       exerciseId,
@@ -189,6 +189,34 @@ export function baseLayout(ctx: LayoutContext, exerciseIds: readonly string[]): 
       sets,
       restSeconds: paired ? Math.max(MIN_PAIRED_REST, roundTo15(rest * PAIRED_REST_SHARE)) : rest,
     };
+  });
+}
+
+/** Rest after a straight set done alone (not in a superset). */
+function straightRest(params: GoalParams, block: Block): number {
+  return block === 'accessory' ? Math.min(params.restSeconds, ACCESSORY_MAX_REST) : params.restSeconds;
+}
+
+interface DayItem extends Orderable {
+  block: Block;
+  group: number;
+  circuit: boolean;
+}
+
+/**
+ * Exercises removed for today (D-31, B2): their sets drop to 0, the others keep theirs (the
+ * session gets shorter rather than padded). A superset partner left alone gets back the rest
+ * of a set done alone. Positions are kept, so a session queue stays indexed like the list.
+ */
+export function removeFromDay<T extends DayItem>(ctx: Pick<LayoutContext, 'goal'>, items: readonly T[], removed: readonly number[]): T[] {
+  const params = GOAL_PARAMS[ctx.goal];
+  const gone = new Set(removed);
+  return items.map((item, i) => {
+    if (gone.has(i)) return { ...item, sets: 0 };
+    if (item.circuit || item.block === 'skill') return item;
+    const partners = items.flatMap((other, j) => (j !== i && !other.circuit && other.group === item.group ? [j] : []));
+    if (partners.length === 0 || !partners.every((j) => gone.has(j))) return item;
+    return { ...item, restSeconds: straightRest(params, item.block) };
   });
 }
 

@@ -87,21 +87,50 @@ function trainsFigures(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): boolea
  * accessory enters only if the session still fits the announced duration with it.
  */
 function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
-  const chosen: string[] = [];
-  for (const slot of blueprint.slots) {
-    if (slot.block === 'skill' && !trainsFigures(ctx)) continue;
-    const pick = slot.choices.find(
-      (id) => !chosen.includes(id) && id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states)),
-    );
-    if (!pick) continue;
+  return selectSlots(ctx, blueprint).map((s) => s.id);
+}
+
+/** Can this exercise be done with the programme's equipment and progress (available, unlocked, with a state)? */
+function isPickable(ctx: SelectionContext, id: string): boolean {
+  return id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states));
+}
+
+/** Same selection as `selectExercises`, keeping the index of the slot each exercise fills. */
+function selectSlots(ctx: SelectionContext, blueprint: SessionBlueprint): { id: string; slot: number }[] {
+  const chosen: { id: string; slot: number }[] = [];
+  const ids = () => chosen.map((c) => c.id);
+  blueprint.slots.forEach((slot, index) => {
+    if (slot.block === 'skill' && !trainsFigures(ctx)) return;
+    const pick = slot.choices.find((id) => !ids().includes(id) && isPickable(ctx, id));
+    if (!pick) return;
     if (slot.block !== 'accessory') {
-      chosen.push(pick);
-      continue;
+      chosen.push({ id: pick, slot: index });
+      return;
     }
-    const candidate = [...chosen, pick];
-    if (estimateSeconds(ctx, baseLayout(ctx, candidate)) <= budgetSeconds(ctx)) chosen.push(pick);
-  }
+    const candidate = [...ids(), pick];
+    if (estimateSeconds(ctx, baseLayout(ctx, candidate)) <= budgetSeconds(ctx)) chosen.push({ id: pick, slot: index });
+  });
   return chosen;
+}
+
+/**
+ * What can replace, today only (D-31, B2), the exercise at `position` of a template: the other
+ * choices of the recipe slot it fills, doable with the programme's equipment and progress, and
+ * not already in today's session. The template's own exercise is offered back once replaced.
+ * Same slot = same role: the block, the supersets and the duration model still hold.
+ * `day` = today's exercises, the template's with today's replacements, same positions.
+ */
+export function slotAlternatives(programme: Programme, templateId: string, position: number, day: readonly string[]): string[] {
+  const template = programme.templates.find((t) => t.id === templateId);
+  const blueprint = SESSION_BLUEPRINTS.find((bp) => bp.id === templateId);
+  if (!template || !blueprint) throw new Error(`Unknown template: ${templateId}`);
+  const original = template.exercises[position];
+  // Replaying the selection gives each exercise its slot; it matches the template, which is
+  // rebuilt whenever progress, equipment or the engine change (refreshTemplates, syncProgramme).
+  const filled = selectSlots(programme, blueprint).find((s) => s.id === original);
+  if (original === undefined || !filled) return [];
+  const others = day.filter((_, i) => i !== position);
+  return blueprint.slots[filled.slot]!.choices.filter((id) => id !== day[position] && !others.includes(id) && isPickable(programme, id));
 }
 
 /** One template per blueprint (A, B), each a full-body session (D-18). */
@@ -235,8 +264,15 @@ export function changeEquipment(programme: Programme, equipment: readonly Equipm
 export function prescribe(programme: Programme, templateId: string): Prescription[] {
   const template = programme.templates.find((t) => t.id === templateId);
   if (!template) throw new Error(`Unknown template: ${templateId}`);
+  return prescribeExercises(programme, template.exercises);
+}
 
-  return layoutSession(programme, template.exercises).map((laid) => {
+/**
+ * Same as `prescribe`, for an explicit list of exercises: today's session once some were
+ * replaced (D-31, B2). Exercises keep their template positions, so blocks and supersets hold.
+ */
+export function prescribeExercises(programme: Programme, exerciseIds: readonly string[]): Prescription[] {
+  return layoutSession(programme, exerciseIds).map((laid) => {
     const id = laid.exerciseId;
     const state = programme.states[id]!;
     const common = {
@@ -279,6 +315,11 @@ export function estimatedMinutes(programme: Programme, templateId: string): numb
   const template = programme.templates.find((t) => t.id === templateId);
   if (!template) throw new Error(`Unknown template: ${templateId}`);
   return Math.round(estimateSeconds(programme, layoutSession(programme, template.exercises)) / 60);
+}
+
+/** Estimated minutes of today's session as prescribed, removed exercises (0 sets) included as nothing (D-31). */
+export function estimatedDayMinutes(programme: Programme, prescriptions: readonly Prescription[]): number {
+  return Math.round(estimateSeconds(programme, prescriptions) / 60);
 }
 
 export interface TestOption {

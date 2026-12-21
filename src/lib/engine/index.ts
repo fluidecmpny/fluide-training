@@ -4,17 +4,21 @@ export * from './types';
 export { screen } from './screening';
 export {
   changeEquipment,
+  estimatedDayMinutes,
   estimatedMinutes,
   generateProgramme,
   nextTemplateId,
   prescribe,
+  prescribeExercises,
   refreshTemplates,
+  slotAlternatives,
   syncProgramme,
   testOptions,
   type GenerationResult,
   type TestOption,
 } from './generate';
 export { cooldownFor, warmupFor } from './warmup';
+export { removeFromDay } from './layout';
 export { exerciseGuide, howTo } from './catalogQueries';
 export { applyResult, type ProgressOutcome } from './progress';
 export { applyRetest, isRetestDue, daysBetween } from './retest';
