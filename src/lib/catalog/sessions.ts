@@ -24,7 +24,8 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'main', choices: ['pull_bar', 'pull_row'] },
       { block: 'main', choices: ['push'] },
       { block: 'main', choices: ['legs'] },
-      { block: 'accessory', choices: ['hinge', 'dumbbell_rdl'] },
+      // Kettlebell hinge first when owned (D-31): it takes this slot instead of adding a second hinge.
+      { block: 'accessory', choices: ['kb_hinge', 'hinge', 'dumbbell_rdl'] },
       { block: 'accessory', choices: ['core'] },
       { block: 'accessory', choices: ['pull_row', 'dumbbell_row', 'shoulder_health'] },
       { block: 'accessory', choices: ['floor_press'] },
@@ -36,7 +37,8 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       // No third core exercise on purpose: a shorter honest session beats core filler.
       { block: 'accessory', choices: ['push_vertical'] },
       // Optional accessories (D-29): an empty slot without the equipment, so nothing changes
-      // for anyone else. Finer preferences between them and the slots above belong to lot 3.
+      // for anyone else. In A, kb_hinge is normally already taken by the hinge slot (D-31), so
+      // this slot falls to the swiss ball: hamstrings, not a second hinge.
       { block: 'accessory', choices: ['kb_hinge', 'ball_hamstring'] },
       { block: 'accessory', choices: ['ring_row'] },
       { block: 'accessory', choices: ['jump_rope'] },

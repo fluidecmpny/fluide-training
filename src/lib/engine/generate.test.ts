@@ -294,6 +294,19 @@ describe('optional accessories (D-29)', () => {
     }
   });
 
+  it('puts the kettlebell hinge in the hinge slot of A, never a second hinge (D-31)', () => {
+    const HINGES = ['hinge', 'kb_hinge', 'dumbbell_rdl'];
+    for (const minutes of [30, 45, 60] as const) {
+      for (const equipment of [['kettlebell'], ['kettlebell', 'dumbbells'], ALL_ACCESSORIES] as Equipment[][]) {
+        const p = ok(assessment({ equipment, maxDumbbellKg: 20, sessionMinutes: minutes }));
+        const a = p.templates[0]!.exercises;
+        const label = `${minutes} min ${equipment.join(',')}`;
+        expect(a.filter((id) => HINGES.includes(id)).length, label).toBeLessThanOrEqual(1);
+        if (a.some((id) => HINGES.includes(id))) expect(a, label).toContain('kb_hinge');
+      }
+    }
+  });
+
   it('gives the wheel the dynamic core slot of A and the ball the one of B when both are owned', () => {
     const p = ok(assessment({ equipment: ['swiss_ball', 'ab_wheel'], sessionMinutes: 60, goal: 'endurance' }));
     expect(p.templates[0]!.exercises).toContain('wheel_rollout');
