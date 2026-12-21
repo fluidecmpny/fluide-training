@@ -165,7 +165,7 @@
       <div class="template-choice" role="radiogroup" aria-label="Séance du jour">
         {#each programme.templates as t (t.id)}
           <button role="radio" aria-checked={t.id === nextId} class:active={t.id === nextId} onclick={() => chooseTemplate(t.id)}>
-            {t.name}{#if t.id === proposedId}<span class="small"> · prévue</span>{/if}
+            {t.name}{#if t.id === proposedId}<span class="small">&nbsp;· prévue</span>{/if}
           </button>
         {/each}
       </div>
