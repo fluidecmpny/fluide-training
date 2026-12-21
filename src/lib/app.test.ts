@@ -118,3 +118,35 @@ describe('AppState — equipment change (D-29)', () => {
     expect(app.data.programme!.equipment).toEqual([]);
   });
 });
+
+describe('AppState — choosing and editing today\'s session (D-31)', () => {
+  it('keeps the alternation after a session chosen out of turn', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    app.startSession('2026-12-21', { templateId: 'B' });
+    app.logSet(8, 0);
+    app.endSessionEarly();
+    expect(app.nextTemplateId()).toBe('A');
+  });
+
+  it('stores today\'s list only when an exercise was replaced (D-32)', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20, sessionMinutes: 60 }));
+    const template = app.data.programme!.templates[0]!.exercises;
+    app.startSession('2026-12-21', { templateId: 'A', exercises: template });
+    expect(app.data.activeSession).not.toHaveProperty('exercises');
+    app.discardSession();
+    const day = template.map((id) => (id === 'hinge' ? 'dumbbell_rdl' : id));
+    app.startSession('2026-12-21', { templateId: 'A', exercises: day });
+    expect(app.data.activeSession!.exercises).toEqual(day);
+  });
+
+  it('refuses a session with every exercise removed, or a list that moves the positions', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    const n = app.data.programme!.templates[0]!.exercises.length;
+    expect(() => app.startSession('2026-12-21', { templateId: 'A', removed: [...Array(n).keys()] })).toThrow();
+    expect(() => app.startSession('2026-12-21', { templateId: 'A', exercises: ['push'] })).toThrow();
+    expect(app.data.activeSession).toBeNull();
+  });
+});

@@ -234,3 +234,32 @@ describe('copy before migration (D-25)', () => {
     expect(PRE_MIGRATION_KEY).toBe('fluide:pre-migration');
   });
 });
+
+describe('migration v4 → v5 (D-32)', () => {
+  it('keeps every stored field, an active session included: it simply has no list of its own', () => {
+    const data = fullData();
+    const withSession: StoredData = {
+      ...data,
+      activeSession: { date: '2026-12-21', templateId: 'A', cursor: 1, queue: [{ exerciseIndex: 0, setIndex: 0, restAfter: 0 }], values: [[8]], restEndsAt: null },
+    };
+    const migrated = migrate({ ...withSession, version: 4 });
+    expect(migrated).toEqual(withSession);
+    expect(migrated.activeSession!.exercises).toBeUndefined();
+  });
+
+  it('keeps today\'s list through export and import', () => {
+    const data = fullData();
+    const withList: StoredData = {
+      ...data,
+      activeSession: { date: '2026-12-21', templateId: 'A', cursor: 0, queue: [], values: [[]], restEndsAt: null, exercises: ['dumbbell_rdl'] },
+    };
+    expect(importJson(exportJson(withList)).activeSession!.exercises).toEqual(['dumbbell_rdl']);
+  });
+
+  it('copies a v4 save before migrating it', () => {
+    const text = JSON.stringify({ ...fullData(), version: 4 });
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    expect(load(store).data.version).toBe(5);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+});

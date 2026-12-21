@@ -3,9 +3,9 @@
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from '../components/HowToSheet.svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { EFFORT_CUE, exerciseGuide, lastPerformance, prescribe } from '../lib/engine';
+  import { EFFORT_CUE, exerciseGuide, lastPerformance } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
-  import { currentSlot, isFinished, restRemaining } from '../lib/session/flow';
+  import { currentSlot, isFinished, restRemaining, sessionPrescriptions } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
 
   interface Props {
@@ -16,7 +16,7 @@
   // Guarded: this screen may be re-evaluated once more right after the session is closed.
   const session = $derived(app.data.activeSession);
   const programme = $derived(app.data.programme);
-  const prescriptions = $derived(session && programme ? prescribe(programme, session.templateId) : []);
+  const prescriptions = $derived(session && programme ? sessionPrescriptions(programme, session) : []);
   const slot = $derived(session ? currentSlot(session) : null);
   const rx = $derived(slot ? prescriptions[slot.exerciseIndex] : undefined);
   const finished = $derived(session ? isFinished(session) : false);

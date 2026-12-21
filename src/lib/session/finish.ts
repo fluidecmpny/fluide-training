@@ -1,6 +1,7 @@
 // Closing a session: feeds every exercise result to the engine and builds the history record.
 
-import { applyResult, prescribe } from '../engine';
+import { applyResult } from '../engine';
+import { sessionPrescriptions } from './flow';
 import type { Programme } from '../engine/types';
 import type { ActiveSession, SessionRecord } from './types';
 
@@ -16,7 +17,7 @@ export interface FinishOutcome {
  */
 export function finishSession(programme: Programme, session: ActiveSession): FinishOutcome {
   // Prescriptions are read from the programme as it was during the session.
-  const prescriptions = prescribe(programme, session.templateId);
+  const prescriptions = sessionPrescriptions(programme, session);
   let updated = programme;
   const exercises: SessionRecord['exercises'] = [];
 

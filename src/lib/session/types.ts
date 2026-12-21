@@ -16,6 +16,12 @@ export interface ActiveSession {
   values: number[][];
   /** Epoch ms at which the current rest ends, or null when not resting. */
   restEndsAt: number | null;
+  /**
+   * Added in v5 (D-32): today's exercises when one was replaced (D-31), at the template's
+   * positions. Absent = the template's exercises. Removed exercises are not listed apart:
+   * they simply have no set in `queue`.
+   */
+  exercises?: string[];
 }
 
 /** One exercise in a finished session, as kept in the history. */

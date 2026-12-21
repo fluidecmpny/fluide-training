@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'fluide:data';
 export const CORRUPTED_KEY = 'fluide:corrupted';
 /** Where the stored text is copied, untouched, before it is migrated to a newer version (D-25). */
 export const PRE_MIGRATION_KEY = 'fluide:pre-migration';
-export const CURRENT_VERSION = 4;
+export const CURRENT_VERSION = 5;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
 export type ThemePreference = 'dark' | 'light' | 'auto';
@@ -68,6 +68,9 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   // v3 → v4 (D-25): assessment and programme may carry an optional `secondaryGoal`; absent = none.
   // Nothing to transform: only the version moves.
   3: (data) => ({ ...data, version: 4 }),
+  // v4 → v5 (D-32): the active session may carry an optional `exercises`, today's list once
+  // edited (D-31); absent = the template's. Nothing to transform: only the version moves.
+  4: (data) => ({ ...data, version: 5 }),
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Prescription } from '../engine/types';
-import { abandonRemaining, buildQueue, currentSlot, isFinished, logSet, restRemaining, skipRest, startSession } from './flow';
+import { abandonRemaining, buildQueue, currentSlot, isBeforeStart, isFinished, logSet, partnersOf, restRemaining, skipRest, startSession } from './flow';
 
 let index = 0;
 function rx(exerciseId: string, sets: number, restSeconds: number, circuit = false): Prescription {
@@ -85,5 +85,26 @@ describe('session lifecycle', () => {
   it('rejects invalid values', () => {
     expect(() => logSet(start(), -1, 0)).toThrow();
     expect(() => logSet(start(), Number.NaN, 0)).toThrow();
+  });
+});
+
+describe('warm-up and supersets in the flow (D-31)', () => {
+  it('is before the start until a set is logged', () => {
+    const s = startSession('2026-12-05', 'A', two);
+    expect(isBeforeStart(s)).toBe(true);
+    expect(isBeforeStart(logSet(s, 9, 0))).toBe(false);
+  });
+
+  it('names the superset partner, unless it was removed today', () => {
+    const paired = two.map((rx) => ({ ...rx, group: 0 }));
+    const s = startSession('2026-12-05', 'A', paired);
+    expect(partnersOf(s, paired, 0)).toEqual([1]);
+    const alone = startSession('2026-12-05', 'A', paired.map((rx, i) => (i === 1 ? { ...rx, sets: 0 } : rx)));
+    expect(partnersOf(alone, paired, 0)).toEqual([]);
+  });
+
+  it('stores today\'s list only when given (D-32)', () => {
+    expect(startSession('2026-12-05', 'A', two)).not.toHaveProperty('exercises');
+    expect(startSession('2026-12-05', 'A', two, ['x', 'y']).exercises).toEqual(['x', 'y']);
   });
 });

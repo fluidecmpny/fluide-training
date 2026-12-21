@@ -1,8 +1,9 @@
 // Session flow: the order in which sets are performed, and the rests between them.
 // Pure functions (time is passed in) so that the logic is testable without a DOM.
 
+import { prescribe, prescribeExercises } from '../engine/generate';
 import { sessionOrder } from '../engine/layout';
-import type { Prescription } from '../engine/types';
+import type { Prescription, Programme } from '../engine/types';
 import type { ActiveSession, SetSlot } from './types';
 
 /** Order of the sets: the engine's order (supersets alternated, circuit by rounds, D-25), so that the duration estimate matches. */
@@ -10,10 +11,16 @@ export function buildQueue(prescriptions: readonly Prescription[]): SetSlot[] {
   return sessionOrder(prescriptions, 'straight');
 }
 
+/**
+ * `prescriptions` are today's: removed exercises (D-31) come with 0 sets and get no slot in the
+ * queue. `exercises` = today's list when one was replaced, stored so that a reload or the end
+ * of the session reads the same exercises (D-32).
+ */
 export function startSession(
   date: string,
   templateId: string,
   prescriptions: readonly Prescription[],
+  exercises?: readonly string[],
 ): ActiveSession {
   return {
     date,
@@ -22,7 +29,26 @@ export function startSession(
     queue: buildQueue(prescriptions),
     values: prescriptions.map(() => []),
     restEndsAt: null,
+    ...(exercises ? { exercises: [...exercises] } : {}),
   };
+}
+
+/** Prescriptions of a session in progress, indexed like its `values`: today's list if edited, else the template's. */
+export function sessionPrescriptions(programme: Programme, session: ActiveSession): Prescription[] {
+  return session.exercises ? prescribeExercises(programme, session.exercises) : prescribe(programme, session.templateId);
+}
+
+/** Nothing logged yet: the warm-up is shown (D-31). Derived, not stored: a reload shows it again. */
+export function isBeforeStart(session: ActiveSession): boolean {
+  return session.cursor === 0 && session.values.every((v) => v.length === 0);
+}
+
+/** Indices of the exercises alternated with this one today (superset), removed ones left out. */
+export function partnersOf(session: ActiveSession, prescriptions: readonly Prescription[], index: number): number[] {
+  const rx = prescriptions[index];
+  if (!rx || rx.circuit) return [];
+  const inQueue = new Set(session.queue.map((slot) => slot.exerciseIndex));
+  return prescriptions.flatMap((other, j) => (j !== index && !other.circuit && other.group === rx.group && inQueue.has(j) ? [j] : []));
 }
 
 export function currentSlot(session: ActiveSession): SetSlot | null {
