@@ -162,6 +162,16 @@ export class AppState {
     this.#persist();
   }
 
+  /**
+   * Stops before the last set but keeps the session open, so the cool-down screen still shows
+   * before it is recorded. Remaining sets are not logged, as with endSessionEarly.
+   */
+  stopEarly(): void {
+    if (!this.data.activeSession) return;
+    this.data.activeSession = abandonRemaining(this.data.activeSession);
+    this.#persist();
+  }
+
   /** Ends the session now, keeping what was done. */
   endSessionEarly(): void {
     if (!this.data.activeSession) return;

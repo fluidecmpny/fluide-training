@@ -135,7 +135,10 @@
         <button class="btn btn-danger" onclick={() => app.discardSession()}>Oui, tout abandonner</button>
         <button class="btn btn-ghost" onclick={() => (confirmDiscard = false)}>Non, revenir</button>
       {:else}
-        <button class="btn" onclick={() => { closeMenu(); app.endSessionEarly(); }}>Terminer maintenant (garder ce qui est fait)</button>
+        {#if !finished}
+          <!-- With at least one set logged, stop to the cool-down screen; with none, there is nothing to cool down from. -->
+          <button class="btn" onclick={() => { closeMenu(); if (isBeforeStart(session)) app.endSessionEarly(); else app.stopEarly(); }}>Terminer maintenant (garder ce qui est fait)</button>
+        {/if}
         <button class="btn btn-danger" onclick={() => (confirmDiscard = true)}>Abandonner sans enregistrer</button>
         <button class="btn btn-ghost" onclick={closeMenu}>Continuer la séance</button>
       {/if}

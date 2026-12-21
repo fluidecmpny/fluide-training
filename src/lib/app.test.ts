@@ -150,3 +150,23 @@ describe('AppState — choosing and editing today\'s session (D-31)', () => {
     expect(app.data.activeSession).toBeNull();
   });
 });
+
+describe('AppState — stopping early keeps the cool-down (S11)', () => {
+  it('leaves the session open and finished, saved, until it is recorded', () => {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment());
+    app.startSession('2026-12-21');
+    app.logSet(8, 0);
+    app.stopEarly();
+    const session = app.data.activeSession!;
+    expect(session.cursor).toBe(session.queue.length);
+    expect(app.data.history).toHaveLength(0);
+    // Survives a reload: the cool-down screen comes back, nothing is lost.
+    const reloaded = new AppState(store);
+    expect(reloaded.data.activeSession!.cursor).toBe(session.queue.length);
+    reloaded.finishSession();
+    expect(reloaded.data.history).toHaveLength(1);
+    expect(reloaded.data.activeSession).toBeNull();
+  });
+});
