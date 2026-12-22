@@ -53,7 +53,7 @@
 {/if}
 
 {#if screenName === 'summary' && app.lastSummary}
-  <Summary record={app.lastSummary} onClose={() => app.dismissSummary()} />
+  <Summary record={app.lastSummary} history={app.data.history} onClose={() => app.dismissSummary()} />
 {:else if screenName === 'session'}
   <Session {app} />
 {:else if screenName === 'programme'}

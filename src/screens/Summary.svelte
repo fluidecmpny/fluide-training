@@ -1,13 +1,24 @@
 <script lang="ts">
   // After a session: what was done, and what changes in the programme.
-  import type { ProgressEvent } from '../lib/engine';
+  import { newRecords, type ProgressEvent } from '../lib/engine';
   import type { SessionRecord } from '../lib/session/types';
 
   interface Props {
     record: SessionRecord;
+    /** The whole history: it already ends with `record` when a set was logged (app.svelte.ts). */
+    history: readonly SessionRecord[];
     onClose: () => void;
   }
-  let { record, onClose }: Props = $props();
+  let { record, history, onClose }: Props = $props();
+
+  // Records beaten today (D-35), against the sessions before this one.
+  const before = $derived(record.exercises.length > 0 ? history.slice(0, -1) : history);
+  const beaten = $derived(newRecords(before, record));
+  const recordText = (exerciseId: string) =>
+    beaten
+      .filter((r) => r.exerciseId === exerciseId)
+      .map((r) => (r.kind === 'load' ? `Record de charge : ${r.loadKg} kg` : `Record ! ${r.best} au lieu de ${r.previous}`))
+      .join(' · ');
 
   const EVENT_TEXT: Record<ProgressEvent, string> = {
     target_up: 'Objectif relevé pour la prochaine fois',
@@ -30,6 +41,7 @@
     <div class="card">
       <strong>{e.name}</strong>
       <p class="muted small">{e.values.join(' · ')} {e.metric === 'seconds' ? 's' : 'reps'}{#if e.loadKg !== undefined} · {e.loadKg} kg{/if}</p>
+      {#if recordText(e.exerciseId)}<p class="record">{recordText(e.exerciseId)}</p>{/if}
       <p class="event" class:positive={positive(e.event)}>{EVENT_TEXT[e.event]}</p>
     </div>
   {/each}
@@ -43,6 +55,10 @@
   }
   .card p {
     margin: 0.25rem 0 0;
+  }
+  .record {
+    color: var(--accent-text);
+    font-weight: 700;
   }
   .event.positive {
     color: var(--accent-text);
