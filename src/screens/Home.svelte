@@ -100,6 +100,8 @@
 
   const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
+  // TODO: Svelte drops the leading space inside {#if} blocks: « reps· 8 kg », « reps/côté » here,
+  // and the same pattern in Session.svelte (objective, last time) and Summary.svelte. Write {' · '}.
   function unit(metric: 'reps' | 'seconds'): string {
     return metric === 'seconds' ? 's' : 'reps';
   }
