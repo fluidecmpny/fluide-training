@@ -233,3 +233,17 @@
 - **Options** : audit à chaque changement de phase en plus de la cadence · cadence seule
 - **Retenue** : cadence seule (5 sessions), choix de fluideadmin.
 - **Écartée nommée** : l'audit au changement de phase, qui ajoutait une session d'audit hors compteur.
+
+## D-34 — Accueil = aujourd'hui, Progrès = le chemin parcouru ; tout ajout dit ce qu'il retire
+- **Date** : 2026-12-22 · **Statut** : validée fluideadmin (22/12) — « ok tout validé »
+- **Contexte** : vigilance de fluideadmin, « on est tout doucement en train de surcharger un peu l'interface. il faut penser ergonomie et UX » (22/12). L'Accueil empile semaine, jusqu'à trois avis, prochaine séance avec choix et retouche, calendrier du mois.
+- **Options** : (a) règle écrite et partage des rôles entre onglets · (b) revue d'ergonomie ponctuelle sans règle · (c) rien, au cas par cas
+- **Retenue** : (a). L'Accueil porte ce qui sert aujourd'hui (semaine, avis, prochaine séance) ; l'onglet Exercices devient « Progrès » et reçoit le calendrier du mois. Tout lot qui ajoute un élément à un écran dit ce qu'il retire ou cache ; le plan le nomme.
+- **Écartée nommée** : (b), qui corrige une fois sans empêcher la surcharge suivante.
+
+## D-35 — Records et courbes en S12, sans schéma ; le re-test après l'audit A02
+- **Date** : 2026-12-22 · **Statut** : validée fluideadmin (22/12) — « ok tout validé »
+- **Contexte** : D-30 place records, courbes et re-test entre le lot 3 et le jeu. Le re-test n'a pas d'écran et ses résultats ne seraient stockés nulle part ; records et courbes se calculent sur l'historique (nom de la variante et valeurs de chaque série).
+- **Options** : records, courbes et re-test en une session · records et courbes d'abord, re-test (schéma v6) après l'audit · re-test d'abord
+- **Retenue** : records et courbes d'abord, dans l'onglet Progrès (D-34) : fiche de progrès par exercice (record, courbe, accès à « Comment faire ») et mention « Record ! » en fin de séance. Record d'échelle = meilleure série sur une même variante, la première séance sur une variante n'en est pas un ; record haltères = meilleure série à une charge, plus la charge maximale faite. Ni volume ni tonnage ni score mêlant les variantes. Le re-test (schéma v6, option « Re-test » à côté de A et B) vient après A02.
+- **Écartée nommée** : tout en une session, trop gros, et le changement de schéma passerait avant le regard de l'audit.
