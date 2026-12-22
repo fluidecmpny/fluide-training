@@ -1,7 +1,10 @@
 <script lang="ts">
-  // Exercises tab: where the user stands on each exercise of the programme.
-  import HowToSheet from '../components/HowToSheet.svelte';
-  import { exerciseGuide, exerciseOverview, programmeExercises, type ExerciseGuide, type ExerciseStatus } from '../lib/engine';
+  // Progrès tab (D-34): the path travelled. The month calendar, then where the user stands on
+  // each exercise; a row opens its progress sheet (record, curve, « Comment faire », D-35).
+  // The file keeps its name (no renaming without agreement); only the tab label changed.
+  import MonthCalendar from '../components/MonthCalendar.svelte';
+  import ProgressSheet from '../components/ProgressSheet.svelte';
+  import { exerciseOverview, programmeExercises, type ExerciseOverview, type ExerciseStatus } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
 
   interface Props {
@@ -14,8 +17,7 @@
     programme ? programmeExercises(programme).map((id) => exerciseOverview(programme, app.data.history, id)) : [],
   );
 
-  // « Comment faire » sheet (D-28): a row opens it when the exercise has one.
-  let openGuide = $state<ExerciseGuide | null>(null);
+  let openRow = $state<ExerciseOverview | null>(null);
 
   // `steady` has no badge: nothing to report.
   const BADGES: Record<Exclude<ExerciseStatus, 'steady'>, string> = {
@@ -32,16 +34,16 @@
 
 {#if programme}
   <section class="stack">
-    <h1>Exercices</h1>
+    <h1>Progrès</h1>
+    <MonthCalendar history={app.data.history} />
     <p class="muted small">
       Atteins le haut de la fourchette sur toutes les séries pour passer à la variante suivante{#if rows.some((r) => r.kind === 'loaded')}, ou ajouter de la charge{/if}.
     </p>
 
     <ul class="list">
       {#each rows as row (row.exerciseId)}
-        {@const guide = exerciseGuide(programme, row.exerciseId)}
         <li>
-          <button class="card row" disabled={!guide} onclick={() => (openGuide = guide)} aria-label="{row.name} : comment faire">
+          <button class="card row" onclick={() => (openRow = row)} aria-label="{row.name} : ma progression">
           <div class="head">
             <div>
               <p class="muted small family">{row.ladderName ?? 'Haltères'}</p>
@@ -66,14 +68,14 @@
             objectif {row.target} {unit(row.metric)} par série
             <span class="muted">(jusqu'à {row.rangeTop})</span>
           </p>
-          {#if guide}<p class="muted small more">Comment faire ?</p>{/if}
+          <p class="muted small more">Ma progression ›</p>
           </button>
         </li>
       {/each}
     </ul>
   </section>
-  {#if openGuide}
-    <HowToSheet guide={openGuide} onclose={() => (openGuide = null)} />
+  {#if openRow}
+    <ProgressSheet {programme} history={app.data.history} row={openRow} onclose={() => (openRow = null)} />
   {/if}
 {/if}
 
@@ -95,9 +97,6 @@
     font: inherit;
     color: inherit;
     cursor: pointer;
-  }
-  .row:disabled {
-    cursor: default;
   }
   .more {
     margin: 0;

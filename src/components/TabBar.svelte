@@ -14,7 +14,8 @@
   const tabs: { id: Tab; label: string; icon: string }[] = [
     // 24×24 stroke icons, drawn inline: no icon dependency.
     { id: 'home', label: 'Accueil', icon: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5' },
-    { id: 'exercises', label: 'Exercices', icon: 'M5 20V14M10 20V9M15 20V12M20 20V4' },
+    // The 'exercises' id stays (navigation only); the tab became Progrès (D-34).
+    { id: 'exercises', label: 'Progrès', icon: 'M5 20V14M10 20V9M15 20V12M20 20V4' },
     {
       id: 'settings',
       label: 'Réglages',
