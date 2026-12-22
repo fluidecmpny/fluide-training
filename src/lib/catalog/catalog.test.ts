@@ -20,6 +20,15 @@ describe('catalog integrity', () => {
     }
   });
 
+  // Records and curves (D-35) tell variants apart by the name kept in the history. Renaming a
+  // rung splits its history in two on the curve: avoid it once shipped.
+  it('has unique rung names within each ladder', () => {
+    for (const p of PROGRESSIONS) {
+      const names = p.steps.map((s) => s.name);
+      expect(new Set(names).size, p.id).toBe(names.length);
+    }
+  });
+
   it('gives every rung and exercise a name and a cue', () => {
     for (const p of PROGRESSIONS) {
       for (const s of p.steps) {

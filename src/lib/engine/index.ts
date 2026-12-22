@@ -23,6 +23,16 @@ export { removeFromDay } from './layout';
 export { exerciseGuide, howTo } from './catalogQueries';
 export { applyResult, type ProgressOutcome } from './progress';
 export { applyRetest, isRetestDue, daysBetween } from './retest';
+export {
+  exerciseRecords,
+  newRecords,
+  progressSeries,
+  type ExerciseRecords,
+  type NewRecord,
+  type ProgressPoint,
+  type RecordedSession,
+  type VariantRecord,
+} from './records';
 export { EFFORT_CUE, GOAL_PARAMS, goalsLabel, rangeFor, SECONDARY_GOAL_LABELS, type GoalParams } from './rules';
 export {
   weekSummary,
