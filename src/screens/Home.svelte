@@ -1,19 +1,24 @@
 <script lang="ts">
   // Home tab = today (D-34): this week, held weeks, notices, the next session (main action).
   // The month calendar lives in the Progrès tab.
+  import ExercisePicker from '../components/ExercisePicker.svelte';
   import {
+    addToSession,
     estimatedDayMinutes,
-    exerciseName,
+    filterList,
     GOAL_PARAMS,
     goalsLabel,
     heldWeeksStreak,
+    hiddenExercises,
+    missingFamilies,
     nextTemplateId,
     prescribeExercises,
     removeFromDay,
-    slotAlternatives,
+    sessionChoices,
+    templateList,
     weekSummary,
   } from '../lib/engine';
-  import type { Block, Prescription } from '../lib/engine';
+  import type { Block, Family, Prescription } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { exportBackup } from '../lib/backup';
   import { localToday } from '../lib/platform';
@@ -34,36 +39,86 @@
   const params = $derived(GOAL_PARAMS[programme?.goal ?? 'hypertrophy']);
   const proposedId = $derived(programme ? nextTemplateId(programme, history.at(-1)?.templateId) : 'A');
 
-  // Today's choice (D-31): another template than the proposed one, exercises replaced or
-  // removed for today only. Kept in memory until « Commencer »: leaving the tab forgets it.
+  // Today's choice (D-31, D-41): another template than the proposed one, exercises replaced, added
+  // or removed. In memory until « Commencer » (today) or « Garder » (stored in the programme):
+  // leaving the tab forgets it.
+  type DayItem = { id: string; removed: boolean; /** The template's exercise at this place; none = added. */ original?: string };
   let chosenId = $state<string | null>(null);
-  let replaced = $state<Record<number, string>>({});
-  let removed = $state<number[]>([]);
+  let edits = $state<DayItem[] | null>(null);
+  /** Edits as they were when « Modifier » was opened, for « Annuler ». */
+  let before: DayItem[] | null = null;
   let editing = $state(false);
   let replacingAt = $state<number | null>(null);
+  let adding = $state(false);
   const nextId = $derived(chosenId ?? proposedId);
-  const template = $derived(programme?.templates.find((t) => t.id === nextId));
-  const day = $derived(template ? template.exercises.map((id, i) => replaced[i] ?? id) : []);
-  const session = $derived(programme ? removeFromDay(programme, prescribeExercises(programme, day), removed) : []);
+  const own = $derived(programme ? templateList(programme, nextId) : { exercises: [], mainCount: 0 });
+  const items = $derived<DayItem[]>(edits ?? own.exercises.map((id) => ({ id, removed: false, original: id })));
+  const list = $derived({ exercises: items.map((it) => it.id), mainCount: own.mainCount });
+  const removed = $derived(items.flatMap((it, i) => (it.removed ? [i] : [])));
+  const changed = $derived(items.some((it) => it.removed || it.id !== it.original));
+  const session = $derived(programme ? removeFromDay(programme, prescribeExercises(programme, list.exercises, list.mainCount), removed) : []);
   const minutes = $derived(programme ? estimatedDayMinutes(programme, session) : 0);
-  const keptCount = $derived(day.length - removed.length);
+  const keptCount = $derived(items.length - removed.length);
+  const isCustom = (templateId: string) => programme?.customSessions?.[templateId] !== undefined;
 
+  // Warnings, never a block (D-41): a family none of the week's sessions trains any more, and
+  // exercises of a kept session that cannot be done today.
+  const FAMILY_NAMES: Record<Family, string> = { push: 'poussée', pull: 'tirage', legs: 'jambes', core: 'gainage', skill: 'figures' };
+  const missing = $derived(
+    programme
+      ? missingFamilies([
+          items.filter((it) => !it.removed).map((it) => it.id),
+          ...programme.templates.filter((t) => t.id !== nextId).map((t) => t.exercises),
+        ]).map((f) => FAMILY_NAMES[f])
+      : [],
+  );
+  const hiddenCount = $derived(programme ? hiddenExercises(programme, nextId).length : 0);
+
+  function closeEditor() {
+    editing = false;
+    replacingAt = null;
+    adding = false;
+  }
+  function openEditor() {
+    before = edits;
+    editing = true;
+  }
+  function cancelEdits() {
+    edits = before;
+    closeEditor();
+  }
   function chooseTemplate(id: string) {
     chosenId = id === proposedId ? null : id;
-    replaced = {};
-    removed = [];
-    replacingAt = null;
+    edits = null;
+    closeEditor();
   }
   function replaceAt(index: number, id: string) {
-    replaced = template!.exercises[index] === id ? Object.fromEntries(Object.entries(replaced).filter(([k]) => Number(k) !== index)) : { ...replaced, [index]: id };
+    edits = items.map((it, i) => (i === index ? { ...it, id } : it));
     replacingAt = null;
   }
   function toggleRemoved(index: number) {
-    removed = removed.includes(index) ? removed.filter((i) => i !== index) : [...removed, index];
+    const item = items[index]!;
+    // An exercise added a moment ago simply goes away; the session's own can be put back.
+    edits = item.original === undefined ? items.filter((_, i) => i !== index) : items.map((it, i) => (i === index ? { ...it, removed: !it.removed } : it));
     replacingAt = null;
   }
+  function add(id: string) {
+    edits = addToSession(items, { id, removed: false });
+    replacingAt = null;
+    adding = false;
+  }
+  function keep() {
+    app.keepSession(nextId, filterList(list, (_, i) => !items[i]!.removed));
+    edits = null;
+    closeEditor();
+  }
+  function reset() {
+    app.resetSession(nextId);
+    edits = null;
+    closeEditor();
+  }
   function start() {
-    app.startSession(localToday(), { templateId: nextId, exercises: day, removed });
+    app.startSession(localToday(), { templateId: nextId, list, removed });
   }
 
   // The next session shown the way it will run (D-18): blocks in order, supersets side by side.
@@ -92,7 +147,6 @@
   });
   // Alternated only if both are still in today's session.
   const isPair = (group: Item[]) => group.filter((it) => it.rx.sets > 0).length > 1;
-  const alternativesAt = (index: number) => (programme ? slotAlternatives(programme, nextId, index, day) : []);
 
   const week = $derived(weekSummary(history, today, perWeek));
   const streak = $derived(heldWeeksStreak(history, today, perWeek));
@@ -155,15 +209,15 @@
   <div class="card next stack">
     <div class="next-head">
       <h2>Prochaine séance</h2>
-      <button class="btn-ghost edit-btn" onclick={() => { editing = !editing; replacingAt = null; }} aria-pressed={editing}>
-        {editing ? 'Terminé' : 'Modifier'}
+      <button class="btn-ghost edit-btn" onclick={() => (editing ? cancelEdits() : openEditor())}>
+        {editing ? 'Annuler' : 'Modifier'}
       </button>
     </div>
     {#if programme.templates.length > 1}
       <div class="template-choice" role="radiogroup" aria-label="Séance du jour">
         {#each programme.templates as t (t.id)}
           <button role="radio" aria-checked={t.id === nextId} class:active={t.id === nextId} onclick={() => chooseTemplate(t.id)}>
-            {t.name}{#if t.id === proposedId}<span class="small">&nbsp;· prévue</span>{/if}
+            {t.name}{#if t.id === proposedId}<span class="small">&nbsp;· prévue</span>{/if}{#if isCustom(t.id)}<span class="small muted custom">modifiée</span>{/if}
           </button>
         {/each}
       </div>
@@ -177,7 +231,7 @@
               {#if isPair(group)}<p class="pair-label small">En alternance</p>{/if}
               {#each group as { rx, index } (index)}
                 <div class="row" class:removed={rx.sets === 0}>
-                  <span class="name">{rx.name}{#if replaced[index] !== undefined}<span class="small muted"> · aujourd'hui</span>{/if}</span>
+                  <span class="name">{rx.name}{#if items[index] && items[index].id !== items[index].original}<span class="small muted"> · aujourd'hui</span>{/if}</span>
                   {#if rx.sets > 0}
                     <span class="dose">
                       {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.perSide} /côté{/if}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
@@ -187,21 +241,17 @@
                   {/if}
                 </div>
                 {#if editing}
-                  {@const alternatives = rx.sets > 0 ? alternativesAt(index) : []}
+                  {@const choices = rx.sets > 0 ? sessionChoices(programme, list.exercises, rx.exerciseId) : []}
                   <div class="edit-row">
-                    {#if alternatives.length > 0}
-                      <button class="btn-ghost small" onclick={() => (replacingAt = replacingAt === index ? null : index)}>Remplacer</button>
+                    {#if choices.length > 0}
+                      <button class="btn-ghost small" onclick={() => { replacingAt = replacingAt === index ? null : index; adding = false; }}>Remplacer</button>
                     {/if}
                     <button class="btn-ghost small" disabled={rx.sets > 0 && keptCount <= 1} onclick={() => toggleRemoved(index)}>
                       {rx.sets === 0 ? 'Remettre' : 'Retirer'}
                     </button>
                   </div>
                   {#if replacingAt === index}
-                    <div class="alternatives">
-                      {#each alternatives as alt (alt)}
-                        <button class="btn" onclick={() => replaceAt(index, alt)}>{exerciseName(programme, alt)}</button>
-                      {/each}
-                    </div>
+                    <ExercisePicker {programme} groups={choices} openFirst onpick={(id) => replaceAt(index, id)} />
                   {/if}
                 {/if}
               {/each}
@@ -211,7 +261,17 @@
       </div>
     {/each}
     {#if editing}
-      <p class="muted small">Pour aujourd'hui seulement : ton programme ne change pas. Un exercice retiré ne compte pas comme raté.</p>
+      <button class="btn btn-ghost" aria-expanded={adding} onclick={() => { adding = !adding; replacingAt = null; }}>+ Ajouter un exercice</button>
+      {#if adding}<ExercisePicker {programme} groups={sessionChoices(programme, list.exercises)} onpick={add} />{/if}
+      {#if hiddenCount > 0}
+        <p class="notice small">
+          {hiddenCount} exercice{hiddenCount > 1 ? 's' : ''} de ta séance {hiddenCount > 1 ? 'sont masqués' : 'est masqué'} : matériel absent ou
+          niveau pas encore atteint. Si tu gardes une nouvelle version, {hiddenCount > 1 ? 'ils n\'y seront' : 'il n\'y sera'} plus.
+        </p>
+      {/if}
+      {#if missing.length > 0}
+        <p class="notice small">Il manque dans ta semaine : {missing.join(', ')}. Tu peux continuer, mais ton programme sera moins équilibré.</p>
+      {/if}
     {/if}
     <p class="muted small rest">
       {#if params.format === 'circuit'}
@@ -221,8 +281,24 @@
           Circuit final : enchaîne les exercices, {GOAL_PARAMS.toning.roundRestSeconds} s de repos entre les tours.{/if}
       {/if}
     </p>
-    <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
-    <button class="btn btn-primary" onclick={start}>Commencer la séance</button>
+    {#if minutes > programme.sessionMinutes}
+      <!-- The estimate is already given just above, except for a session run as a circuit. -->
+      <p class="notice small">
+        {params.format === 'circuit' ? `Environ ${minutes} min : c'est` : "C'est"} plus que les {programme.sessionMinutes} min prévues.
+      </p>
+    {/if}
+    {#if editing}
+      <!-- One decision at a time: « Commencer » comes back once the edits are settled. -->
+      <button class="btn btn-primary" disabled={!changed} onclick={closeEditor}>Aujourd'hui seulement</button>
+      <button class="btn" disabled={!changed} onclick={keep}>Garder pour les prochaines fois</button>
+      {#if isCustom(nextId)}
+        <button class="btn btn-ghost" onclick={reset}>Revenir à la séance proposée</button>
+      {/if}
+      <p class="muted small rest">Si tu gardes, les séries sont réparties à nouveau pour tenir la durée prévue. Tes progrès ne changent pas.</p>
+    {:else}
+      <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
+      <button class="btn btn-primary" onclick={start}>Commencer la séance</button>
+    {/if}
   </div>
 
 </section>
@@ -351,7 +427,7 @@
     margin: 0;
   }
 
-  /* Today's choice and edits (D-31) */
+  /* Today's choice and edits (D-31, D-41) */
   .next-head {
     display: flex;
     justify-content: space-between;
@@ -372,10 +448,15 @@
   }
   .template-choice button {
     min-height: 48px;
+    padding: 0.4rem 0.5rem;
     border-radius: var(--radius);
     border: 1px solid var(--border);
     background: transparent;
     font-weight: 600;
+  }
+  .custom {
+    display: block;
+    font-weight: 500;
   }
   .template-choice button.active {
     background: var(--surface-2);
@@ -397,11 +478,5 @@
   }
   .edit-row button:disabled {
     opacity: 0.4;
-  }
-  .alternatives {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.25rem 0 0.5rem;
   }
 </style>

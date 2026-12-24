@@ -51,7 +51,7 @@ describe('finishSession with today\'s edits (D-31, D-32)', () => {
     const position = template.indexOf('hinge');
     const day = template.map((id, i) => (i === position ? 'dumbbell_rdl' : id));
     const rxs = prescribeExercises(p, day);
-    let s = startSession('2026-12-21', 'A', rxs, day);
+    let s = startSession('2026-12-21', 'A', rxs, { exercises: day, mainCount: 3 });
     for (const slot of s.queue) s = logSet(s, rxs[slot.exerciseIndex]!.target, 0);
     // A reload goes through JSON: the stored session must carry today's list.
     s = JSON.parse(JSON.stringify(s)) as typeof s;

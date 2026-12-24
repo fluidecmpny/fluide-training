@@ -2,8 +2,8 @@
 // Pure functions (time is passed in) so that the logic is testable without a DOM.
 
 import { prescribe, prescribeExercises } from '../engine/generate';
-import { sessionOrder } from '../engine/layout';
-import type { Prescription, Programme } from '../engine/types';
+import { MAIN_EXERCISES, sessionOrder } from '../engine/layout';
+import type { Prescription, Programme, SessionList } from '../engine/types';
 import type { ActiveSession, SetSlot } from './types';
 
 /** Order of the sets: the engine's order (supersets alternated, circuit by rounds, D-25), so that the duration estimate matches. */
@@ -13,14 +13,14 @@ export function buildQueue(prescriptions: readonly Prescription[]): SetSlot[] {
 
 /**
  * `prescriptions` are today's: removed exercises (D-31) come with 0 sets and get no slot in the
- * queue. `exercises` = today's list when one was replaced, stored so that a reload or the end
+ * queue. `list` = today's list once edited, stored so that a reload or the end
  * of the session reads the same exercises (D-32).
  */
 export function startSession(
   date: string,
   templateId: string,
   prescriptions: readonly Prescription[],
-  exercises?: readonly string[],
+  list?: SessionList,
 ): ActiveSession {
   return {
     date,
@@ -29,13 +29,14 @@ export function startSession(
     queue: buildQueue(prescriptions),
     values: prescriptions.map(() => []),
     restEndsAt: null,
-    ...(exercises ? { exercises: [...exercises] } : {}),
+    ...(list ? { exercises: [...list.exercises] } : {}),
+    ...(list && list.mainCount !== MAIN_EXERCISES ? { mainCount: list.mainCount } : {}),
   };
 }
 
 /** Prescriptions of a session in progress, indexed like its `values`: today's list if edited, else the template's. */
 export function sessionPrescriptions(programme: Programme, session: ActiveSession): Prescription[] {
-  return session.exercises ? prescribeExercises(programme, session.exercises) : prescribe(programme, session.templateId);
+  return session.exercises ? prescribeExercises(programme, session.exercises, session.mainCount) : prescribe(programme, session.templateId);
 }
 
 /** Nothing logged yet: the warm-up is shown (D-31). Derived, not stored: a reload shows it again. */

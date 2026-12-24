@@ -133,20 +133,20 @@ describe('AppState — choosing and editing today\'s session (D-31)', () => {
     const app = new AppState(memoryStore());
     app.completeAssessment(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20, sessionMinutes: 60 }));
     const template = app.data.programme!.templates[0]!.exercises;
-    app.startSession('2026-12-21', { templateId: 'A', exercises: template });
+    app.startSession('2026-12-21', { templateId: 'A', list: { exercises: template, mainCount: 3 } });
     expect(app.data.activeSession).not.toHaveProperty('exercises');
     app.discardSession();
     const day = template.map((id) => (id === 'hinge' ? 'dumbbell_rdl' : id));
-    app.startSession('2026-12-21', { templateId: 'A', exercises: day });
+    app.startSession('2026-12-21', { templateId: 'A', list: { exercises: day, mainCount: 3 } });
     expect(app.data.activeSession!.exercises).toEqual(day);
   });
 
-  it('refuses a session with every exercise removed, or a list that moves the positions', () => {
+  it('refuses a session with every exercise removed, or the same exercise twice', () => {
     const app = new AppState(memoryStore());
     app.completeAssessment(assessment());
     const n = app.data.programme!.templates[0]!.exercises.length;
     expect(() => app.startSession('2026-12-21', { templateId: 'A', removed: [...Array(n).keys()] })).toThrow();
-    expect(() => app.startSession('2026-12-21', { templateId: 'A', exercises: ['push'] })).toThrow();
+    expect(() => app.startSession('2026-12-21', { templateId: 'A', list: { exercises: ['push', 'push'], mainCount: 2 } })).toThrow();
     expect(app.data.activeSession).toBeNull();
   });
 });
@@ -168,5 +168,61 @@ describe('AppState — stopping early keeps the cool-down (S11)', () => {
     reloaded.finishSession();
     expect(reloaded.data.history).toHaveLength(1);
     expect(reloaded.data.activeSession).toBeNull();
+  });
+});
+
+describe('AppState — composed sessions (D-41)', () => {
+  const LIST = { exercises: ['pull_row', 'push', 'core'], mainCount: 2 };
+
+  it('keeps a composed session across a reload, and goes back to the proposed one', () => {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment());
+    const proposed = [...app.data.programme!.templates[0]!.exercises];
+    app.keepSession('A', LIST);
+    const reloaded = new AppState(store);
+    expect(reloaded.data.programme!.templates[0]).toMatchObject(LIST);
+    reloaded.resetSession('A');
+    expect(new AppState(store).data.programme!.templates[0]!.exercises).toEqual(proposed);
+  });
+
+  it('refuses to keep or reset during a session', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    app.startSession('2026-12-24');
+    expect(() => app.keepSession('A', LIST)).toThrow();
+    expect(() => app.resetSession('A')).toThrow();
+  });
+
+  it('credits the right exercises of a longer list for today, reloaded midway, and leaves the template alone', () => {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment());
+    const template = [...app.data.programme!.templates[0]!.exercises];
+    const exercises = ['l_sit', ...template, 'push_vertical'].filter((id, i, all) => all.indexOf(id) === i);
+    app.startSession('2026-12-24', { templateId: 'A', list: { exercises, mainCount: 3 }, removed: [1] });
+    app.logSet(10, 0);
+    const reloaded = new AppState(store);
+    while (reloaded.data.activeSession!.cursor < reloaded.data.activeSession!.queue.length) reloaded.logSet(5, 0);
+    reloaded.finishSession();
+    expect(reloaded.data.history[0]!.exercises.map((e) => e.exerciseId).sort()).toEqual(exercises.filter((_, i) => i !== 1).sort());
+    expect(reloaded.data.programme!.templates[0]!.exercises).toEqual(template);
+  });
+
+  it('remembers how many exercises are main ones in a shortened list for today', () => {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment());
+    app.startSession('2026-12-24', { templateId: 'A', list: LIST });
+    expect(new AppState(store).data.activeSession).toMatchObject(LIST);
+  });
+
+  it('forgets composed sessions when the bilan is done again', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    app.keepSession('A', LIST);
+    app.restartAssessment();
+    app.completeAssessment(assessment());
+    expect(app.data.programme).not.toHaveProperty('customSessions');
   });
 });

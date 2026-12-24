@@ -93,7 +93,7 @@
       </dl>
 
       {#if confirmRestart}
-        <p>Refaire le bilan remplace ton programme actuel. Ton historique est conservé.</p>
+        <p>Refaire le bilan remplace ton programme actuel. Ton historique est conservé.{#if programme.customSessions}{' '}Tes séances modifiées reviennent à la version proposée.{/if}</p>
         <button class="btn btn-danger" onclick={() => app.restartAssessment()}>Refaire le bilan</button>
         <button class="btn btn-ghost" onclick={() => (confirmRestart = false)}>Annuler</button>
       {:else}

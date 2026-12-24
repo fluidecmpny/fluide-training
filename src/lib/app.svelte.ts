@@ -4,25 +4,30 @@
 import {
   changeEquipment,
   generateProgramme,
+  keepSession,
   nextTemplateId,
   prescribeExercises,
   removeFromDay,
+  resetSession,
   syncProgramme,
+  templateList,
   type Assessment,
   type Equipment,
   type GenerationResult,
+  type SessionList,
 } from './engine';
+import type { Programme } from './engine';
 import { finishSession } from './session/finish';
 import { abandonRemaining, logSet, skipRest, startSession } from './session/flow';
 import type { SessionRecord } from './session/types';
 import { exportJson, load, save, type KeyValueStore, type StoredData, type ThemePreference } from './storage/storage';
 
-/** Today's session as chosen on the home screen (D-31). */
+/** Today's session as chosen on the home screen (D-31, D-41). */
 export interface DayChoice {
   templateId: string;
-  /** Template's exercises with today's replacements, same positions. */
-  exercises?: readonly string[];
-  /** Positions left out today. */
+  /** Today's list once edited: replacements and additions included. */
+  list?: SessionList;
+  /** Positions of today's list left out today. */
   removed?: readonly number[];
 }
 
@@ -115,7 +120,28 @@ export class AppState {
     this.#persist();
   }
 
-  /** Back to the bilan. History is kept. */
+  /**
+   * Keeps a composed session for the next times (D-41). Refused during a session, like any
+   * change of the templates.
+   */
+  keepSession(templateId: string, list: SessionList): void {
+    const { programme, activeSession } = this.data;
+    if (!programme) throw new Error('No programme');
+    if (activeSession) throw new Error('Sessions cannot change during a session');
+    this.data.programme = keepSession($state.snapshot(programme) as Programme, templateId, list);
+    this.#persist();
+  }
+
+  /** Back to the session proposed by the engine (D-41). */
+  resetSession(templateId: string): void {
+    const { programme, activeSession } = this.data;
+    if (!programme) throw new Error('No programme');
+    if (activeSession) throw new Error('Sessions cannot change during a session');
+    this.data.programme = resetSession($state.snapshot(programme) as Programme, templateId);
+    this.#persist();
+  }
+
+  /** Back to the bilan. History is kept; composed sessions are not (D-41). */
   restartAssessment(): void {
     this.data.programme = null;
     this.data.activeSession = null;
@@ -130,21 +156,21 @@ export class AppState {
   }
 
   /**
-   * Starts a session. Without `choice`: the proposed template, as is. With it (D-31): the
-   * template chosen, today's list (replacements at the template's positions) and the positions
-   * removed for today. Today's list is stored only when it differs from the template (D-32).
+   * Starts a session. Without `choice`: the proposed template, as is. With it (D-31, D-41): the
+   * template chosen, today's list and the positions removed for today. Today's list is stored
+   * only when it differs from the template (D-32).
    */
   startSession(today: string, choice?: DayChoice): void {
     const programme = this.data.programme;
     if (!programme) throw new Error('No programme');
     const templateId = choice?.templateId ?? this.nextTemplateId();
-    const template = programme.templates.find((t) => t.id === templateId);
-    if (!template) throw new Error(`Unknown template: ${templateId}`);
-    const exercises = choice?.exercises ?? template.exercises;
-    if (exercises.length !== template.exercises.length) throw new Error("Today's list must keep the template's positions");
-    const edited = exercises.some((id, i) => id !== template.exercises[i]);
-    const prescriptions = removeFromDay(programme, prescribeExercises(programme, exercises), choice?.removed ?? []);
-    const session = startSession(today, templateId, prescriptions, edited ? exercises : undefined);
+    const own = templateList(programme, templateId);
+    const list = choice?.list ?? own;
+    // Results are credited by exercise: twice the same one would progress twice.
+    if (new Set(list.exercises).size !== list.exercises.length) throw new Error('An exercise appears twice');
+    const edited = list.mainCount !== own.mainCount || list.exercises.join() !== own.exercises.join();
+    const prescriptions = removeFromDay(programme, prescribeExercises(programme, list.exercises, list.mainCount), choice?.removed ?? []);
+    const session = startSession(today, templateId, prescriptions, edited ? list : undefined);
     if (session.queue.length === 0) throw new Error('A session needs at least one exercise');
     this.data.activeSession = session;
     this.#persist();

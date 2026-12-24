@@ -105,6 +105,9 @@ describe('warm-up and supersets in the flow (D-31)', () => {
 
   it('stores today\'s list only when given (D-32)', () => {
     expect(startSession('2026-12-05', 'A', two)).not.toHaveProperty('exercises');
-    expect(startSession('2026-12-05', 'A', two, ['x', 'y']).exercises).toEqual(['x', 'y']);
+    const usual = startSession('2026-12-05', 'A', two, { exercises: ['x', 'y'], mainCount: 3 });
+    expect(usual.exercises).toEqual(['x', 'y']);
+    expect(usual).not.toHaveProperty('mainCount'); // absent = three (D-42)
+    expect(startSession('2026-12-05', 'A', two, { exercises: ['x', 'y'], mainCount: 1 }).mainCount).toBe(1);
   });
 });
