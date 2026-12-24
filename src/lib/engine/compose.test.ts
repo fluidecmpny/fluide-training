@@ -76,6 +76,26 @@ describe('sessionChoices', () => {
   });
 });
 
+describe('replacing', () => {
+  it('keeps every block in place, whatever the exercise and its replacement', () => {
+    const gears: Assessment['equipment'][] = [[], ['pullup_bar', 'dumbbells', 'bands'], ['kettlebell', 'swiss_ball', 'rings', 'dumbbells']];
+    for (const equipment of gears) {
+      for (const goal of ['hypertrophy', 'skills'] as const) {
+        const p = ok(assessment({ equipment, goal, maxDumbbellKg: 20, sessionMinutes: 60 }));
+        for (const t of p.templates) {
+          const before = prescribe(p, t.id).map((rx) => rx.block);
+          t.exercises.forEach((id, position) => {
+            for (const alt of sessionChoices(p, t.exercises, id).flatMap((g) => g.exercises)) {
+              const day = t.exercises.map((e, i) => (i === position ? alt : e));
+              expect(prescribeExercises(p, day).map((rx) => rx.block), `${t.id} ${id} → ${alt}`).toEqual(before);
+            }
+          });
+        }
+      }
+    }
+  });
+});
+
 describe('a kept session survives', () => {
   const base = ok(assessment(GEAR));
   const list: SessionList = { exercises: ['pull_bar', 'overhead_press', 'legs', 'biceps_curl', 'core'], mainCount: 3 };

@@ -12,7 +12,6 @@ export {
   prescribe,
   prescribeExercises,
   refreshTemplates,
-  slotAlternatives,
   syncProgramme,
   testOptions,
   type GenerationResult,

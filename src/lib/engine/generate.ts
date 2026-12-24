@@ -82,57 +82,26 @@ function trainsFigures(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): boolea
   return goals.goal === 'skills' || goals.secondaryGoal === 'skills';
 }
 
+/** Can this exercise be done with the programme's equipment and progress (available, unlocked, with a state)? */
+export function isPickable(ctx: SelectionContext, id: string): boolean {
+  return id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states));
+}
+
 /**
  * Fills a blueprint (D-18): each slot takes its first available, unlocked, unused choice.
  * Skill slots only when figures are a goal, main or second (D-25). Skill and main slots are always filled; an
  * accessory enters only if the session still fits the announced duration with it.
  */
 function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
-  return selectSlots(ctx, blueprint).map((s) => s.id);
-}
-
-/** Can this exercise be done with the programme's equipment and progress (available, unlocked, with a state)? */
-export function isPickable(ctx: SelectionContext, id: string): boolean {
-  return id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states));
-}
-
-/** Same selection as `selectExercises`, keeping the index of the slot each exercise fills. */
-function selectSlots(ctx: SelectionContext, blueprint: SessionBlueprint): { id: string; slot: number }[] {
-  const chosen: { id: string; slot: number }[] = [];
-  const ids = () => chosen.map((c) => c.id);
-  blueprint.slots.forEach((slot, index) => {
-    if (slot.block === 'skill' && !trainsFigures(ctx)) return;
-    const pick = slot.choices.find((id) => !ids().includes(id) && isPickable(ctx, id));
-    if (!pick) return;
-    if (slot.block !== 'accessory') {
-      chosen.push({ id: pick, slot: index });
-      return;
-    }
-    const candidate = [...ids(), pick];
-    if (estimateSeconds(ctx, baseLayout(ctx, candidate)) <= budgetSeconds(ctx)) chosen.push({ id: pick, slot: index });
-  });
+  const chosen: string[] = [];
+  for (const slot of blueprint.slots) {
+    if (slot.block === 'skill' && !trainsFigures(ctx)) continue;
+    const pick = slot.choices.find((id) => !chosen.includes(id) && isPickable(ctx, id));
+    if (!pick) continue;
+    const fits = () => estimateSeconds(ctx, baseLayout(ctx, [...chosen, pick])) <= budgetSeconds(ctx);
+    if (slot.block !== 'accessory' || fits()) chosen.push(pick);
+  }
   return chosen;
-}
-
-/**
- * TODO: unused since D-41 (sessionChoices offers every doable exercise), remove with fluideadmin's approval.
- * What can replace, today only (D-31, B2), the exercise at `position` of a template: the other
- * choices of the recipe slot it fills, doable with the programme's equipment and progress, and
- * not already in today's session. The template's own exercise is offered back once replaced.
- * Same slot = same role: the block, the supersets and the duration model still hold.
- * `day` = today's exercises, the template's with today's replacements, same positions.
- */
-export function slotAlternatives(programme: Programme, templateId: string, position: number, day: readonly string[]): string[] {
-  const template = programme.templates.find((t) => t.id === templateId);
-  const blueprint = SESSION_BLUEPRINTS.find((bp) => bp.id === templateId);
-  if (!template || !blueprint) throw new Error(`Unknown template: ${templateId}`);
-  const original = template.exercises[position];
-  // Replaying the selection gives each exercise its slot; it matches the template, which is
-  // rebuilt whenever progress, equipment or the engine change (refreshTemplates, syncProgramme).
-  const filled = selectSlots(programme, blueprint).find((s) => s.id === original);
-  if (original === undefined || !filled) return [];
-  const others = day.filter((_, i) => i !== position);
-  return blueprint.slots[filled.slot]!.choices.filter((id) => id !== day[position] && !others.includes(id) && isPickable(programme, id));
 }
 
 export function isFigure(id: string): boolean {
