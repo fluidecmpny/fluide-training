@@ -3,9 +3,10 @@
 // No dependency: Node's WebSocket speaks Chrome's own protocol (CDP).
 // Chrome is not Safari: this never replaces a try on an iPhone.
 // Chrome elsewhere than in the usual places: set CHROME_PATH.
+// To look at the screens: SMOKE_SHOTS=<existing folder outside the repository> saves captures.
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'vite';
@@ -94,6 +95,27 @@ async function scenario(page) {
     await until(`tab ${tab}`, () => page.evaluate(`document.querySelector('[aria-current=page]')?.textContent.trim() === ${JSON.stringify(tab)}`));
   }
 
+  step('compose a session, keep it, find it again after a reload (D-41)');
+  await click('Modifier');
+  await click('Remplacer');
+  await page.shot('replace');
+  await click('Remplacer');
+  await click('+ Ajouter un exercice');
+  await click('L-sit pieds au sol');
+  await click('Retirer');
+  await page.shot('edit');
+  await click('Annuler');
+  await hidden('L-sit pieds au sol');
+  await click('Modifier');
+  await click('+ Ajouter un exercice');
+  await click('L-sit pieds au sol');
+  await click('Garder pour les prochaines fois');
+  await see('modifiée');
+  await page.reload();
+  await see('modifiée');
+  await see('L-sit pieds au sol');
+  await page.shot('kept');
+
   step('session, with a reload in the middle');
   await click('Commencer la séance');
   await click("C'est parti");
@@ -168,6 +190,11 @@ try {
           return !!button;
         })()`),
       ),
+    shot: async (name) => {
+      if (!process.env.SMOKE_SHOTS) return;
+      const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+      writeFileSync(join(process.env.SMOKE_SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
+    },
     // The marker proves the page seen afterwards is the reloaded one.
     reload: async () => {
       await evaluate('window.beforeReload = true');
