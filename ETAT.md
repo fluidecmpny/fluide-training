@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-24 (S14) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 0/5
+> **Dernière mise à jour** : 2026-12-24 (S14) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 1/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
@@ -20,13 +20,13 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
 | src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29) ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
 | src/lib/catalog/howto.ts | Fiches « Comment faire » par barreau, exercice haltères ou exercice d'échauffement (données, D-28) ; complétude gardée par catalog.test.ts | howto.ts · « Looked up at display time, never stored » |
-| src/lib/catalog/sessions.ts | Recettes des séances A/B, exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31) ; les choix d'une case sont aussi les remplacements du jour | sessions.ts · « Session recipes and warm-up / cool-down drills » |
+| src/lib/catalog/sessions.ts | Recettes des séances A/B, exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
 | src/lib/engine/rules.ts | Tous les paramètres chiffrés du moteur | rules.ts · « Every number that shapes a programme lives here » |
 | src/lib/engine/types.ts | Types du domaine | types.ts · « Core domain types shared by the catalog » |
 | src/lib/engine/screening.ts | Dépistage santé : clear / caution / refer | screening.ts · « Not a medical device » |
 | src/lib/engine/catalogQueries.ts | Lectures du catalogue filtrées par matériel (D-06), fiche d'un exercice du programme avec variantes voisines (D-28) | catalogQueries.ts · « Read-only helpers over the catalog, aware » |
 | src/lib/engine/placement.ts | Placement sur l'échelle à partir d'un test max ; barreau ramené au faisable quand du matériel est retiré (D-29) | placement.ts · « turns a max test into a starting point » |
-| src/lib/engine/generate.ts | Génération du programme (recettes A/B remplies selon la durée), prescriptions, mise à jour des anciens programmes, changement de matériel (D-29), séance suivante après la dernière faite et remplacements du jour (D-31) | generate.ts · « Changes the equipment of a programme without » |
+| src/lib/engine/generate.ts | Génération du programme (recettes A/B remplies selon la durée), prescriptions, mise à jour des anciens programmes, changement de matériel (D-29), séance suivante après la dernière faite (D-31), reprise des séances gardées (D-41) | generate.ts · « Changes the equipment of a programme without » |
 | src/lib/engine/layout.ts | Blocs, supersets, circuit (entier ou final, D-25), séries, repos et durée estimée d'une séance ; ordre des séries partagé avec le déroulé ; retrait du jour (D-31) | layout.ts · « Session layout and duration model (D-18) » |
 | src/lib/engine/compose.ts | Composer sa séance (D-41) : choix possibles par famille, ajout, séance gardée ou rendue au moteur, familles absentes | compose.ts · « the user starts from the proposed one » |
 | src/lib/engine/warmup.ts | Choix des exercices d'échauffement et de retour au calme selon la séance et le matériel (D-29) | warmup.ts · « Warm-up and cool-down for a session (D-18) » |
