@@ -6,6 +6,7 @@
   import {
     GOAL_PARAMS,
     screen,
+    secondaryGoalsFor,
     testOptions,
     type Assessment,
     type Equipment,
@@ -62,7 +63,8 @@
   let secondaryGoal = $state<SecondaryGoal | null>(null);
   function chooseGoal(g: Goal) {
     goal = g;
-    if (secondaryGoal === g) secondaryGoal = null;
+    // A second goal no longer offered must not stay selected out of sight.
+    if (secondaryGoal && !secondaryGoalsFor(g).includes(secondaryGoal)) secondaryGoal = null;
   }
 
   // --- Rhythm -------------------------------------------------------------
@@ -176,7 +178,7 @@
       {#if goal}
         <h2 class="second">En plus, si tu veux</h2>
         <button class="choice" aria-pressed={secondaryGoal === null} onclick={() => (secondaryGoal = null)}>Rien de plus</button>
-        {#each SECONDARY.filter((s) => s.key !== goal) as s (s.key)}
+        {#each SECONDARY.filter((s) => goal && secondaryGoalsFor(goal).includes(s.key)) as s (s.key)}
           <button class="choice" aria-pressed={secondaryGoal === s.key} onclick={() => (secondaryGoal = s.key)}>
             <strong>{s.label}</strong><br />
             <span class="muted small">{s.hint}</span>

@@ -42,6 +42,17 @@ export const GOAL_PARAMS: Record<Goal, GoalParams> = {
 /** Names of the second goals (D-25), as shown at the bilan and on the dashboard. */
 export const SECONDARY_GOAL_LABELS: Record<SecondaryGoal, string> = { skills: 'Figures', toning: 'Circuit final' };
 
+/**
+ * Second goals offered at the bilan for a main goal. No closing circuit under « Force » (D-38): it
+ * keeps the main goal's 4-8 reps with 30 s of rest, which trains neither. Only the offer is
+ * restricted: programmes and backups that already combine them stay valid.
+ */
+export function secondaryGoalsFor(goal: Goal): SecondaryGoal[] {
+  return (Object.keys(SECONDARY_GOAL_LABELS) as SecondaryGoal[]).filter(
+    (s) => s !== goal && !(goal === 'strength' && s === 'toning'),
+  );
+}
+
 /** « Force », or « Force + Figures » when there is a second goal. */
 export function goalsLabel(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): string {
   const main = GOAL_PARAMS[goals.goal].label;

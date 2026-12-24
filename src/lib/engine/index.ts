@@ -33,7 +33,7 @@ export {
   type RecordedSession,
   type VariantRecord,
 } from './records';
-export { EFFORT_CUE, GOAL_PARAMS, goalsLabel, rangeFor, SECONDARY_GOAL_LABELS, type GoalParams } from './rules';
+export { EFFORT_CUE, GOAL_PARAMS, goalsLabel, rangeFor, SECONDARY_GOAL_LABELS, secondaryGoalsFor, type GoalParams } from './rules';
 export {
   weekSummary,
   monthCalendar,
