@@ -1,0 +1,198 @@
+// Smoke test (D-37): drives the app in headless Chrome from first launch to a saved session.
+// Run by hand with `npm run smoke`; deliberately NOT part of the deploy workflow.
+// No dependency: Node's WebSocket speaks Chrome's own protocol (CDP).
+// Chrome is not Safari: this never replaces a try on an iPhone.
+// Chrome elsewhere than in the usual places: set CHROME_PATH.
+
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer } from 'vite';
+
+const TIMEOUT_MS = 10_000;
+const CHROME = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].find((path) => path && existsSync(path));
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function until(what, probe) {
+  const deadline = Date.now() + TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const value = await probe();
+    if (value) return value;
+    await sleep(50);
+  }
+  throw new Error(`Timed out: ${what}`);
+}
+
+/** Minimal CDP client: numbered commands out, answers and events in. */
+async function connect(url) {
+  const socket = new WebSocket(url);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = () => reject(new Error('Cannot connect to Chrome'));
+  });
+  const pending = new Map();
+  const listeners = [];
+  let nextId = 0;
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id === undefined) return listeners.forEach((listener) => listener(message));
+    const { resolve, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) reject(new Error(message.error.message));
+    else resolve(message.result);
+  };
+  return {
+    onEvent: (listener) => listeners.push(listener),
+    send: (method, params = {}, sessionId) =>
+      new Promise((resolve, reject) => {
+        const id = ++nextId;
+        pending.set(id, { resolve, reject });
+        socket.send(JSON.stringify({ id, method, params, sessionId }));
+      }),
+  };
+}
+
+async function scenario(page) {
+  const { click, see, hidden, step } = page;
+
+  step('install guide, then bilan');
+  await click('Continuer dans le navigateur');
+  await click('Commencer');
+  await see('Ta santé');
+  await page.evaluate(`[...document.querySelectorAll('.question button:first-child')].forEach((b) => b.click())`);
+  await click('Suivant');
+
+  step('no closing circuit under Force (D-38)');
+  await click('Prise de muscle');
+  await click('Circuit final');
+  await click('Force');
+  await see('Figures');
+  await hidden('Circuit final');
+  await click('Suivant');
+  await see('Ton rythme');
+  await click('Suivant');
+  await see('Ton matériel');
+  await click('Suivant');
+  await see('Tes tests');
+  await click('Créer mon programme');
+
+  step('the three tabs');
+  await see('Prochaine séance');
+  await see('Objectif · Force');
+  await hidden('Force + Circuit final');
+  for (const tab of ['Progrès', 'Réglages', 'Accueil']) {
+    await click(tab);
+    await until(`tab ${tab}`, () => page.evaluate(`document.querySelector('[aria-current=page]')?.textContent.trim() === ${JSON.stringify(tab)}`));
+  }
+
+  step('session, with a reload in the middle');
+  await click('Commencer la séance');
+  await click("C'est parti");
+  await click('Valider la série');
+  await see('Passer le repos');
+  await page.reload();
+  await click('Passer le repos');
+  await see('Valider la série');
+  await click('⋯');
+  await click('Terminer maintenant');
+  await click('Enregistrer la séance');
+  await see('Séance enregistrée');
+  await click('Retour au programme');
+  await see('1 / 3 séances');
+}
+
+if (!CHROME) {
+  console.error('Chrome not found: set CHROME_PATH.');
+  process.exit(1);
+}
+
+const profile = mkdtempSync(join(tmpdir(), 'fluide-smoke-'));
+let server;
+let chrome;
+let browser;
+try {
+  server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
+  await server.listen();
+  const url = `http://127.0.0.1:${server.httpServer.address().port}/`;
+
+  chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const portFile = join(profile, 'DevToolsActivePort');
+  const [port, path] = await until('Chrome start', () => {
+    const lines = existsSync(portFile) ? readFileSync(portFile, 'utf8').trim().split('\n') : [];
+    return lines.length === 2 && lines;
+  });
+  browser = await connect(`ws://127.0.0.1:${port}${path}`);
+
+  const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
+  const send = (method, params) => browser.send(method, params, sessionId);
+
+  const errors = [];
+  browser.onEvent(({ method, params }) => {
+    if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
+    if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args.map((a) => a.value ?? a.description).join(' '));
+    if (method === 'Log.entryAdded' && params.entry.level === 'error') errors.push(`${params.entry.text} ${params.entry.url ?? ''}`);
+  });
+  await send('Runtime.enable');
+  await send('Log.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+
+  const evaluate = async (expression) => {
+    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value;
+  };
+  // textContent and not innerText: CSS may show a label in capitals.
+  const contains = (text) => evaluate(`document.body.textContent.replace(/\\s+/g, ' ').includes(${JSON.stringify(text)})`);
+  const page = {
+    evaluate,
+    step: (name) => console.log(`- ${name}`),
+    see: (text) => until(`text « ${text} »`, () => contains(text)),
+    hidden: (text) => until(`« ${text} » gone`, async () => !(await contains(text))),
+    /** Clicks the first enabled button whose text starts with `text`. */
+    click: (text) =>
+      until(`button « ${text} »`, () =>
+        evaluate(`(() => {
+          const button = [...document.querySelectorAll('button')].find((b) => !b.disabled && b.textContent.trim().startsWith(${JSON.stringify(text)}));
+          button?.click();
+          return !!button;
+        })()`),
+      ),
+    // The marker proves the page seen afterwards is the reloaded one.
+    reload: async () => {
+      await evaluate('window.beforeReload = true');
+      await send('Page.reload');
+      await until('reload', () => evaluate('!window.beforeReload && document.readyState === "complete"').catch(() => false));
+    },
+  };
+
+  await send('Page.navigate', { url });
+  await scenario(page);
+  if (errors.length > 0) throw new Error(`Console errors:\n${errors.join('\n')}`);
+  console.log('Smoke test passed, no console error.');
+} catch (error) {
+  console.error(`Smoke test FAILED. ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  // Ask Chrome to close itself, so that it releases the profile before it is deleted.
+  const exited = chrome && new Promise((resolve) => chrome.once('exit', resolve));
+  if (browser) browser.send('Browser.close').catch(() => {});
+  else chrome?.kill();
+  if (exited) await Promise.race([exited, sleep(5000)]);
+  await server?.close();
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch {
+    console.warn(`Temporary profile left behind: ${profile}`);
+  }
+}
