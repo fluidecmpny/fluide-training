@@ -37,7 +37,7 @@ export interface LaidOutExercise {
   restSeconds: number;
 }
 
-/** Number of main exercises: the first three non-skill exercises of a session (see catalog/sessions.ts). */
+/** Usual number of main exercises: the first three non-skill exercises of a session (see catalog/sessions.ts). A composed session may have fewer (D-41). */
 export const MAIN_EXERCISES = 3;
 
 /** A circuit always runs with the « Affinage » settings, whether it is the main goal or the second one (D-25). */
@@ -148,12 +148,12 @@ function circuitBlocks(ctx: LayoutContext): ReadonlySet<Block> {
 }
 
 /** Minimal layout: blocks, supersets, base sets and rests. */
-export function baseLayout(ctx: LayoutContext, exerciseIds: readonly string[]): LaidOutExercise[] {
+export function baseLayout(ctx: LayoutContext, exerciseIds: readonly string[], mainCount: number = MAIN_EXERCISES): LaidOutExercise[] {
   const params = GOAL_PARAMS[ctx.goal];
   const mainIsCircuit = params.format === 'circuit';
   const shapes = exerciseIds.map((id) => shapeOf(ctx, id));
   let nonSkill = 0;
-  const blocks: Block[] = shapes.map((s) => (s.family === 'skill' ? 'skill' : nonSkill++ < MAIN_EXERCISES ? 'main' : 'accessory'));
+  const blocks: Block[] = shapes.map((s) => (s.family === 'skill' ? 'skill' : nonSkill++ < mainCount ? 'main' : 'accessory'));
   const circuitSet = circuitBlocks(ctx);
   const circuit = blocks.map((b) => circuitSet.has(b));
 
@@ -233,14 +233,14 @@ export function budgetSeconds(ctx: LayoutContext): number {
 }
 
 /**
- * Final layout: the base layout, shrunk if even the mandatory exercises overflow, then
+ * Final layout: the base layout, shrunk if even the figures and main exercises overflow, then
  * extra sets while the estimate stays within the announced duration. Main exercises first (one extra set at most), then accessories,
  * one set at a time in turn. Circuit exercises grow together, one round at a time.
  */
-export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[]): LaidOutExercise[] {
+export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[], mainCount: number = MAIN_EXERCISES): LaidOutExercise[] {
   const params = GOAL_PARAMS[ctx.goal];
   const budget = budgetSeconds(ctx);
-  let laid = baseLayout(ctx, exerciseIds);
+  let laid = baseLayout(ctx, exerciseIds, mainCount);
   const circuitIndices = laid.flatMap((e, i) => (e.circuit ? [i] : []));
   const addRound = (from: LaidOutExercise[]) => from.map((e) => (e.circuit ? { ...e, sets: e.sets + 1 } : e));
 
@@ -254,13 +254,15 @@ export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[]
   }
 
   // Over budget with the mandatory exercises alone (e.g. figures + 3 main in 30 min):
-  // take sets away, skill and main in turn, never below MIN_SETS.
+  // take sets away, skill and main in turn, never below MIN_SETS. Accessories do not count here:
+  // one added by the user (D-41) makes the session longer, never the main block smaller.
+  const mandatorySeconds = () => estimateSeconds(ctx, laid.map((e) => (e.block === 'accessory' ? { ...e, sets: 0 } : e)));
   const shrinkOrder = laid.flatMap((e, i) => (e.block !== 'accessory' ? [i] : [])).reverse();
   let shrunk = true;
-  while (shrunk && estimateSeconds(ctx, laid) > budget) {
+  while (shrunk && mandatorySeconds() > budget) {
     shrunk = false;
     for (const i of shrinkOrder) {
-      if (estimateSeconds(ctx, laid) <= budget) break;
+      if (mandatorySeconds() <= budget) break;
       if (laid[i]!.sets <= MIN_SETS) continue;
       laid = laid.map((e, j) => (j === i ? { ...e, sets: e.sets - 1 } : e));
       shrunk = true;

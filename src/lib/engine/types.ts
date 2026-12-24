@@ -205,6 +205,18 @@ export interface SessionTemplate {
   name: string;
   /** Exercise ids, in execution order. */
   exercises: string[];
+  /** Added in v6 (D-42): number of main exercises, when it is not the usual three. */
+  mainCount?: number;
+}
+
+/**
+ * An ordered list of exercises and how many of them are main ones (D-41): figures first, then
+ * the main exercises, then the accessories. The engine derives sets, rests and supersets from it.
+ */
+export interface SessionList {
+  exercises: string[];
+  /** The first `mainCount` exercises that are not figures form the main block. */
+  mainCount: number;
 }
 
 export interface Programme {
@@ -221,7 +233,13 @@ export interface Programme {
   maxDumbbellKg?: number;
   /** Conservative mode, set when screening returned `caution`. */
   conservative: boolean;
+  /** What is trained today: rebuilt from the recipes, or from `customSessions`, whenever progress or equipment change. */
   templates: SessionTemplate[];
+  /**
+   * Added in v6 (D-42): sessions kept by the user (D-41), by template id, as they composed them.
+   * Kept whole: an exercise not doable today is only left out of `templates`, and comes back.
+   */
+  customSessions?: Record<string, SessionList>;
   /** Template ids for one training week, in order. */
   weekPlan: string[];
   /** Progress state, shared by every template using the exercise. */

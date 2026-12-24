@@ -18,6 +18,18 @@ export {
   type GenerationResult,
   type TestOption,
 } from './generate';
+export {
+  addToSession,
+  filterList,
+  hiddenExercises,
+  isFigure,
+  keepSession,
+  missingFamilies,
+  resetSession,
+  sessionChoices,
+  templateList,
+  type ChoiceGroup,
+} from './compose';
 export { cooldownFor, warmupFor } from './warmup';
 export { removeFromDay } from './layout';
 export { exerciseGuide, howTo } from './catalogQueries';

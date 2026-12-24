@@ -17,11 +17,13 @@ export interface ActiveSession {
   /** Epoch ms at which the current rest ends, or null when not resting. */
   restEndsAt: number | null;
   /**
-   * Added in v5 (D-32): today's exercises when one was replaced (D-31), at the template's
-   * positions. Absent = the template's exercises. Removed exercises are not listed apart:
-   * they simply have no set in `queue`.
+   * Added in v5 (D-32): today's exercises when the list was edited (D-31, D-41). Absent = the
+   * template's exercises. Removed exercises are not listed apart: they simply have no set in
+   * `queue`.
    */
   exercises?: string[];
+  /** Added in v6 (D-42): main exercises of today's list, when it is not the usual three. Goes with `exercises`. */
+  mainCount?: number;
 }
 
 /** One exercise in a finished session, as kept in the history. */

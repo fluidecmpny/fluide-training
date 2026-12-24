@@ -11,7 +11,7 @@ import {
   isProgressionAvailable,
   stepIndexOf,
 } from './catalogQueries';
-import { baseLayout, budgetSeconds, estimateSeconds, layoutSession, type LayoutContext } from './layout';
+import { baseLayout, budgetSeconds, estimateSeconds, layoutSession, MAIN_EXERCISES, type LayoutContext } from './layout';
 import { defaultLadderState, defaultLoadedState, fitLadderToEquipment, placeFromTest } from './placement';
 import { MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, rangeFor } from './rules';
 import { screen } from './screening';
@@ -25,6 +25,7 @@ import type {
   Programme,
   SecondaryGoal,
   SessionBlueprint,
+  SessionList,
   SessionTemplate,
 } from './types';
 
@@ -74,7 +75,7 @@ function loadedExercises(equipment: readonly Equipment[]): string[] {
   return LOADED_EXERCISES.filter((e) => isLoadedAvailable(e, equipment)).map((e) => e.id);
 }
 
-type SelectionContext = LayoutContext & Pick<Programme, 'equipment'>;
+type SelectionContext = LayoutContext & Pick<Programme, 'equipment' | 'customSessions'>;
 
 /** Figures are trained when « Callisthénie » is the main goal or the second one (D-25). */
 function trainsFigures(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): boolean {
@@ -91,7 +92,7 @@ function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): st
 }
 
 /** Can this exercise be done with the programme's equipment and progress (available, unlocked, with a state)? */
-function isPickable(ctx: SelectionContext, id: string): boolean {
+export function isPickable(ctx: SelectionContext, id: string): boolean {
   return id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states));
 }
 
@@ -114,6 +115,7 @@ function selectSlots(ctx: SelectionContext, blueprint: SessionBlueprint): { id: 
 }
 
 /**
+ * TODO: unused since D-41 (sessionChoices offers every doable exercise), remove with fluideadmin's approval.
  * What can replace, today only (D-31, B2), the exercise at `position` of a template: the other
  * choices of the recipe slot it fills, doable with the programme's equipment and progress, and
  * not already in today's session. The template's own exercise is offered back once replaced.
@@ -133,9 +135,44 @@ export function slotAlternatives(programme: Programme, templateId: string, posit
   return blueprint.slots[filled.slot]!.choices.filter((id) => id !== day[position] && !others.includes(id) && isPickable(programme, id));
 }
 
-/** One template per blueprint (A, B), each a full-body session (D-18). */
+export function isFigure(id: string): boolean {
+  return isLadder(id) && getProgression(id).family === 'skill';
+}
+
+/**
+ * The part of a list the predicate keeps, roles included: a main exercise left out takes its
+ * main place with it, so that no accessory is promoted by position (D-41).
+ */
+export function filterList(list: SessionList, keep: (id: string, index: number) => boolean): SessionList {
+  let nonFigures = 0;
+  let mainCount = 0;
+  const exercises = list.exercises.filter((id, index) => {
+    const main = !isFigure(id) && nonFigures++ < list.mainCount;
+    const kept = keep(id, index);
+    if (main && kept) mainCount++;
+    return kept;
+  });
+  return { exercises, mainCount };
+}
+
+/** `mainCount` is only written when it is not the usual one (D-42). */
+function toTemplate(bp: SessionBlueprint, { exercises, mainCount }: SessionList): SessionTemplate {
+  return { id: bp.id, name: bp.name, exercises, ...(mainCount !== MAIN_EXERCISES ? { mainCount } : {}) };
+}
+
+/**
+ * One template per blueprint (A, B). The user's own session when they kept one (D-41), limited to
+ * what is doable today; the recipe otherwise, or when nothing of theirs is doable any more.
+ */
 function buildTemplates(ctx: SelectionContext): SessionTemplate[] {
-  return SESSION_BLUEPRINTS.map((bp) => ({ id: bp.id, name: bp.name, exercises: selectExercises(ctx, bp) }));
+  return SESSION_BLUEPRINTS.map((bp) => {
+    const custom = ctx.customSessions?.[bp.id];
+    if (custom) {
+      const doable = filterList(custom, (id) => isPickable(ctx, id));
+      if (doable.exercises.length > 0) return toTemplate(bp, doable);
+    }
+    return { id: bp.id, name: bp.name, exercises: selectExercises(ctx, bp) };
+  });
 }
 
 /** Templates alternate through the week: A, B, A, B... */
@@ -264,15 +301,14 @@ export function changeEquipment(programme: Programme, equipment: readonly Equipm
 export function prescribe(programme: Programme, templateId: string): Prescription[] {
   const template = programme.templates.find((t) => t.id === templateId);
   if (!template) throw new Error(`Unknown template: ${templateId}`);
-  return prescribeExercises(programme, template.exercises);
+  return prescribeExercises(programme, template.exercises, template.mainCount);
 }
 
 /**
- * Same as `prescribe`, for an explicit list of exercises: today's session once some were
- * replaced (D-31, B2). Exercises keep their template positions, so blocks and supersets hold.
+ * Same as `prescribe`, for an explicit list of exercises: today's session once edited (D-31, D-41).
  */
-export function prescribeExercises(programme: Programme, exerciseIds: readonly string[]): Prescription[] {
-  return layoutSession(programme, exerciseIds).map((laid) => {
+export function prescribeExercises(programme: Programme, exerciseIds: readonly string[], mainCount?: number): Prescription[] {
+  return layoutSession(programme, exerciseIds, mainCount).map((laid) => {
     const id = laid.exerciseId;
     const state = programme.states[id]!;
     const common = {
@@ -314,7 +350,7 @@ export function prescribeExercises(programme: Programme, exerciseIds: readonly s
 export function estimatedMinutes(programme: Programme, templateId: string): number {
   const template = programme.templates.find((t) => t.id === templateId);
   if (!template) throw new Error(`Unknown template: ${templateId}`);
-  return Math.round(estimateSeconds(programme, layoutSession(programme, template.exercises)) / 60);
+  return Math.round(estimateSeconds(programme, layoutSession(programme, template.exercises, template.mainCount)) / 60);
 }
 
 /** Name shown for an exercise of the programme: the current rung of a ladder, or the loaded exercise. */

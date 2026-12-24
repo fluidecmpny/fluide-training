@@ -259,7 +259,33 @@ describe('migration v4 → v5 (D-32)', () => {
   it('copies a v4 save before migrating it', () => {
     const text = JSON.stringify({ ...fullData(), version: 4 });
     const store = memoryStore({ [STORAGE_KEY]: text });
-    expect(load(store).data.version).toBe(5);
+    expect(load(store).data.version).toBe(CURRENT_VERSION);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+});
+
+describe('migration v5 → v6 (D-42)', () => {
+  it('keeps every stored field: a v5 programme simply has no session of its own', () => {
+    const data = fullData();
+    const migrated = migrate({ ...data, version: 5 });
+    expect(migrated).toEqual(data);
+    expect(migrated.programme!.customSessions).toBeUndefined();
+  });
+
+  it('keeps composed sessions and their main count through export and import', () => {
+    const data = fullData();
+    const composed: StoredData = {
+      ...data,
+      programme: { ...data.programme!, customSessions: { A: { exercises: ['push', 'core'], mainCount: 1 } } },
+      activeSession: { date: '2026-12-24', templateId: 'A', cursor: 0, queue: [], values: [[], []], restEndsAt: null, exercises: ['push', 'core'], mainCount: 1 },
+    };
+    expect(importJson(exportJson(composed))).toEqual(composed);
+  });
+
+  it('copies a v5 save before migrating it', () => {
+    const text = JSON.stringify({ ...fullData(), version: 5 });
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    expect(load(store).data.version).toBe(6);
     expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
   });
 });
