@@ -247,3 +247,38 @@
 - **Options** : records, courbes et re-test en une session · records et courbes d'abord, re-test (schéma v6) après l'audit · re-test d'abord
 - **Retenue** : records et courbes d'abord, dans l'onglet Progrès (D-34) : fiche de progrès par exercice (record, courbe, accès à « Comment faire ») et mention « Record ! » en fin de séance. Record d'échelle = meilleure série sur une même variante, la première séance sur une variante n'en est pas un ; record haltères = meilleure série à une charge, plus la charge maximale faite. Ni volume ni tonnage ni score mêlant les variantes. Le re-test (schéma v6, option « Re-test » à côté de A et B) vient après A02.
 - **Écartée nommée** : tout en une session, trop gros, et le changement de schéma passerait avant le regard de l'audit.
+
+## D-36 — Le paragraphe de phase d'ETAT dit l'état, pas l'histoire
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « 1. ok », sur A02 P2
+- **Contexte** : A02 n°5. 591 mots, une phrase datée par session ; l'histoire vit déjà dans PASSATIONS/.
+- **Options** : (a) dix lignes au plus, recalées à chaque clôture · (b) le laisser grandir
+- **Retenue** : (a) : ce qui marche, ce qui n'a pas été vu sur téléphone, ce qui manque au périmètre v1.
+- **Écartée nommée** : (b), qui refait de la carte l'union des passations.
+
+## D-37 — Le script de pilotage headless entre dans le dépôt comme test de fumée
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « 1. ok », sur A02 P3
+- **Contexte** : A02 n°4. Le script a été réécrit cinq fois dans le scratchpad pour vérifier l'interface dans Chrome.
+- **Options** : (a) `scripts/`, sans dépendance (WebSocket de Node 24, protocole natif de Chrome) · (b) continuer à le réécrire · (c) abandonner la vérification headless
+- **Retenue** : (a), `npm run smoke`, lancé à la main, hors du workflow de déploiement. S'il casse à chaque lot sans rien attraper, il se supprime.
+- **Écartée nommée** : (c), le seul contrôle d'interface entre deux essais sur iPhone ; le lancer dans le déploiement, où un test capricieux bloquerait une mise en ligne.
+
+## D-38 — « Circuit final » n'est plus proposé quand l'objectif principal est Force
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « 1. ok », sur A02 P4
+- **Contexte** : le circuit garde les fourchettes de l'objectif principal (D-25). Sous Force : 4 à 8 répétitions, 30 s de repos, ni force ni affinage.
+- **Options** : ne plus le proposer · le garder · lui donner les fourchettes d'Affinage
+- **Retenue** : ne plus le proposer au bilan. Les programmes et sauvegardes qui l'ont déjà restent valides. Précise D-25.
+- **Écartée nommée** : les fourchettes d'Affinage, qui feraient changer la fourchette d'un même exercice d'une séance à l'autre (D-25).
+
+## D-39 — Élargir une liste de valeurs stockées est un changement de schéma
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « 1. ok », sur A02 P6
+- **Contexte** : A02 n°6. D-29 a élargi le matériel stocké sans version, D-32 a refusé la même voie pour un champ. La v6 arrive.
+- **Options** : toute nouvelle valeur stockée = version · seulement les champs nouveaux
+- **Retenue** : toute nouvelle valeur stockée = version, au besoin avec une migration d'identité : une ancienne version de l'app refuse alors une sauvegarde qu'elle ne saurait pas lire. D-29 reste en l'état. Un export est demandé à fluideadmin avant le push de la v6.
+- **Écartée nommée** : la lecture de D-29, qui laisse passer des valeurs inconnues à l'import.
+
+## D-40 — L'onglet « Exercices » de D-13 s'appelle « Progrès »
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « 1. ok », sur A02 P6
+- **Contexte** : A02 n°10. D-34 a renommé l'onglet sans citer D-13.
+- **Options** : le noter · laisser l'écart
+- **Retenue** : la barre est Accueil · Progrès · Réglages. Précise D-13, dont le reste tient.
+- **Écartée nommée** : laisser l'écart, qui ferait relever le même point au prochain audit.

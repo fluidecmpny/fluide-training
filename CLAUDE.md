@@ -44,10 +44,12 @@ src/
     session/     # rest timer, in-session state, session finish
     platform.ts  # local date, iOS detection, wake lock, beep (browser APIs, with fallbacks)
     theme.ts     # palette choice applied to the page (D-14)
+    backup.ts    # export / import flow seen from the UI (D-22)
     app.svelte.ts # reactive app state, saved after every change
   screens/       # Svelte screens (bilan, programme, séance, suivi, réglages)
   components/    # reusable UI pieces
 public/          # manifest, icons
+scripts/         # smoke.mjs: drives the app in headless Chrome, by hand (D-37)
 ```
 
 Les tests sont colocalisés (`*.test.ts`) à côté du code testé.
@@ -60,7 +62,7 @@ Les tests sont colocalisés (`*.test.ts`) à côté du code testé.
 - **Le catalogue, c'est de la donnée** : ajouter un exercice ou un barreau ne doit pas
   demander de modifier le moteur.
 - **Le schéma de données est versionné** : toute modification du format stocké = incrément de
-  version + migration + test. Changer le schéma demande l'accord de fluideadmin (contrat global),
+  version + migration + test, y compris une nouvelle valeur dans une liste existante (D-39). Changer le schéma demande l'accord de fluideadmin (contrat global),
   parce que les utilisateurs ont des années d'historique sur leur téléphone.
 - **Mode séance** : cibles tactiles ≥ 48 px, texte principal lisible à 1 m, aucune saisie
   clavier obligatoire pendant la séance.
@@ -83,6 +85,7 @@ npm run dev       # local dev server
 npm run build     # production build
 npm run test      # vitest
 npm run check     # svelte-check + tsc
+npm run smoke     # full path in headless Chrome, not run by the deploy (D-37)
 ```
 
 ## Déploiement
