@@ -63,7 +63,7 @@ Quatre lots, dans cet ordre, sur les retours d'un testeur :
 
 1. Fiches « Comment faire » plus complètes pour chaque exercice (D-28)
 2. Matériel modifiable à tout moment et catalogue étendu (D-06, D-23)
-3. Composition des séances : fil guidé ou choix libre ; écran de séance
+3. Composition des séances : séance proposée, modifiable pour le jour ou pour de bon (D-41) ; écran de séance
 4. Jeu : avatar et campagne solo (D-26), règles écrites avant le code
 
 ## Hors périmètre v1

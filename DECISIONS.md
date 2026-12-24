@@ -282,3 +282,24 @@
 - **Options** : le noter · laisser l'écart
 - **Retenue** : la barre est Accueil · Progrès · Réglages. Précise D-13, dont le reste tient.
 - **Écartée nommée** : laisser l'écart, qui ferait relever le même point au prochain audit.
+
+## D-41 — Composer sa séance à partir de la séance proposée
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « ok tu peux dérouler! », sur le plan S14
+- **Contexte** : beaucoup de cases de recette n'ont qu'un choix, donc rien à proposer en échange ; fluideadmin refait souvent le même remplacement (échéance de B3, D-31).
+- **Options** : (a) agrandir « Modifier » : remplacer, ajouter, retirer, pour le jour ou pour de bon, sur A et B · (b) écran de composition à partir d'une page blanche · (c) B3 seul, garder un remplacement de la même case
+- **Retenue** : (a). Le moteur garde les séries, les repos, la progression et la durée ; il prévient (durée dépassée, famille absente de A et B) sans bloquer. Un bilan refait repart des séances proposées. Ferme B3 et revient en partie sur le refus de B4 (D-31). Ajout permanent à l'Accueil : la seule mention « modifiée » (D-34).
+- **Écartée nommée** : (b), qui perd l'équilibre de départ ; (c), qui laisse les cases à choix unique sans remplaçant. Hors lot : séance C, ordre des exercices, choix des séries.
+
+## D-42 — Schéma v6 : séances gardées et nombre d'exercices principaux
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « ok tu peux dérouler! », sur le plan S14
+- **Contexte** : le moteur reconstruit A et B à chaque mise à jour, barreau monté ou changement de matériel, et déduit les principaux de leur position (les trois premiers hors figures).
+- **Options** : (a) `Programme.customSessions` à part, plus `mainCount` facultatif sur la séance et la séance en cours · (b) écrire dans `templates` avec un drapeau · (c) un rôle par exercice
+- **Retenue** : (a), trois champs facultatifs, migration d'identité ; `mainCount` absent = 3. La version de l'utilisateur est relue à chaque reconstruction.
+- **Écartée nommée** : (b), où un exercice masqué faute de matériel serait perdu ; (c), plus lourd pour la même information, les principaux étant toujours en tête.
+
+## D-43 — La composition passe avant le re-test, qui prend le schéma v7
+- **Date** : 2026-12-24 · **Statut** : validée fluideadmin (24/12) — « ok pour les deux »
+- **Contexte** : D-35 plaçait le re-test (v6) juste après A02.
+- **Options** : composition d'abord · re-test d'abord
+- **Retenue** : composition d'abord : le re-test doit porter sur les exercices réellement faits. Précise D-35, dont le reste tient.
+- **Écartée nommée** : re-test d'abord, à reprendre ensuite pour les séances composées.
