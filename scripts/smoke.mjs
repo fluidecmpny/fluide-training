@@ -130,6 +130,55 @@ async function scenario(page) {
   await see('Séance enregistrée');
   await click('Retour au programme');
   await see('1 / 3 séances');
+
+  step('re-test from the settings: health question, skip, reload during the rest, results (D-45)');
+  await hidden('Re-test');
+  await click('Réglages');
+  await click('Refaire mes tests');
+  await click('Oui');
+  await see('Pas de test maximal');
+  await page.shot('retest-health');
+  await click("Revenir à l'accueil");
+  await click('Réglages');
+  await click('Refaire mes tests');
+  await click('Non, rien de tout ça');
+  await page.shot('retest-warmup');
+  await click('Je suis chaud');
+  await page.shot('retest-test');
+  await click('Valider mon maximum');
+  await see('Passer le repos');
+  await page.reload();
+  await click('Passer le repos');
+  await click('Passer ce test');
+  await see('Test 3/');
+  await click('⋯');
+  await click('Terminer maintenant');
+  await click('Voir mes résultats');
+  await see('Tes résultats');
+  await page.shot('retest-results');
+  await click('Retour au programme');
+  await see('2 / 3 séances');
+  await click('Progrès');
+  // The figure kept above is tested first: it is the max just entered.
+  await click('L-sit');
+  await see('Dernier test max');
+  await page.shot('progress-sheet');
+  await click('Fermer');
+
+  step('re-test offered next to A and B once six weeks have passed');
+  await page.evaluate(`(() => {
+    const data = JSON.parse(localStorage.getItem('fluide:data'));
+    data.programme.lastAssessedAt = '2026-01-01';
+    localStorage.setItem('fluide:data', JSON.stringify(data));
+  })()`);
+  await page.reload();
+  await see('Commencer la séance');
+  await click('Re-test');
+  await page.shot('home-retest');
+  await click('Commencer le re-test');
+  await see('Avant de commencer');
+  await click('Pas maintenant');
+  await see('Prochaine séance');
 }
 
 if (!CHROME) {
