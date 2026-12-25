@@ -1,9 +1,10 @@
-// Periodic re-test: recalibrates the tested ladders against fresh max tests.
+// Periodic re-test: recalibrates the tested ladders against fresh max tests (D-44, D-45).
 
-import { refreshTemplates } from './generate';
+import { getProgression, getStep, isLadder } from './catalogQueries';
+import { refreshTemplates, testOptions } from './generate';
 import { placeFromTest } from './placement';
-import { RETEST_EVERY_WEEKS } from './rules';
-import type { IsoDate, Programme, TestResult } from './types';
+import { rangeFor, RETEST_EVERY_WEEKS } from './rules';
+import type { Assessment, ExerciseState, Family, IsoDate, Metric, Programme, RetestRecord, TestResult } from './types';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -24,20 +25,114 @@ export function isRetestDue(programme: Programme, today: IsoDate): boolean {
   return daysBetween(programme.lastAssessedAt, today) >= RETEST_EVERY_WEEKS * 7;
 }
 
+/** One max test to do: the current rung of a trained ladder. */
+export interface RetestTest {
+  progressionId: string;
+  ladderName: string;
+  stepId: string;
+  name: string;
+  cue: string;
+  metric: Metric;
+  perSide: boolean;
+  /** Current target per set. */
+  target: number;
+}
+
+const MAIN_FAMILIES: readonly Family[] = ['push', 'pull', 'legs', 'core'];
+
 /**
- * Re-places every tested ladder (same rules as the bilan, same conservative mode).
+ * What to test (D-45), read from the sessions really done (composed ones included): the figures
+ * trained, first while fresh, then one ladder per family. The bilan's ladder if it is still
+ * trained, otherwise the family's first one in the templates. A family trained with dumbbells
+ * only has no test.
+ */
+export function retestTests(programme: Programme): RetestTest[] {
+  const trained = [...new Set(programme.templates.flatMap((t) => t.exercises))].filter(isLadder);
+  const familyOf = (id: string) => getProgression(id).family;
+  const bilan = testOptions(programme.goal, programme.equipment, programme.secondaryGoal).map((o) => o.progressionId);
+  const main = MAIN_FAMILIES.flatMap((family) => {
+    const candidates = trained.filter((id) => familyOf(id) === family);
+    const id = candidates.find((c) => bilan.includes(c)) ?? candidates[0];
+    return id === undefined ? [] : [id];
+  });
+  return [...trained.filter((id) => familyOf(id) === 'skill'), ...main].map((id) => {
+    const progression = getProgression(id);
+    const state = programme.states[id];
+    if (!state) throw new Error(`Missing state for ${id}`);
+    const step = getStep(progression, state.stepIndex);
+    return {
+      progressionId: id,
+      ladderName: progression.name,
+      stepId: step.id,
+      name: step.name,
+      cue: step.cue,
+      metric: step.metric,
+      perSide: step.perSide ?? false,
+      target: state.target,
+    };
+  });
+}
+
+/**
+ * New level after a max on the CURRENT rung (D-44). Unlike the bilan, the starting point is known:
+ * - max ≥ target: the target never goes down; a max high enough for the bilan to go one rung up
+ *   does so here too, except in conservative mode (top of the range instead);
+ * - max < target: a real drop, placed like at the bilan. The conservative penalty is left out:
+ *   it was applied once at the bilan, and would cost one rung at every re-test.
+ */
+function recalibrate(state: ExerciseState, test: TestResult, programme: Programme): ExerciseState {
+  const placed = placeFromTest(test, { goal: programme.goal, equipment: programme.equipment, conservative: false });
+  if (test.max < state.target) return placed;
+  if (placed.stepIndex > state.stepIndex) {
+    if (!programme.conservative) return placed;
+    const progression = getProgression(state.exerciseId);
+    const top = rangeFor(programme.goal, progression.family, getStep(progression, state.stepIndex).metric)[1];
+    return { ...state, target: Math.max(state.target, top), misses: 0 };
+  }
+  // Target below the range and met, but still a max under the range: no rung lost on a good test.
+  if (placed.stepIndex < state.stepIndex) return { ...state, misses: 0 };
+  return { ...state, target: Math.max(state.target, placed.target), misses: 0 };
+}
+
+/**
+ * Recalibrates every tested ladder. Tests are done on the current rung (see retestTests).
  * Untested exercises keep their progress. Dumbbell exercises are never re-tested.
  */
 export function applyRetest(programme: Programme, tests: readonly TestResult[], date: IsoDate): Programme {
   toUtcMs(date);
   const states = { ...programme.states };
   for (const test of tests) {
-    if (!states[test.progressionId]) throw new Error(`Exercise ${test.progressionId} is not part of this programme`);
-    states[test.progressionId] = placeFromTest(test, {
-      goal: programme.goal,
-      equipment: programme.equipment,
-      conservative: programme.conservative,
-    });
+    const state = states[test.progressionId];
+    if (!state) throw new Error(`Exercise ${test.progressionId} is not part of this programme`);
+    if (getStep(getProgression(test.progressionId), state.stepIndex).id !== test.stepId) {
+      throw new Error(`${test.stepId} is not the current rung of ${test.progressionId}`);
+    }
+    if (!Number.isFinite(test.max) || test.max < 0) throw new Error('A max must be finite and non-negative');
+    states[test.progressionId] = recalibrate(state, test, programme);
   }
   return refreshTemplates({ ...programme, states, lastAssessedAt: date });
+}
+
+/** One past max test, from the bilan or from a re-test. */
+export interface MaxTest {
+  date: IsoDate;
+  stepId: string;
+  name: string;
+  metric: Metric;
+  max: number;
+}
+
+/** Max tests of one ladder, oldest first: the current bilan's, then the re-tests'. */
+export function maxTests(assessment: Assessment | null, retests: readonly RetestRecord[], progressionId: string): MaxTest[] {
+  const atBilan = (assessment?.tests ?? []).flatMap((t): MaxTest[] => {
+    if (t.progressionId !== progressionId) return [];
+    const step = getProgression(progressionId).steps.find((s) => s.id === t.stepId);
+    return step ? [{ date: assessment!.date, stepId: step.id, name: step.name, metric: step.metric, max: t.max }] : [];
+  });
+  const atRetests = retests.flatMap((r) =>
+    r.results
+      .filter((x) => x.progressionId === progressionId)
+      .map(({ stepId, name, metric, max }): MaxTest => ({ date: r.date, stepId, name, metric, max })),
+  );
+  return [...atBilan, ...atRetests].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

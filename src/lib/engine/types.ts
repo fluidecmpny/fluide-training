@@ -162,6 +162,34 @@ export interface TestResult {
   max: number;
 }
 
+// ---------------------------------------------------------------------------
+// Re-test (D-44 to D-46)
+// ---------------------------------------------------------------------------
+
+/** Where an exercise stands: its rung and its target per set. */
+export interface RetestLevel {
+  stepId: string;
+  target: number;
+}
+
+/** One max test done at a re-test, and what it changed. */
+export interface RetestResult {
+  progressionId: string;
+  /** Rung tested, with its name and metric as they were that day. */
+  stepId: string;
+  name: string;
+  metric: Metric;
+  max: number;
+  before: RetestLevel;
+  after: RetestLevel;
+}
+
+/** A finished re-test, kept apart from the session history (D-46). */
+export interface RetestRecord {
+  date: IsoDate;
+  results: RetestResult[];
+}
+
 export interface Assessment {
   date: IsoDate;
   /** Main goal (D-20). */

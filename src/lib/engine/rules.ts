@@ -102,6 +102,9 @@ export const START_LOAD_SHARE = 0.4;
 /** Weeks between two re-tests. */
 export const RETEST_EVERY_WEEKS = 6;
 
+/** Rest between two max tests, in seconds: top of the « 2 à 3 minutes » advised at the bilan. */
+export const RETEST_REST_SECONDS = 180;
+
 /**
  * Max exercises per session, by available time.
  * TODO: unused since D-18 (the session is now filled by estimated duration); remove with fluideadmin's approval.

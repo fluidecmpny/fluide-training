@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { applyResult } from './progress';
 import { addToSession, filterList, hiddenExercises, keepSession, missingFamilies, resetSession, sessionChoices, templateList } from './compose';
 import { changeEquipment, estimatedMinutes, generateProgramme, prescribe, prescribeExercises, refreshTemplates, syncProgramme } from './generate';
-import { applyRetest } from './retest';
+import { applyRetest, retestTests } from './retest';
 import { assessment } from './testFixtures';
 import type { Assessment, Programme, SessionList } from './types';
 
@@ -108,7 +108,9 @@ describe('a kept session survives', () => {
 
   it('an app update, a re-test and a rung going up', () => {
     expect(syncProgramme(kept)).toEqual(kept);
-    expect(ids(applyRetest(kept, [{ progressionId: 'legs', stepId: 'lunge', max: 12 }], '2026-12-24'))).toEqual(list.exercises);
+    const tests = retestTests(kept).map(({ progressionId, stepId }) => ({ progressionId, stepId, max: 60 }));
+    expect(tests.length).toBeGreaterThan(0);
+    expect(ids(applyRetest(kept, tests, '2026-12-24'))).toEqual(list.exercises);
     const legs = kept.states.legs!;
     const ready = { ...kept, states: { ...kept.states, legs: { ...legs, target: 12 } } };
     const up = applyResult(ready, 'legs', [12, 12, 12], 3);

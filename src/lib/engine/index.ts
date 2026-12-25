@@ -33,7 +33,7 @@ export { cooldownFor, warmupFor } from './warmup';
 export { removeFromDay } from './layout';
 export { exerciseGuide, howTo } from './catalogQueries';
 export { applyResult, type ProgressOutcome } from './progress';
-export { applyRetest, isRetestDue, daysBetween } from './retest';
+export { applyRetest, daysBetween, isRetestDue, maxTests, retestTests, type MaxTest, type RetestTest } from './retest';
 export {
   exerciseRecords,
   newRecords,
@@ -44,7 +44,7 @@ export {
   type RecordedSession,
   type VariantRecord,
 } from './records';
-export { EFFORT_CUE, GOAL_PARAMS, goalsLabel, rangeFor, SECONDARY_GOAL_LABELS, secondaryGoalsFor, type GoalParams } from './rules';
+export { EFFORT_CUE, GOAL_PARAMS, goalsLabel, rangeFor, RETEST_REST_SECONDS, SECONDARY_GOAL_LABELS, secondaryGoalsFor, type GoalParams } from './rules';
 export {
   weekSummary,
   monthCalendar,
