@@ -137,14 +137,28 @@ async function scenario(page) {
   await click('Refaire mes tests');
   await click('Oui');
   await see('Pas de test maximal');
+  await click('Refaire le bilan');
+  await see('Oui, refaire le bilan');
   await page.shot('retest-health');
+  await click('Annuler');
   await click("Revenir à l'accueil");
   await click('Réglages');
   await click('Refaire mes tests');
+  await see('5 tests, environ');
   await click('Non, rien de tout ça');
   await page.shot('retest-warmup');
   await click('Je suis chaud');
   await page.shot('retest-test');
+  const canSave = () => page.evaluate(`![...document.querySelectorAll('button')].find((b) => b.textContent.includes('Valider mon maximum')).disabled`);
+  if (await canSave()) throw new Error('A max can be saved before anything is entered');
+  await click('Lancer le chrono');
+  await see('En place');
+  await see('Stop · 2 s');
+  await click('Stop');
+  await until('hold saved in the value', canSave);
+  // 2 s from the stopwatch, corrected by hand up to the target.
+  await click('+');
+  await click('+');
   await click('Valider mon maximum');
   await see('Passer le repos');
   await page.reload();
@@ -219,7 +233,8 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
   const evaluate = async (expression) => {
-    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true });
+    // userGesture: Chrome refuses vibration and sound to a page nobody has tapped.
+    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true, userGesture: true });
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
     return result.value;
   };

@@ -4,7 +4,7 @@
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from '../components/HowToSheet.svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { cooldownFor, exerciseGuide, retestTests, warmupFor } from '../lib/engine';
+  import { cooldownFor, exerciseGuide, retestMinutes, retestTests, warmupFor } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { restRemaining } from '../lib/session/flow';
   import { isRetestFinished } from '../lib/session/retest';
@@ -43,33 +43,47 @@
     wasResting = rest > 0;
   });
 
-  // Starts from the working target: the max is expected above it.
+  // Starts empty, never from the target: a prefilled number would be saved as a max by a mere tap.
   let value = $state(0);
   $effect(() => {
     void index;
-    value = test?.target ?? 0;
+    value = 0;
   });
 
-  // Stopwatch for holds. No beep at the target here: a max goes on past it.
-  let holdStartedAt = $state<number | null>(null);
-  const holdElapsed = $derived(holdStartedAt === null ? 0 : Math.max(0, Math.floor((now - holdStartedAt) / 1000)));
+  // Stopwatch for holds, after a countdown to get into position; the beep marks the start.
+  // No beep at the target here: a max goes on past it.
+  const HOLD_COUNTDOWN_SECONDS = 5;
+  /** When the hold starts (in the future during the countdown). */
+  let holdStartsAt = $state<number | null>(null);
+  const holdCountdown = $derived(holdStartsAt === null ? 0 : Math.max(0, Math.ceil((holdStartsAt - now) / 1000)));
+  const holdElapsed = $derived(holdStartsAt === null ? 0 : Math.max(0, Math.floor((now - holdStartsAt) / 1000)));
+  let wasCounting = false;
+  $effect(() => {
+    if (wasCounting && holdCountdown === 0 && holdStartsAt !== null) signalRestOver();
+    wasCounting = holdCountdown > 0;
+  });
   function toggleHold() {
-    if (holdStartedAt === null) {
-      holdStartedAt = Date.now();
+    unlockAudio();
+    now = Date.now();
+    if (holdStartsAt === null) {
+      holdStartsAt = now + HOLD_COUNTDOWN_SECONDS * 1000;
     } else {
-      value = Math.floor((Date.now() - holdStartedAt) / 1000);
-      holdStartedAt = null;
+      // Stopped during the countdown: cancelled, the value entered so far stays.
+      if (now >= holdStartsAt) value = Math.floor((now - holdStartsAt) / 1000);
+      holdStartsAt = null;
     }
   }
 
   function log(max: number | null) {
     unlockAudio();
-    holdStartedAt = null;
+    holdStartsAt = null;
     app.logMax(max, Date.now());
   }
 
   let menuOpen = $state(false);
   let confirmDiscard = $state(false);
+  // Same second tap as in the settings: a new bilan replaces the programme.
+  let confirmBilan = $state(false);
   function closeMenu() {
     menuOpen = false;
     confirmDiscard = false;
@@ -102,6 +116,7 @@
       <h1 class="name">Avant de commencer</h1>
       <p>Depuis ton dernier bilan, as-tu eu une douleur, une blessure, un malaise ou un changement de santé ?</p>
       <p class="muted">Un test au maximum demande plus qu'une séance normale.</p>
+      <p class="muted">{infos.length} test{infos.length > 1 ? 's' : ''}, environ {retestMinutes(infos)} min avec l'échauffement et les repos.</p>
     </div>
     <button class="btn btn-primary big" onclick={() => (health = 'ok')}>Non, rien de tout ça</button>
     <button class="btn big" onclick={() => (health = 'stop')}>Oui</button>
@@ -112,13 +127,16 @@
       <h1 class="name">Pas de test maximal aujourd'hui</h1>
       <p>Demande d'abord l'avis d'un professionnel de santé (médecin, kinésithérapeute). fluide.training n'est pas un dispositif médical.</p>
       <p>Refaire le bilan adapte ton programme à ta situation.</p>
-      <p class="muted small">
-        Il remplace ton programme actuel. Ton historique est conservé.{#if programme?.customSessions}{' '}Tes séances modifiées reviennent à la version proposée.{/if}
-      </p>
     </div>
-    <button class="btn btn-primary" onclick={() => app.discardRetest()}>Revenir à l'accueil</button>
-    <button class="btn" onclick={() => app.restartAssessment()}>Refaire le bilan</button>
-    <button class="btn btn-ghost" onclick={() => (health = 'ask')}>Changer ma réponse</button>
+    {#if confirmBilan}
+      <p>Refaire le bilan remplace ton programme actuel. Ton historique est conservé.{#if programme?.customSessions}{' '}Tes séances modifiées reviennent à la version proposée.{/if}</p>
+      <button class="btn btn-danger" onclick={() => app.restartAssessment()}>Oui, refaire le bilan</button>
+      <button class="btn btn-ghost" onclick={() => (confirmBilan = false)}>Annuler</button>
+    {:else}
+      <button class="btn btn-primary" onclick={() => app.discardRetest()}>Revenir à l'accueil</button>
+      <button class="btn" onclick={() => (confirmBilan = true)}>Refaire le bilan</button>
+      <button class="btn btn-ghost" onclick={() => (health = 'ask')}>Changer ma réponse</button>
+    {/if}
   {:else}
     <header class="top">
       <div class="bar" aria-label="Progression du re-test">
@@ -194,10 +212,10 @@
         {#if guide}<button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>{/if}
       </div>
       {#if test.metric === 'seconds'}
-        <button class="btn hold" onclick={toggleHold}>{holdStartedAt === null ? 'Lancer le chrono' : `Stop · ${holdElapsed} s`}</button>
+        <button class="btn hold" onclick={toggleHold}>{holdStartsAt === null ? 'Lancer le chrono' : holdCountdown > 0 ? `En place… ${holdCountdown}` : `Stop · ${holdElapsed} s`}</button>
       {/if}
       <Stepper bind:value step={test.metric === 'seconds' ? 5 : 1} unit={test.metric === 'seconds' ? 's' : 'reps'} size="large" label="Maximum" />
-      <button class="btn btn-primary big" onclick={() => log(value)}>Valider mon maximum</button>
+      <button class="btn btn-primary big" disabled={value === 0 || holdStartsAt !== null} onclick={() => log(value)}>Valider mon maximum</button>
       <button class="btn btn-ghost" onclick={() => log(null)}>Passer ce test</button>
     {/if}
   {/if}

@@ -15,6 +15,7 @@
     nextTemplateId,
     prescribeExercises,
     removeFromDay,
+    retestMinutes,
     retestTests,
     sessionChoices,
     templateList,
@@ -242,7 +243,7 @@
     {#if showRetest}
       <p class="small rest">
         Ton dernier test a plus de 6 semaines. Refais une série au maximum sur chaque mouvement pour ajuster ton programme. Il compte comme
-        une séance.
+        une séance. Environ {retestMinutes(tests)} min, échauffement et repos compris.
       </p>
       <ol class="exercises">
         {#each tests as t (t.progressionId)}

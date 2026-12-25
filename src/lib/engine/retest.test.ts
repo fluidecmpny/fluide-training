@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateProgramme } from './generate';
 import { keepSession } from './compose';
-import { applyRetest, daysBetween, isRetestDue, maxTests, retestTests } from './retest';
+import { applyRetest, daysBetween, isRetestDue, maxTests, retestMinutes, retestTests } from './retest';
 import { assessment } from './testFixtures';
 import type { Assessment, Programme } from './types';
 
@@ -149,6 +149,19 @@ describe('retestTests (D-45)', () => {
     const p = make({ goal: 'skills', equipment: ['pullup_bar'], sessionMinutes: 60 });
     const tests = retestTests(p).map(({ progressionId, stepId }) => ({ progressionId, stepId, max: 10 }));
     expect(() => applyRetest(p, tests, '2027-01-16')).not.toThrow();
+  });
+});
+
+describe('retestMinutes', () => {
+  const test = { progressionId: 'push', ladderName: 'Pompes', stepId: 'pushup', name: 'Pompes', cue: '', metric: 'reps' as const, perSide: false, target: 10 };
+
+  it('counts warm-up, tests, rests between them and cool-down', () => {
+    // 360 + 180 around; 15 + 20 reps × 3 s per test; 180 s between two tests.
+    expect(retestMinutes([test])).toBe(10); // 615 s
+    expect(retestMinutes([test, test])).toBe(15); // 870 s
+    expect(retestMinutes([{ ...test, perSide: true }])).toBe(11); // 675 s
+    expect(retestMinutes([{ ...test, metric: 'seconds', target: 60 }])).toBe(11); // 675 s
+    expect(retestMinutes([])).toBe(0);
   });
 });
 

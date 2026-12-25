@@ -3,7 +3,16 @@
 import { getProgression, getStep, isLadder } from './catalogQueries';
 import { refreshTemplates, testOptions } from './generate';
 import { placeFromTest } from './placement';
-import { rangeFor, RETEST_EVERY_WEEKS } from './rules';
+import {
+  COOLDOWN_SECONDS,
+  rangeFor,
+  RETEST_EVERY_WEEKS,
+  RETEST_MAX_OVER_TARGET,
+  RETEST_REST_SECONDS,
+  SECONDS_PER_REP,
+  SETUP_SECONDS,
+  WARMUP_SECONDS,
+} from './rules';
 import type { Assessment, ExerciseState, Family, IsoDate, Metric, Programme, RetestRecord, TestResult } from './types';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -71,6 +80,16 @@ export function retestTests(programme: Programme): RetestTest[] {
       target: state.target,
     };
   });
+}
+
+/** Estimated minutes of a whole re-test, warm-up, rests and cool-down included. 0 = nothing to test. */
+export function retestMinutes(tests: readonly RetestTest[]): number {
+  if (tests.length === 0) return 0;
+  const work = tests.reduce((sum, t) => {
+    const once = t.target * RETEST_MAX_OVER_TARGET * (t.metric === 'reps' ? SECONDS_PER_REP : 1);
+    return sum + SETUP_SECONDS + (t.perSide ? 2 * once : once);
+  }, 0);
+  return Math.round((WARMUP_SECONDS + work + (tests.length - 1) * RETEST_REST_SECONDS + COOLDOWN_SECONDS) / 60);
 }
 
 /**
