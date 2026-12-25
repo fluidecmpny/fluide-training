@@ -338,3 +338,10 @@
 - **Options** : assumer des séances courtes · réserver 5 et 6 séances au matériel · remplir avec du gainage · enrichir le catalogue d'abord
 - **Retenue** : enrichir d'abord le haut du corps sans matériel, fiches comprises. D-47 tient et attend ; ses recettes sont sur la branche locale `rythme-seances`.
 - **Écartée nommée** : assumer des séances courtes, recommandé par Claude ; le remplissage par du gainage, sans gain pour le haut du corps.
+
+## D-49 — Haut du corps sans matériel : trois échelles, cases en fin de A et B, schéma v8
+- **Date** : 2026-12-25 · **Statut** : validée fluideadmin (25/12) — « ok plan validé », sur le plan catalogue S16
+- **Contexte** : D-48. Sans matériel, le haut du corps n'a que les pompes, un tirage et les pompes piquées une fois débloquées.
+- **Options** : dos au sol, triceps, touches d'épaules · dips sur chaise · tirage à la serviette dans une porte
+- **Retenue** : les trois premières, quatre barreaux chacune ; cases en fin de A et B, remplies s'il reste du temps ; schéma v8 en migration d'identité (D-39), le rythme (D-47) prendra la v9. Ordre des barreaux non sourcé, à relire par un coach.
+- **Écartée nommée** : dips sur chaise (épaule en position contraignante) ; serviette dans une porte (risque de chute).

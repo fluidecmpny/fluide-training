@@ -264,6 +264,41 @@ export const PROGRESSIONS: Progression[] = [
       { id: 'rope_double_under', name: 'Double sauts à la corde', metric: 'seconds', cue: 'Deux tours de corde par saut, saut un peu plus haut. Repos dès que ça casse.' },
     ],
   },
+  // --- Added in S16 (D-49): upper body without equipment ------------------------
+  // Without a bar the floor mostly trains the rear shoulders and upper back, far less the lats.
+  {
+    id: 'back_floor',
+    family: 'pull',
+    name: 'Dos au sol',
+    steps: [
+      { id: 'floor_elbow_press', name: 'Appui des coudes au sol', metric: 'reps', cue: 'Sur le dos, enfoncer les coudes pour décoller le haut du dos, tenir 2 s.' },
+      { id: 'prone_w_raise', name: 'W au sol', metric: 'reps', cue: 'Sur le ventre, bras en W, décoller les bras en serrant les omoplates, tenir 2 s.' },
+      { id: 'reverse_snow_angel', name: 'Ange inversé', metric: 'reps', cue: 'Sur le ventre, bras tendus, du dessus de la tête jusqu’aux hanches sans toucher le sol.' },
+      { id: 'sliding_floor_pull', name: 'Tirage glissé au sol', metric: 'reps', cue: 'Sur le ventre, sol lisse, avant-bras fixes : tirer le corps vers l’avant.' },
+    ],
+  },
+  {
+    id: 'triceps_bodyweight',
+    family: 'push',
+    name: 'Triceps au poids du corps',
+    steps: [
+      { id: 'wall_triceps_extension', name: 'Extensions triceps au mur', metric: 'reps', cue: 'Avant-bras vers le mur, puis tendre les bras. Corps aligné.' },
+      { id: 'table_triceps_extension', name: 'Extensions triceps sur table', metric: 'reps', cue: 'Mains sur le bord d’une table stable, coudes serrés, tendre les bras.' },
+      { id: 'knee_triceps_extension', name: 'Extensions triceps au sol, sur les genoux', metric: 'reps', cue: 'Des avant-bras posés aux bras tendus, coudes serrés.' },
+      { id: 'floor_triceps_extension', name: 'Extensions triceps au sol', metric: 'reps', cue: 'Depuis la planche sur les avant-bras, tendre les deux bras ensemble.' },
+    ],
+  },
+  {
+    id: 'shoulder_taps',
+    family: 'push',
+    name: 'Touches d’épaules',
+    steps: [
+      { id: 'bear_shoulder_tap', name: 'Touches d’épaules à quatre pattes', metric: 'reps', perSide: true, cue: 'Reps par côté. Genoux décollés de quelques centimètres, bassin immobile.' },
+      { id: 'plank_shoulder_tap', name: 'Touches d’épaules en planche', metric: 'reps', perSide: true, cue: 'Reps par côté. Bras tendus, pieds écartés, bassin immobile.' },
+      { id: 'elevated_shoulder_tap', name: 'Touches d’épaules pieds surélevés', metric: 'reps', perSide: true, cue: 'Reps par côté. Pieds sur une chaise stable, corps aligné.' },
+      { id: 'wall_shoulder_tap', name: 'Touches d’épaules face au mur', metric: 'reps', perSide: true, cue: 'Reps par côté. En équilibre ventre au mur, transférer le poids lentement.' },
+    ],
+  },
 ];
 
 export const LOADED_EXERCISES: LoadedExercise[] = [

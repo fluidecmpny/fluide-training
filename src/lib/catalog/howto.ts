@@ -1189,6 +1189,141 @@ export const HOW_TO: Record<string, HowTo> = {
     safety: 'Très exigeant pour les mollets : commence par des séries courtes. Une douleur au talon ou au tibia arrête la séance de corde.',
   },
 
+  // --- Upper body without equipment (D-49) -------------------------------------------
+  // Dos au sol
+  floor_elbow_press: {
+    setup: 'Allongé sur le dos, genoux pliés, pieds à plat. Coudes au sol, un peu écartés du corps, pliés à 90°, mains vers le plafond.',
+    steps: [
+      'Enfonce les coudes dans le sol en serrant les omoplates.',
+      'Décolle le haut du dos de quelques centimètres, bassin posé.',
+      'Tiens 2 secondes, puis redescends doucement.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Monter en faisant un crunch : ce sont les coudes qui poussent, pas les abdos.', 'Tirer la tête vers l’avant.'],
+  },
+  prone_w_raise: {
+    setup: 'Allongé sur le ventre, front près du sol. Bras écartés, coudes pliés et ramenés vers les côtes : bras et buste dessinent un W.',
+    steps: [
+      'Rapproche les omoplates, puis décolle ensemble les mains et les coudes.',
+      'Tiens 2 secondes en haut, nuque longue.',
+      'Repose les bras en contrôle.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Relever la tête et cambrer le bas du dos pour monter plus haut.', 'Hausser les épaules vers les oreilles.'],
+  },
+  reverse_snow_angel: {
+    setup: 'Allongé sur le ventre, front près du sol, bras tendus au-dessus de la tête, mains décollées.',
+    steps: [
+      'Fais glisser les bras dans l’air, en arc de cercle, jusqu’aux hanches.',
+      'Serre les omoplates en fin de mouvement.',
+      'Reviens au-dessus de la tête par le même chemin, sans poser les mains.',
+    ],
+    breathing: 'Souffle en ramenant les bras aux hanches, inspire en revenant.',
+    mistakes: ['Aller vite pour s’aider de l’élan.', 'Bas du dos très cambré.', 'Plier les coudes pour raccourcir le mouvement.'],
+    safety: 'Si une épaule pince bras au-dessus de la tête, réduis l’arc à la zone sans douleur.',
+  },
+  sliding_floor_pull: {
+    setup: 'Sur un sol lisse, allongé sur le ventre, une serviette sous le bassin et les cuisses. Bras devant toi, avant-bras et paumes à plat.',
+    steps: [
+      'Appuie les avant-bras dans le sol : ils ne bougent plus.',
+      'Tire ton corps vers l’avant jusqu’à amener les épaules près des coudes.',
+      'Repousse le sol pour revenir bras allongés, en contrôle.',
+    ],
+    breathing: 'Souffle en tirant, inspire en revenant.',
+    mistakes: ['Pousser avec les pieds.', 'Laisser glisser les mains au lieu de tirer le corps.', 'Hausser les épaules.'],
+    safety: 'Carrelage ou parquet propre, sans écharde ni joint saillant. Range la serviette ensuite : elle fait glisser.',
+  },
+
+  // Triceps au poids du corps
+  wall_triceps_extension: {
+    setup: 'Debout face à un mur, à un grand pas. Mains à plat sur le mur, un peu sous la hauteur des épaules, largeur d’épaules.',
+    steps: [
+      'Gaine le corps, des talons à la tête.',
+      'Plie les coudes vers le bas pour approcher les avant-bras du mur.',
+      'Pousse dans les paumes pour tendre les bras.',
+    ],
+    breathing: 'Inspire en pliant, souffle en poussant.',
+    mistakes: ['Coudes qui s’écartent sur les côtés.', 'Fesses en arrière.'],
+    safety: 'Chaussures ou pieds nus, jamais en chaussettes : les pieds peuvent glisser.',
+  },
+  table_triceps_extension: {
+    setup: 'Mains sur le bord d’une table lourde ou d’un plan de travail, largeur d’épaules. Recule les pieds, corps aligné.',
+    steps: [
+      'Plie les coudes : la tête descend vers le bord, puis juste en dessous.',
+      'Garde les coudes serrés, pointés vers le sol.',
+      'Tends les bras pour revenir, sans casser les hanches.',
+    ],
+    breathing: 'Inspire en descendant, souffle en poussant.',
+    mistakes: ['Coudes qui s’ouvrent : cela devient une pompe.', 'Bassin qui s’affaisse.'],
+    safety: 'Le support ne doit ni glisser ni basculer : teste-le avant. Une douleur au coude arrête l’exercice.',
+  },
+  knee_triceps_extension: {
+    setup: 'Genoux au sol, avant-bras posés et parallèles, mains à plat, coudes un peu en avant des épaules. Genoux, hanches et épaules alignés.',
+    steps: [
+      'Appuie dans les paumes et décolle les deux coudes ensemble.',
+      'Tends les bras complètement.',
+      'Redescends lentement jusqu’à frôler le sol avec les coudes.',
+    ],
+    breathing: 'Souffle en poussant, inspire en redescendant.',
+    mistakes: ['Un coude qui part avant l’autre.', 'Fesses en l’air pour alléger le mouvement.', 'Se laisser tomber sur les coudes.'],
+    safety: 'Une douleur au coude ou au poignet arrête l’exercice : reviens à la variante sur table.',
+  },
+  floor_triceps_extension: {
+    setup: 'En planche sur les avant-bras, mains à plat, coudes un peu en avant des épaules, jambes tendues.',
+    steps: [
+      'Gaine le corps, fessiers serrés.',
+      'Appuie dans les paumes et décolle les deux coudes ensemble jusqu’aux bras tendus.',
+      'Redescends lentement jusqu’à frôler le sol avec les coudes.',
+    ],
+    breathing: 'Souffle en poussant, inspire en redescendant.',
+    mistakes: ['Monter un bras après l’autre.', 'Bassin qui s’affaisse ou qui monte.', 'Se laisser tomber sur les coudes.'],
+    safety: 'Exigeant pour les coudes : une douleur arrête l’exercice, reviens sur les genoux.',
+  },
+
+  // Touches d'épaules
+  bear_shoulder_tap: {
+    setup: 'À quatre pattes, mains sous les épaules, genoux sous les hanches. Décolle les genoux de quelques centimètres.',
+    steps: [
+      'Repousse le sol, dos plat.',
+      'Passe le poids sur une main et touche l’épaule opposée avec l’autre.',
+      'Repose la main en douceur, puis change de côté.',
+    ],
+    breathing: 'Souffle à chaque touche, sans bloquer ta respiration.',
+    mistakes: ['Bassin qui balance d’un côté à l’autre.', 'Aller vite au lieu de contrôler.'],
+  },
+  plank_shoulder_tap: {
+    setup: 'En haut d’une pompe : bras tendus, mains sous les épaules, pieds plus écartés que le bassin.',
+    steps: [
+      'Serre fessiers et abdos.',
+      'Décolle une main et touche l’épaule opposée, sans tourner le bassin.',
+      'Repose la main en douceur, puis change de côté.',
+    ],
+    breathing: 'Souffle à chaque touche, sans bloquer ta respiration.',
+    mistakes: ['Bassin qui tourne ou se balance : écarte plus les pieds.', 'Fesses en l’air.'],
+  },
+  elevated_shoulder_tap: {
+    setup: 'Pieds sur une chaise stable ou un canapé, mains au sol sous les épaules, bras tendus, corps aligné.',
+    steps: [
+      'Repousse le sol pour garder les épaules solides.',
+      'Décolle une main et touche l’épaule opposée, lentement.',
+      'Repose la main en douceur, puis change de côté.',
+    ],
+    breathing: 'Souffle à chaque touche, sans bloquer ta respiration.',
+    mistakes: ['Bas du dos qui se creuse.', 'Main qui claque au sol faute de contrôle.'],
+    safety: 'Cale la chaise contre un mur pour qu’elle ne recule pas.',
+  },
+  wall_shoulder_tap: {
+    setup: 'En équilibre, ventre face au mur, mains à une vingtaine de centimètres du mur, orteils en appui dessus.',
+    steps: [
+      'Repousse le sol, corps gainé.',
+      'Passe lentement le poids sur une main.',
+      'Touche l’épaule opposée, repose la main, puis change de côté.',
+    ],
+    breathing: 'Respirations courtes et régulières, sans bloquer.',
+    mistakes: ['Décoller la main avant d’avoir transféré le poids.', 'Dos cambré.'],
+    safety: 'Seulement si tu tiens 30 secondes en équilibre face au mur. Espace dégagé autour de toi, et redescends en marchant avec les mains avant la fatigue.',
+  },
+
   // Warm-up drills needing equipment (they replace march_jacks)
   rower_warmup: {
     setup: 'Assis sur le rameur, pieds sanglés, résistance basse.',
