@@ -6,7 +6,9 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Marche, essayé sur iPhone** (déclarations de fluideadmin, K1 à K9) : bilan, programme A/B, séance avec échauffement et retour au calme, remplacement et retrait du jour, fiches « Comment faire », matériel modifiable, export et import, thèmes, records et courbes dans Progrès.
 - **Poussé le 24/12, essayé sur iPhone** (K10, déclaration de fluideadmin du 25/12) : composer sa séance pour le jour ou pour de bon (D-41), schéma v6 (D-42).
 - **Jamais éprouvé** : la durée réelle d'une séance contre la durée annoncée (K4), Android, la première séance en moins de 10 minutes, les séances avec haltères.
-- **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). Déploiement et essai sur iPhone à confirmer (K13).
+- **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). En ligne ; essai sur iPhone à faire (K13).
+- **Fait, pas encore poussé** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
+- **En attente sur la branche locale `rythme-seances`** : recettes Haut / Bas pour 5 ou 6 séances (D-47).
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
@@ -18,9 +20,9 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | PASSATIONS/ | Passations datées, une par session | PASSATIONS/S01.md · « PASSATION — S01 → S02 » |
 | AUDITS/ | Audits à mandat inversé, un fichier par audit (skill audit-de-projet) | AUDITS/A01.md · « Ce qui a avancé sur le produit » |
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
-| src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29) ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
+| src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29) et trois du haut du corps sans matériel (D-49) ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
 | src/lib/catalog/howto.ts | Fiches « Comment faire » par barreau, exercice haltères ou exercice d'échauffement (données, D-28) ; complétude gardée par catalog.test.ts | howto.ts · « Looked up at display time, never stored » |
-| src/lib/catalog/sessions.ts | Recettes des séances A/B, exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
+| src/lib/catalog/sessions.ts | Recettes des séances A/B, exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31), cases « s'il reste du temps » en fin de séance (D-49) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
 | src/lib/engine/rules.ts | Tous les paramètres chiffrés du moteur | rules.ts · « Every number that shapes a programme lives here » |
 | src/lib/engine/types.ts | Types du domaine | types.ts · « Core domain types shared by the catalog » |
 | src/lib/engine/screening.ts | Dépistage santé : clear / caution / refer | screening.ts · « Not a medical device » |
@@ -40,7 +42,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/lib/session/finish.ts | Clôture de séance : passe les résultats au moteur, crée l'entrée d'historique | finish.ts · « feeds every exercise result to the engine » |
 | src/lib/session/retest.ts | Déroulé du re-test : max ou test passé, repos, résultats avant/après (D-46) | session/retest.ts · « one max set per test, a rest in between » |
 | src/lib/session/types.ts | Types séance en cours et historique | types.ts · « Types for an in-progress or finished training session » |
-| src/lib/storage/storage.ts | Seul accès au stockage : schéma v7 (re-tests à part, D-46), migrations v1 → v7, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
+| src/lib/storage/storage.ts | Seul accès au stockage : schéma v8 (re-tests à part, D-46 ; nouveaux exercices, D-49), migrations v1 → v8, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
 | src/lib/theme.ts | Choisit la palette (Auto suit le téléphone) et l'applique à la page ; testé par theme.test.ts | theme.ts · « Auto follows the phone; anything else » |
 | src/lib/app.svelte.ts | État réactif de l'app, sauvegardé après chaque changement ; met à jour un ancien programme au lancement, jamais pendant une séance | app.svelte.ts · « Never during a session » |
 | src/lib/app.test.ts | Tests du chemin de mise à jour des données déjà stockées sur un téléphone | app.test.ts · « the upgrade path of a phone » |
@@ -63,4 +65,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer le re-test sur iPhone (Réglages, « Refaire mes tests »), enrichir le haut du corps sans matériel dans le catalogue (D-48), puis le rythme des séances (D-47, recettes en attente sur la branche locale `rythme-seances`), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui).
+Essayer le re-test sur iPhone (Réglages, « Refaire mes tests »), essayer les douze nouveaux mouvements (D-49), puis le rythme des séances (D-47, schéma v9), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui).
