@@ -6,7 +6,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Marche, essayé sur iPhone** (déclarations de fluideadmin, K1 à K9) : bilan, programme A/B, séance avec échauffement et retour au calme, remplacement et retrait du jour, fiches « Comment faire », matériel modifiable, export et import, thèmes, records et courbes dans Progrès.
 - **Poussé le 24/12, essayé sur iPhone** (K10, déclaration de fluideadmin du 25/12) : composer sa séance pour le jour ou pour de bon (D-41), schéma v6 (D-42).
 - **Jamais éprouvé** : la durée réelle d'une séance contre la durée annoncée (K4), Android, la première séance en moins de 10 minutes, les séances avec haltères.
-- **Fait, vu seulement dans Chrome, pas encore poussé** : le re-test (D-44, D-45), schéma v7 (D-46). Exporter ses données avant le push (D-39).
+- **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). Déploiement et essai sur iPhone à confirmer (K13).
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
