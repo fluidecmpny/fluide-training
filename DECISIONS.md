@@ -324,3 +324,17 @@
 - **Options** : (a) `retests` et `activeRetest` à côté de l'historique · (b) une séance d'un type spécial dans l'historique
 - **Retenue** : (a). `retests` garde la date, la variante, le max, le niveau avant et après ; `activeRetest` permet la reprise. Migration v6 → v7 : liste vide et `null`. Un re-test compte comme une séance dans la semaine et le calendrier ; le dernier max s'affiche dans la fiche de progrès, hors courbe et hors records.
 - **Écartée nommée** : (b), qui fausserait l'alternance A/B, les records et les courbes : un max unique ne se compare pas à une série de travail.
+
+## D-47 — Rythme : découpage Haut / Bas à 5 ou 6 séances, durée de 75 min, rythme modifiable
+- **Date** : 2026-12-25 · **Statut** : validée fluideadmin (25/12) — « plan validé », sur le plan S16
+- **Contexte** : des pratiquants s'entraînent presque chaque jour ; le bilan s'arrête à 4 séances et 60 min. A et B travaillent chacune tout le corps : les enchaîner 5 ou 6 jours laisse peu de récupération.
+- **Options** : A/B enchaînées · Haut 1, Bas 1, Haut 2, Bas 2 · poussée / tirage / jambes
+- **Retenue** : 2 à 4 séances, A/B inchangées ; 5 ou 6, le cycle Haut / Bas, sans 7. Durée : 75 min en plus, pas 90 ; l'app dit quand le matériel ne remplit pas la durée. Rythme modifiable dans Réglages, progression gardée. Changements de rythme datés pour juger chaque semaine sur son objectif, avec version de schéma. Avertissement sans blocage pour les débutants et le mode prudent. Non sourcé.
+- **Écartée nommée** : A/B enchaînées (récupération) ; poussée / tirage / jambes (trop peu de tirages sans matériel) ; 90 min, que presque aucun matériel ne remplit.
+
+## D-48 — Le catalogue sans matériel passe avant le rythme
+- **Date** : 2026-12-25 · **Statut** : validée fluideadmin (25/12) — « Enrichir le catalogue »
+- **Contexte** : mesure S16, prise de muscle sans matériel : les séances Haut plafonnent à 29 min et 3 exercices pour un débutant, 35 min et 4 exercices s'il fait des pompes.
+- **Options** : assumer des séances courtes · réserver 5 et 6 séances au matériel · remplir avec du gainage · enrichir le catalogue d'abord
+- **Retenue** : enrichir d'abord le haut du corps sans matériel, fiches comprises. D-47 tient et attend ; ses recettes sont sur la branche locale `rythme-seances`.
+- **Écartée nommée** : assumer des séances courtes, recommandé par Claude ; le remplissage par du gainage, sans gain pour le haut du corps.

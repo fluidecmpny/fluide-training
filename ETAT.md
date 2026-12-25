@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-25 (S15) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 2/5
+> **Dernière mise à jour** : 2026-12-25 (S16) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 3/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
@@ -63,4 +63,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer le re-test sur iPhone (Réglages, « Refaire mes tests »), puis cadrer le rythme des séances (plus de 4 par semaine, plus de 60 min ; choix de fluideadmin, 25/12), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui).
+Essayer le re-test sur iPhone (Réglages, « Refaire mes tests »), enrichir le haut du corps sans matériel dans le catalogue (D-48), puis le rythme des séances (D-47, recettes en attente sur la branche locale `rythme-seances`), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui).
