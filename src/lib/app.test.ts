@@ -226,3 +226,79 @@ describe('AppState — composed sessions (D-41)', () => {
     expect(app.data.programme).not.toHaveProperty('customSessions');
   });
 });
+
+describe('AppState — re-test (D-45, D-46)', () => {
+  function appReady() {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment({ tests: [{ progressionId: 'push', stepId: 'pushup', max: 15 }] }));
+    return { app, store };
+  }
+
+  it('resumes after a reload, then updates the programme and keeps the record apart from the history', () => {
+    const { app, store } = appReady();
+    app.startRetest('2027-01-16');
+    app.logMax(24, 0);
+    const reloaded = new AppState(store);
+    expect(reloaded.data.activeRetest!.results).toEqual([24]);
+    expect(reloaded.data.activeRetest!.restEndsAt).toBe(180_000);
+    reloaded.stopRetestEarly();
+    reloaded.finishRetest();
+    expect(reloaded.data.programme!.states.push).toMatchObject({ stepIndex: 4, target: 8 });
+    expect(reloaded.data.programme!.lastAssessedAt).toBe('2027-01-16');
+    expect(reloaded.data.history).toEqual([]);
+    expect(reloaded.lastRetest!.results).toHaveLength(1);
+    expect(new AppState(store).data.retests).toHaveLength(1);
+  });
+
+  it('counts as a session for the week, without moving the A/B alternation', () => {
+    const { app } = appReady();
+    app.startSession('2027-01-15');
+    app.logSet(8, 0);
+    app.endSessionEarly();
+    const next = app.nextTemplateId();
+    app.startRetest('2027-01-16');
+    app.logMax(15, 0);
+    app.stopRetestEarly();
+    app.finishRetest();
+    expect(app.trainingDays.map((d) => d.date)).toEqual(['2027-01-15', '2027-01-16']);
+    expect(app.nextTemplateId()).toBe(next);
+  });
+
+  it('records nothing when thrown away or when every test is skipped', () => {
+    const { app } = appReady();
+    const before = JSON.stringify(app.data.programme);
+    app.startRetest('2027-01-16');
+    app.logMax(24, 0);
+    app.discardRetest();
+    app.startRetest('2027-01-16');
+    app.stopRetestEarly();
+    app.finishRetest();
+    expect(app.data.retests).toEqual([]);
+    expect(app.lastRetest).toBeNull();
+    expect(JSON.stringify(app.data.programme)).toBe(before);
+  });
+
+  it('never overlaps a session or a change of the programme', () => {
+    const { app } = appReady();
+    app.startRetest('2027-01-16');
+    expect(() => app.startSession('2027-01-16')).toThrow();
+    expect(() => app.changeEquipment(['bands'])).toThrow();
+    expect(() => app.resetSession('A')).toThrow();
+    app.discardRetest();
+    app.startSession('2027-01-16');
+    expect(() => app.startRetest('2027-01-16')).toThrow();
+  });
+
+  it('is dropped by a new bilan, past re-tests are kept', () => {
+    const { app } = appReady();
+    app.startRetest('2027-01-16');
+    app.logMax(15, 0);
+    app.stopRetestEarly();
+    app.finishRetest();
+    app.startRetest('2027-01-17');
+    app.restartAssessment();
+    expect(app.data.activeRetest).toBeNull();
+    expect(app.data.retests).toHaveLength(1);
+  });
+});

@@ -12,13 +12,16 @@ import {
   syncProgramme,
   templateList,
   type Assessment,
+  type DatedSession,
   type Equipment,
   type GenerationResult,
+  type RetestRecord,
   type SessionList,
 } from './engine';
 import type { Programme } from './engine';
 import { finishSession } from './session/finish';
 import { abandonRemaining, logSet, skipRest, startSession } from './session/flow';
+import { finishRetest, logMax, skipRemaining, startRetest } from './session/retest';
 import type { SessionRecord } from './session/types';
 import { exportJson, load, save, type KeyValueStore, type StoredData, type ThemePreference } from './storage/storage';
 
@@ -37,6 +40,8 @@ export class AppState {
   recoveredFromCorruption = $state(false);
   /** Last finished session, shown on the summary screen until dismissed. */
   lastSummary: SessionRecord | null = $state(null);
+  /** Last finished re-test, shown on its results screen until dismissed. */
+  lastRetest: RetestRecord | null = $state(null);
 
   readonly #store: KeyValueStore;
 
@@ -51,15 +56,21 @@ export class AppState {
   /**
    * Programmes made by an earlier engine get the current templates and states for new
    * exercises (D-18), with no change to the stored shape. Never during a session: the
-   * session queue is indexed on the templates it started with.
+   * session queue is indexed on the templates it started with. Nor during a re-test, whose
+   * tests are tied to the rungs it started with.
    */
   #syncProgramme(): void {
-    const { programme, activeSession } = this.data;
-    if (!programme || activeSession) return;
+    const { programme, activeSession, activeRetest } = this.data;
+    if (!programme || activeSession || activeRetest) return;
     const synced = syncProgramme(programme);
     if (JSON.stringify(synced) === JSON.stringify(programme)) return;
     this.data.programme = synced;
     this.#persist();
+  }
+
+  /** Sessions and re-tests by date: a re-test counts as a session for the week and the calendar (D-46). */
+  get trainingDays(): DatedSession[] {
+    return [...this.data.history, ...this.data.retests];
   }
 
   #persist(): void {
@@ -93,6 +104,7 @@ export class AppState {
   importData(data: StoredData): void {
     this.data = data;
     this.lastSummary = null;
+    this.lastRetest = null;
     this.#persist();
     this.#syncProgramme();
   }
@@ -103,6 +115,7 @@ export class AppState {
       this.data.assessment = assessment;
       this.data.programme = result.programme;
       this.data.activeSession = null;
+      this.data.activeRetest = null;
       this.#persist();
     }
     return result;
@@ -115,7 +128,7 @@ export class AppState {
   changeEquipment(equipment: Equipment[], maxDumbbellKg?: number): void {
     const { programme, activeSession } = this.data;
     if (!programme) throw new Error('No programme');
-    if (activeSession) throw new Error('Equipment cannot change during a session');
+    if (activeSession || this.data.activeRetest) throw new Error('Equipment cannot change during a session');
     this.data.programme = changeEquipment(programme, equipment, maxDumbbellKg);
     this.#persist();
   }
@@ -127,7 +140,7 @@ export class AppState {
   keepSession(templateId: string, list: SessionList): void {
     const { programme, activeSession } = this.data;
     if (!programme) throw new Error('No programme');
-    if (activeSession) throw new Error('Sessions cannot change during a session');
+    if (activeSession || this.data.activeRetest) throw new Error('Sessions cannot change during a session');
     this.data.programme = keepSession($state.snapshot(programme) as Programme, templateId, list);
     this.#persist();
   }
@@ -136,15 +149,16 @@ export class AppState {
   resetSession(templateId: string): void {
     const { programme, activeSession } = this.data;
     if (!programme) throw new Error('No programme');
-    if (activeSession) throw new Error('Sessions cannot change during a session');
+    if (activeSession || this.data.activeRetest) throw new Error('Sessions cannot change during a session');
     this.data.programme = resetSession($state.snapshot(programme) as Programme, templateId);
     this.#persist();
   }
 
-  /** Back to the bilan. History is kept; composed sessions are not (D-41). */
+  /** Back to the bilan. History and past re-tests are kept; composed sessions are not (D-41). */
   restartAssessment(): void {
     this.data.programme = null;
     this.data.activeSession = null;
+    this.data.activeRetest = null;
     this.#persist();
   }
 
@@ -163,6 +177,7 @@ export class AppState {
   startSession(today: string, choice?: DayChoice): void {
     const programme = this.data.programme;
     if (!programme) throw new Error('No programme');
+    if (this.data.activeRetest) throw new Error('A re-test is in progress');
     const templateId = choice?.templateId ?? this.nextTemplateId();
     const own = templateList(programme, templateId);
     const list = choice?.list ?? own;
@@ -226,5 +241,60 @@ export class AppState {
 
   dismissSummary(): void {
     this.lastSummary = null;
+  }
+
+  // --- Re-test (D-45) -------------------------------------------------------
+
+  startRetest(today: string): void {
+    const { programme, activeSession, activeRetest } = this.data;
+    if (!programme) throw new Error('No programme');
+    if (activeSession || activeRetest) throw new Error('A session or a re-test is in progress');
+    this.data.activeRetest = startRetest($state.snapshot(programme) as Programme, today);
+    this.#persist();
+  }
+
+  /** The max of the current test, or null to skip it. */
+  logMax(max: number | null, nowMs: number): void {
+    if (!this.data.activeRetest) return;
+    this.data.activeRetest = logMax(this.data.activeRetest, max, nowMs);
+    this.#persist();
+  }
+
+  skipRetestRest(): void {
+    if (!this.data.activeRetest) return;
+    this.data.activeRetest.restEndsAt = null;
+    this.#persist();
+  }
+
+  /** Skips the tests left, but stays open until the results are saved. */
+  stopRetestEarly(): void {
+    if (!this.data.activeRetest) return;
+    this.data.activeRetest = skipRemaining(this.data.activeRetest);
+    this.#persist();
+  }
+
+  finishRetest(): void {
+    const { programme, activeRetest } = this.data;
+    if (!programme || !activeRetest) return;
+    const outcome = finishRetest($state.snapshot(programme) as Programme, $state.snapshot(activeRetest));
+    this.data.programme = outcome.programme;
+    if (outcome.record.results.length > 0) {
+      this.data.retests.push(outcome.record);
+      this.lastRetest = outcome.record;
+    }
+    this.data.activeRetest = null;
+    this.#persist();
+    this.#syncProgramme();
+  }
+
+  /** Throws the re-test away: nothing is recorded, the programme does not move. */
+  discardRetest(): void {
+    this.data.activeRetest = null;
+    this.#persist();
+    this.#syncProgramme();
+  }
+
+  dismissRetest(): void {
+    this.lastRetest = null;
   }
 }
