@@ -75,7 +75,7 @@ export function logSet(session: ActiveSession, value: number, nowMs: number): Ac
 }
 
 /** Whole seconds of rest left (0 when not resting). Based on timestamps, so it survives the app being suspended. */
-export function restRemaining(session: ActiveSession, nowMs: number): number {
+export function restRemaining(session: Pick<ActiveSession, 'restEndsAt'>, nowMs: number): number {
   if (session.restEndsAt === null) return 0;
   return Math.max(0, Math.ceil((session.restEndsAt - nowMs) / 1000));
 }

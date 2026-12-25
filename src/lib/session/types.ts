@@ -26,6 +26,17 @@ export interface ActiveSession {
   mainCount?: number;
 }
 
+/** A re-test being done (v7, D-46). Persisted so that a reload resumes it. */
+export interface ActiveRetest {
+  date: IsoDate;
+  /** The tests to do, in order, each on the rung current at the start. */
+  tests: { progressionId: string; stepId: string }[];
+  /** One entry per test already passed: the max, or null when skipped. */
+  results: (number | null)[];
+  /** Epoch ms at which the current rest ends, or null when not resting. */
+  restEndsAt: number | null;
+}
+
 /** One exercise in a finished session, as kept in the history. */
 export interface ExerciseRecord {
   exerciseId: string;

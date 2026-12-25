@@ -285,7 +285,43 @@ describe('migration v5 → v6 (D-42)', () => {
   it('copies a v5 save before migrating it', () => {
     const text = JSON.stringify({ ...fullData(), version: 5 });
     const store = memoryStore({ [STORAGE_KEY]: text });
-    expect(load(store).data.version).toBe(6);
+    expect(load(store).data.version).toBe(CURRENT_VERSION);
     expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+});
+
+describe('migration v6 → v7 (D-46)', () => {
+  /** A document as v6 wrote it: no re-test field at all. */
+  function v6() {
+    const { retests: _retests, activeRetest: _activeRetest, ...rest } = fullData();
+    return { ...rest, version: 6 };
+  }
+
+  it('keeps every stored field and starts with no re-test', () => {
+    const migrated = migrate(v6());
+    expect(migrated).toEqual(fullData());
+    expect(migrated.retests).toEqual([]);
+    expect(migrated.activeRetest).toBeNull();
+  });
+
+  it('keeps finished re-tests and the one in progress through export and import', () => {
+    const level = { stepId: 'pushup', target: 11 };
+    const data: StoredData = {
+      ...fullData(),
+      retests: [{ date: '2027-01-16', results: [{ progressionId: 'push', stepId: 'pushup', name: 'Pompes', metric: 'reps', max: 18, before: level, after: { ...level, target: 12 } }] }],
+      activeRetest: { date: '2027-02-27', tests: [{ progressionId: 'push', stepId: 'pushup' }, { progressionId: 'legs', stepId: 'squat' }], results: [null], restEndsAt: null },
+    };
+    expect(importJson(exportJson(data))).toEqual(data);
+  });
+
+  it('copies a v6 save before migrating it', () => {
+    const text = JSON.stringify(v6());
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    expect(load(store).data.version).toBe(CURRENT_VERSION);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+
+  it('rejects malformed re-tests', () => {
+    expect(() => migrate({ ...fullData(), retests: 'nope' })).toThrow();
   });
 });
