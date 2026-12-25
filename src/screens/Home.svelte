@@ -10,10 +10,12 @@
     goalsLabel,
     heldWeeksStreak,
     hiddenExercises,
+    isRetestDue,
     missingFamilies,
     nextTemplateId,
     prescribeExercises,
     removeFromDay,
+    retestTests,
     sessionChoices,
     templateList,
     weekSummary,
@@ -50,6 +52,10 @@
   let editing = $state(false);
   let replacingAt = $state<number | null>(null);
   let adding = $state(false);
+  // Re-test (D-45): offered next to the sessions once due, never chosen for the user.
+  const tests = $derived(programme && isRetestDue(programme, today) ? retestTests(programme) : []);
+  let retestChosen = $state(false);
+  const showRetest = $derived(retestChosen && tests.length > 0);
   const nextId = $derived(chosenId ?? proposedId);
   const own = $derived(programme ? templateList(programme, nextId) : { exercises: [], mainCount: 0 });
   const items = $derived<DayItem[]>(edits ?? own.exercises.map((id) => ({ id, removed: false, original: id })));
@@ -88,7 +94,13 @@
     closeEditor();
   }
   function chooseTemplate(id: string) {
+    retestChosen = false;
     chosenId = id === proposedId ? null : id;
+    edits = null;
+    closeEditor();
+  }
+  function chooseRetest() {
+    retestChosen = true;
     edits = null;
     closeEditor();
   }
@@ -148,8 +160,8 @@
   // Alternated only if both are still in today's session.
   const isPair = (group: Item[]) => group.filter((it) => it.rx.sets > 0).length > 1;
 
-  const week = $derived(weekSummary(history, today, perWeek));
-  const streak = $derived(heldWeeksStreak(history, today, perWeek));
+  const week = $derived(weekSummary(app.trainingDays, today, perWeek));
+  const streak = $derived(heldWeeksStreak(app.trainingDays, today, perWeek));
   const backup = $derived(backupStatus(app.data, today));
 
   const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -209,19 +221,36 @@
   <div class="card next stack">
     <div class="next-head">
       <h2>Prochaine séance</h2>
-      <button class="btn-ghost edit-btn" onclick={() => (editing ? cancelEdits() : openEditor())}>
-        {editing ? 'Annuler' : 'Modifier'}
-      </button>
+      {#if !showRetest}
+        <button class="btn-ghost edit-btn" onclick={() => (editing ? cancelEdits() : openEditor())}>
+          {editing ? 'Annuler' : 'Modifier'}
+        </button>
+      {/if}
     </div>
-    {#if programme.templates.length > 1}
+    {#if programme.templates.length > 1 || tests.length > 0}
       <div class="template-choice" role="radiogroup" aria-label="Séance du jour">
         {#each programme.templates as t (t.id)}
-          <button role="radio" aria-checked={t.id === nextId} class:active={t.id === nextId} onclick={() => chooseTemplate(t.id)}>
+          <button role="radio" aria-checked={!showRetest && t.id === nextId} class:active={!showRetest && t.id === nextId} onclick={() => chooseTemplate(t.id)}>
             {t.name}{#if t.id === proposedId}<span class="small">&nbsp;· prévue</span>{/if}{#if isCustom(t.id)}<span class="small muted custom">modifiée</span>{/if}
           </button>
         {/each}
+        {#if tests.length > 0}
+          <button role="radio" aria-checked={showRetest} class:active={showRetest} onclick={chooseRetest}>Re-test</button>
+        {/if}
       </div>
     {/if}
+    {#if showRetest}
+      <p class="small rest">
+        Ton dernier test a plus de 6 semaines. Refais une série au maximum sur chaque mouvement pour ajuster ton programme. Il compte comme
+        une séance.
+      </p>
+      <ol class="exercises">
+        {#each tests as t (t.progressionId)}
+          <li><div class="row"><span class="name">{t.name}</span><span class="dose">max</span></div></li>
+        {/each}
+      </ol>
+      <button class="btn btn-primary" onclick={() => app.startRetest(localToday())}>Commencer le re-test</button>
+    {:else}
     {#each sections as section (section.key)}
       <div class="section">
         <h3 class="muted">{section.title}</h3>
@@ -298,6 +327,7 @@
     {:else}
       <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
       <button class="btn btn-primary" onclick={start}>Commencer la séance</button>
+    {/if}
     {/if}
   </div>
 

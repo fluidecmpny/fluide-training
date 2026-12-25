@@ -5,15 +5,17 @@
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from './HowToSheet.svelte';
   import ProgressChart from './ProgressChart.svelte';
-  import { exerciseGuide, exerciseRecords, progressSeries, type ExerciseGuide, type ExerciseOverview, type Programme, type RecordedSession } from '../lib/engine';
+  import { exerciseGuide, exerciseRecords, progressSeries, type ExerciseGuide, type ExerciseOverview, type MaxTest, type Programme, type RecordedSession } from '../lib/engine';
 
   interface Props {
     programme: Programme;
     history: readonly RecordedSession[];
     row: ExerciseOverview;
+    /** Last max test on this ladder, bilan or re-test. Out of the record and the curve (D-46). */
+    lastMax?: MaxTest | undefined;
     onclose: () => void;
   }
-  let { programme, history, row, onclose }: Props = $props();
+  let { programme, history, row, lastMax, onclose }: Props = $props();
 
   // Sessions shown on the curve: beyond that, the oldest points would be crushed together.
   const CURVE_SESSIONS = 24;
@@ -65,6 +67,9 @@
       {/if}
       {#if records.maxLoadKg !== undefined}
         <p class="muted small">Charge la plus lourde faite : {records.maxLoadKg} kg</p>
+      {/if}
+      {#if lastMax}
+        <p class="muted small">Dernier test max : {lastMax.max} {unit(lastMax.metric)}{#if lastMax.name !== row.name}{' '}({lastMax.name}){/if}, le {fmt(lastMax.date)}</p>
       {/if}
     </section>
 

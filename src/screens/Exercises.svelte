@@ -4,7 +4,7 @@
   // The file keeps its name (no renaming without agreement); only the tab label changed.
   import MonthCalendar from '../components/MonthCalendar.svelte';
   import ProgressSheet from '../components/ProgressSheet.svelte';
-  import { exerciseOverview, programmeExercises, type ExerciseOverview, type ExerciseStatus } from '../lib/engine';
+  import { exerciseOverview, maxTests, programmeExercises, type ExerciseOverview, type ExerciseStatus } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
 
   interface Props {
@@ -35,7 +35,7 @@
 {#if programme}
   <section class="stack">
     <h1>Progrès</h1>
-    <MonthCalendar history={app.data.history} />
+    <MonthCalendar history={app.trainingDays} />
     <p class="muted small">
       Atteins le haut de la fourchette sur toutes les séries pour passer à la variante suivante{#if rows.some((r) => r.kind === 'loaded')}, ou ajouter de la charge{/if}.
     </p>
@@ -75,7 +75,7 @@
     </ul>
   </section>
   {#if openRow}
-    <ProgressSheet {programme} history={app.data.history} row={openRow} onclose={() => (openRow = null)} />
+    <ProgressSheet {programme} history={app.data.history} row={openRow} lastMax={maxTests(app.data.assessment, app.data.retests, openRow.exerciseId).at(-1)} onclose={() => (openRow = null)} />
   {/if}
 {/if}
 

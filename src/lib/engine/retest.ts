@@ -113,6 +113,11 @@ export function applyRetest(programme: Programme, tests: readonly TestResult[], 
   return refreshTemplates({ ...programme, states, lastAssessedAt: date });
 }
 
+/** Name of a rung, for a level kept in a re-test record. */
+export function getStepName(progressionId: string, stepId: string): string {
+  return getProgression(progressionId).steps.find((s) => s.id === stepId)?.name ?? stepId;
+}
+
 /** One past max test, from the bilan or from a re-test. */
 export interface MaxTest {
   date: IsoDate;

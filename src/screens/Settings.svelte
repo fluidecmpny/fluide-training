@@ -3,9 +3,10 @@
   // the data export / import (D-22) and the equipment, changeable at any time (D-29).
   import EquipmentPicker from '../components/EquipmentPicker.svelte';
   import ImportBackup from '../components/ImportBackup.svelte';
-  import { goalsLabel, type Equipment } from '../lib/engine';
+  import { goalsLabel, retestTests, type Equipment } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { exportBackup } from '../lib/backup';
+  import { localToday } from '../lib/platform';
   import type { ThemePreference } from '../lib/storage/storage';
 
   const THEMES: { id: ThemePreference; label: string }[] = [
@@ -21,6 +22,8 @@
 
   const programme = $derived(app.data.programme);
   let confirmRestart = $state(false);
+  // Always available here, due or not (D-45); a programme made of dumbbells only has nothing to test.
+  const canRetest = $derived(programme ? retestTests(programme).length > 0 : false);
   const lastExportAt = $derived(app.data.settings.lastExportAt);
 
   // Equipment (D-29): edited on a copy, applied on « Enregistrer ». This tab is out of reach
@@ -88,10 +91,14 @@
         <dd>{programme.sessionsPerWeek} séances / semaine</dd>
         <dt>Durée</dt>
         <dd>{programme.sessionMinutes} min</dd>
-        <dt>Dernier bilan</dt>
+        <dt>Dernier test</dt>
         <dd>{formatDate(programme.lastAssessedAt)}</dd>
       </dl>
 
+      {#if canRetest && !confirmRestart}
+        <button class="btn" onclick={() => app.startRetest(localToday())}>Refaire mes tests</button>
+        <p class="muted small hint">Une série au maximum par mouvement, pour ajuster ton programme sans repartir de zéro.</p>
+      {/if}
       {#if confirmRestart}
         <p>Refaire le bilan remplace ton programme actuel. Ton historique est conservé.{#if programme.customSessions}{' '}Tes séances modifiées reviennent à la version proposée.{/if}</p>
         <button class="btn btn-danger" onclick={() => app.restartAssessment()}>Refaire le bilan</button>

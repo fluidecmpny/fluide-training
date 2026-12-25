@@ -33,7 +33,7 @@ export { cooldownFor, warmupFor } from './warmup';
 export { removeFromDay } from './layout';
 export { exerciseGuide, howTo } from './catalogQueries';
 export { applyResult, type ProgressOutcome } from './progress';
-export { applyRetest, daysBetween, isRetestDue, maxTests, retestTests, type MaxTest, type RetestTest } from './retest';
+export { applyRetest, daysBetween, getStepName, isRetestDue, maxTests, retestTests, type MaxTest, type RetestTest } from './retest';
 export {
   exerciseRecords,
   newRecords,
