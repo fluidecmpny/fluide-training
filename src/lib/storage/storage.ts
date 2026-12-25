@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'fluide:data';
 export const CORRUPTED_KEY = 'fluide:corrupted';
 /** Where the stored text is copied, untouched, before it is migrated to a newer version (D-25). */
 export const PRE_MIGRATION_KEY = 'fluide:pre-migration';
-export const CURRENT_VERSION = 7;
+export const CURRENT_VERSION = 8;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
 export type ThemePreference = 'dark' | 'light' | 'auto';
@@ -83,6 +83,9 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   5: (data) => ({ ...data, version: 6 }),
   // v6 → v7 (D-46): re-tests get their own list, none so far.
   6: (data) => ({ ...data, version: 7, retests: [], activeRetest: null }),
+  // v7 → v8 (D-49, D-39): exercises may be back_floor, triceps_bodyweight or shoulder_taps, unknown to
+  // an older app. Nothing to transform: their states are created by syncProgramme.
+  7: (data) => ({ ...data, version: 8 }),
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

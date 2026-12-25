@@ -325,3 +325,38 @@ describe('migration v6 → v7 (D-46)', () => {
     expect(() => migrate({ ...fullData(), retests: 'nope' })).toThrow();
   });
 });
+
+describe('migration v7 → v8 (D-49)', () => {
+  const NEW = ['back_floor', 'triceps_bodyweight', 'shoulder_taps'];
+
+  /** A document as v7 wrote it: the programme knows nothing of the new ladders. */
+  function v7() {
+    const data = fullData();
+    const programme = data.programme!;
+    return {
+      ...data,
+      version: 7,
+      programme: { ...programme, states: Object.fromEntries(Object.entries(programme.states).filter(([id]) => !NEW.includes(id))) },
+    };
+  }
+
+  it('keeps every stored field', () => {
+    expect(migrate(v7())).toEqual({ ...v7(), version: CURRENT_VERSION });
+  });
+
+  it('keeps a session composed with the new exercises through export and import', () => {
+    const data = fullData();
+    const composed: StoredData = {
+      ...data,
+      programme: { ...data.programme!, customSessions: { A: { exercises: ['push', 'back_floor'], mainCount: 1 } } },
+    };
+    expect(importJson(exportJson(composed))).toEqual(composed);
+  });
+
+  it('copies a v7 save before migrating it', () => {
+    const text = JSON.stringify(v7());
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    expect(load(store).data.version).toBe(CURRENT_VERSION);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+});
