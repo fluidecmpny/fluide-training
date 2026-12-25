@@ -1,12 +1,12 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-24 (S14) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 1/5
+> **Dernière mise à jour** : 2026-12-25 (S15) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 2/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
 - **Marche, essayé sur iPhone** (déclarations de fluideadmin, K1 à K9) : bilan, programme A/B, séance avec échauffement et retour au calme, remplacement et retrait du jour, fiches « Comment faire », matériel modifiable, export et import, thèmes, records et courbes dans Progrès.
 - **Poussé le 24/12, essayé sur iPhone** (K10, déclaration de fluideadmin du 25/12) : composer sa séance pour le jour ou pour de bon (D-41), schéma v6 (D-42).
 - **Jamais éprouvé** : la durée réelle d'une séance contre la durée annoncée (K4), Android, la première séance en moins de 10 minutes, les séances avec haltères.
-- **Manque au périmètre v1** : l'écran du re-test (moteur prêt, D-35), prévu en schéma v7 (D-43).
+- **Fait, vu seulement dans Chrome, pas encore poussé** : le re-test (D-44, D-45), schéma v7 (D-46). Exporter ses données avant le push (D-39).
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
@@ -31,21 +31,22 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/lib/engine/compose.ts | Composer sa séance (D-41) : choix possibles par famille, ajout, séance gardée ou rendue au moteur, familles absentes | compose.ts · « the user starts from the proposed one » |
 | src/lib/engine/warmup.ts | Choix des exercices d'échauffement et de retour au calme selon la séance et le matériel (D-29) | warmup.ts · « Warm-up and cool-down for a session (D-18) » |
 | src/lib/engine/progress.ts | Double progression après une séance | progress.ts · « what happens to an exercise after a session » |
-| src/lib/engine/retest.ts | Re-test périodique (toutes les 6 semaines) | retest.ts · « recalibrates the tested ladders against fresh max tests » |
+| src/lib/engine/retest.ts | Re-test (toutes les 6 semaines) : choix des tests (D-45), règle de recalage (D-44), liste des tests max passés | retest.ts · « recalibrates the tested ladders against fresh max tests » |
 | src/lib/engine/records.ts | Records par variante ou par charge, records battus par une séance, série de points de la courbe ; calculés sur l'historique, rien de stocké (D-35) | records.ts · « A record compares like with like » |
 | src/lib/engine/stats.ts | Statistiques pures : semaine, mois, semaines tenues, état de chaque exercice | stats.ts · « Training statistics for the dashboard and the exercise list » |
 | src/lib/engine/index.ts | API publique du moteur, seul point d'import pour l'interface | index.ts · « UI code imports from here only » |
 | src/lib/engine/*.test.ts, catalog.test.ts | Tests du moteur, dont une simulation sur 4 semaines | simulation.test.ts · « four weeks of simulated training » |
 | src/lib/session/flow.ts | Ordre des séries (enchaînées ou circuit), repos calculé sur l'horodatage, prescriptions de la séance en cours (liste du jour si retouchée), avant la première série = échauffement (D-31) | flow.ts · « the order in which sets are performed » |
 | src/lib/session/finish.ts | Clôture de séance : passe les résultats au moteur, crée l'entrée d'historique | finish.ts · « feeds every exercise result to the engine » |
+| src/lib/session/retest.ts | Déroulé du re-test : max ou test passé, repos, résultats avant/après (D-46) | session/retest.ts · « one max set per test, a rest in between » |
 | src/lib/session/types.ts | Types séance en cours et historique | types.ts · « Types for an in-progress or finished training session » |
-| src/lib/storage/storage.ts | Seul accès au stockage : schéma v6 (séances gardées, D-42), migrations v1 → v6, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
+| src/lib/storage/storage.ts | Seul accès au stockage : schéma v7 (re-tests à part, D-46), migrations v1 → v7, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
 | src/lib/theme.ts | Choisit la palette (Auto suit le téléphone) et l'applique à la page ; testé par theme.test.ts | theme.ts · « Auto follows the phone; anything else » |
 | src/lib/app.svelte.ts | État réactif de l'app, sauvegardé après chaque changement ; met à jour un ancien programme au lancement, jamais pendant une séance | app.svelte.ts · « Never during a session » |
 | src/lib/app.test.ts | Tests du chemin de mise à jour des données déjà stockées sur un téléphone | app.test.ts · « the upgrade path of a phone » |
 | src/lib/platform.ts | Date locale, détection iOS/installée, wake lock, bip de fin de repos, remise du fichier d'export (partage, sinon téléchargement) | platform.ts · « Everything here degrades gracefully » |
 | src/lib/backup.ts | Export et import vus de l'interface : relie l'état, le format stocké et le navigateur (D-22) | backup.ts · « Export / import flow shared by the settings » |
-| src/screens/*.svelte | Écrans : InstallGuide, Bilan, Home (aujourd'hui, D-34), Exercises (onglet « Progrès » : calendrier et liste, D-34), Settings, Session, Summary (records battus, D-35) | InstallGuide.svelte · « Shown BEFORE the bilan (D-08) » |
+| src/screens/*.svelte | Écrans : InstallGuide, Bilan, Home (aujourd'hui, D-34), Exercises (onglet « Progrès » : calendrier et liste, D-34), Settings, Session, Summary (records battus, D-35), Retest et RetestSummary (D-45) | InstallGuide.svelte · « Shown BEFORE the bilan (D-08) » |
 | src/components/Stepper.svelte | Saisie −/+ grand format | Stepper.svelte · « usable with sweaty fingers » |
 | src/components/ImportBackup.svelte | Import d'une sauvegarde avec confirmation, dans Réglages et au premier écran du bilan | ImportBackup.svelte · « replace only on confirmation » |
 | src/components/EquipmentPicker.svelte | Cases à cocher du matériel, partagées par le bilan et Réglages (D-29) | EquipmentPicker.svelte · « The optional accessories come under their » |
@@ -62,4 +63,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Le re-test (schéma v7, option « Re-test » à côté de A et B, D-35 et D-43), puis le jeu. Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui) ; plus de séances par semaine et des séances plus longues (demande de fluideadmin, 25/12, à cadrer : le bilan s'arrête à 4 séances et 60 min).
+Essayer le re-test sur iPhone (Réglages, « Refaire mes tests »), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui) ; plus de séances par semaine et des séances plus longues (demande de fluideadmin, 25/12, à cadrer : le bilan s'arrête à 4 séances et 60 min).
