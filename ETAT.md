@@ -62,4 +62,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Le re-test (schéma v7, option « Re-test » à côté de A et B, D-35 et D-43), puis le jeu. Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui).
+Le re-test (schéma v7, option « Re-test » à côté de A et B, D-35 et D-43), puis le jeu. Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui) ; plus de séances par semaine et des séances plus longues (demande de fluideadmin, 25/12, à cadrer : le bilan s'arrête à 4 séances et 60 min).

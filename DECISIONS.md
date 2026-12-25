@@ -303,3 +303,24 @@
 - **Options** : composition d'abord · re-test d'abord
 - **Retenue** : composition d'abord : le re-test doit porter sur les exercices réellement faits. Précise D-35, dont le reste tient.
 - **Écartée nommée** : re-test d'abord, à reprendre ensuite pour les séances composées.
+
+## D-44 — Règle de recalage du re-test : jamais de recul sur un bon résultat
+- **Date** : 2026-12-25 · **Statut** : validée fluideadmin (25/12) — « ok validé! », sur le plan S15
+- **Contexte** : le re-test appliquait la règle du bilan, faite pour quelqu'un dont on ne sait rien. Essai : 3 × 11 pompes et un max de 13 donnaient un objectif de 9 ; en mode prudent, un barreau perdu à chaque re-test.
+- **Options** : (a) règle propre au re-test, qui part du niveau actuel · (b) garder la règle du bilan · (c) ne jamais baisser, quel que soit le résultat
+- **Retenue** : (a). Max au moins égal à l'objectif : il ne baisse jamais. Max d'au moins deux fois le haut de la fourchette : un barreau de plus, sauf en mode prudent. Max sous l'objectif : règle du bilan, sans la pénalité du mode prudent. Non sourcé, à relire par un coach.
+- **Écartée nommée** : (b), qui fait reculer des gens qui progressent ; (c), qui laisserait trop dur un programme après une vraie baisse.
+
+## D-45 — Re-test : quoi, quand, et la question santé
+- **Date** : 2026-12-25 · **Statut** : validée fluideadmin (25/12) — « ok validé! », sur le plan S15
+- **Contexte** : D-35 prévoit l'option « Re-test » à côté de A et B ; depuis D-41, une séance composée peut ne plus contenir un exercice du bilan.
+- **Options** : retester les échelles du bilan · toutes les échelles travaillées (jusqu'à 14) · une par famille, prise dans les séances réelles
+- **Retenue** : une par famille (celle du bilan si elle est travaillée, sinon la première de la famille dans A puis B), plus les figures travaillées ; variante en cours ; chaque test peut être passé. Proposé à l'Accueil après 6 semaines sans être présélectionné, et toujours accessible dans Réglages. Une question santé avant de commencer : si oui, pas de test maximal, avis médical conseillé et bilan proposé.
+- **Écartée nommée** : les échelles du bilan telles quelles, parfois plus travaillées ; toutes les échelles, trop long.
+
+## D-46 — Schéma v7 : re-tests à part de l'historique
+- **Date** : 2026-12-25 · **Statut** : validée fluideadmin (25/12) — « ok validé! », sur le plan S15
+- **Contexte** : les résultats du re-test ne sont stockés nulle part (D-35), et iOS peut fermer l'app pendant un repos.
+- **Options** : (a) `retests` et `activeRetest` à côté de l'historique · (b) une séance d'un type spécial dans l'historique
+- **Retenue** : (a). `retests` garde la date, la variante, le max, le niveau avant et après ; `activeRetest` permet la reprise. Migration v6 → v7 : liste vide et `null`. Un re-test compte comme une séance dans la semaine et le calendrier ; le dernier max s'affiche dans la fiche de progrès, hors courbe et hors records.
+- **Écartée nommée** : (b), qui fausserait l'alternance A/B, les records et les courbes : un max unique ne se compare pas à une série de travail.
