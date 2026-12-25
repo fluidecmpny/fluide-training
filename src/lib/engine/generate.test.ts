@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeEquipment, estimatedMinutes, generateProgramme, nextTemplateId, prescribe, syncProgramme, testOptions } from './generate';
+import { changeEquipment, estimatedMinutes, generateProgramme, nextTemplateId, prescribe, prescribeExercises, syncProgramme, testOptions } from './generate';
 import { assessment, NO_RISK } from './testFixtures';
 import { GOAL_PARAMS } from './rules';
 import type { Assessment, Equipment, Goal, Programme } from './types';
@@ -326,6 +326,46 @@ describe('optional accessories (D-29)', () => {
     expect(p.templates[0]!.exercises).toContain('wheel_rollout');
     expect(p.templates[0]!.exercises).not.toContain('core_dynamic');
     expect(p.templates[1]!.exercises).toContain('ball_core');
+  });
+});
+
+describe('upper body without equipment (D-49)', () => {
+  const NEW = ['back_floor', 'triceps_bodyweight', 'shoulder_taps'];
+  const GOALS = ['strength', 'hypertrophy', 'endurance', 'skills', 'toning'] as const;
+  const KITS: Equipment[][] = [[], ['pullup_bar'], ['pullup_bar', 'dumbbells'], ['kettlebell', 'swiss_ball', 'ab_wheel', 'rings', 'jump_rope']];
+
+  it('fills the long sessions of a user without equipment', () => {
+    const p = ok(assessment({ sessionMinutes: 60 }));
+    expect(p.templates[0]!.exercises.slice(-2)).toEqual(['back_floor', 'triceps_bodyweight']);
+    expect(p.templates[1]!.exercises.slice(-2)).toEqual(['back_floor', 'shoulder_taps']);
+    for (const id of ['A', 'B']) {
+      expect(estimatedMinutes(p, id)).toBeGreaterThanOrEqual(54); // 46 and 47 min before
+      expect(estimatedMinutes(p, id)).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it('never takes a set from the other exercises, whatever the goal, equipment and duration', () => {
+    for (const goal of GOALS) {
+      for (const equipment of KITS) {
+        for (const sessionMinutes of [30, 45, 60] as const) {
+          const p = ok(assessment({ goal, equipment, sessionMinutes, maxDumbbellKg: 20 }));
+          for (const t of p.templates) {
+            const without = prescribeExercises(p, t.exercises.filter((id) => !NEW.includes(id)));
+            const withNew = prescribe(p, t.id);
+            const label = `${goal} ${equipment.join(',')} ${sessionMinutes} ${t.id}`;
+            for (const rx of without) expect(withNew.find((x) => x.exerciseId === rx.exerciseId)!.sets, `${label} ${rx.exerciseId}`).toBeGreaterThanOrEqual(rx.sets);
+          }
+        }
+      }
+    }
+  });
+
+  it('adds the ladders to an older programme, at the bottom rung, without touching the rest', () => {
+    const p = ok(assessment({ sessionMinutes: 60 }));
+    const old = { ...p, states: Object.fromEntries(Object.entries(p.states).filter(([id]) => !NEW.includes(id))) };
+    const synced = syncProgramme(old);
+    for (const id of NEW) expect(synced.states[id], id).toMatchObject({ stepIndex: 0, misses: 0 });
+    for (const [id, state] of Object.entries(old.states)) expect(synced.states[id], id).toEqual(state);
   });
 });
 

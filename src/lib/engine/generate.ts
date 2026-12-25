@@ -90,7 +90,8 @@ export function isPickable(ctx: SelectionContext, id: string): boolean {
 /**
  * Fills a blueprint (D-18): each slot takes its first available, unlocked, unused choice.
  * Skill slots only when figures are a goal, main or second (D-25). Skill and main slots are always filled; an
- * accessory enters only if the session still fits the announced duration with it.
+ * accessory enters only if the session still fits the announced duration with it, and an
+ * `onlyIfRoom` one only if the others also keep all their sets (D-49).
  */
 function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
   const chosen: string[] = [];
@@ -99,9 +100,16 @@ function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): st
     const pick = slot.choices.find((id) => !chosen.includes(id) && isPickable(ctx, id));
     if (!pick) continue;
     const fits = () => estimateSeconds(ctx, baseLayout(ctx, [...chosen, pick])) <= budgetSeconds(ctx);
-    if (slot.block !== 'accessory' || fits()) chosen.push(pick);
+    if (slot.block !== 'accessory' || (fits() && (!slot.onlyIfRoom || leavesSetsAlone(ctx, chosen, pick)))) chosen.push(pick);
   }
   return chosen;
+}
+
+/** Would the exercises already chosen keep the same number of sets with this one added? */
+function leavesSetsAlone(ctx: SelectionContext, chosen: readonly string[], added: string): boolean {
+  const before = layoutSession(ctx, chosen);
+  const after = layoutSession(ctx, [...chosen, added]);
+  return before.every((e, i) => after[i]!.sets >= e.sets);
 }
 
 export function isFigure(id: string): boolean {

@@ -109,6 +109,8 @@ export interface BlueprintSlot {
   block: Block;
   /** Ladder or dumbbell exercise ids, by preference. */
   choices: string[];
+  /** Accessory that enters only if no other exercise loses a set to it (D-49). */
+  onlyIfRoom?: boolean;
 }
 
 /** Recipe for one session template (A, B...), as data (D-18). */

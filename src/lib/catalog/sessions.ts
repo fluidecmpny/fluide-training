@@ -42,6 +42,10 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['kb_hinge', 'ball_hamstring'] },
       { block: 'accessory', choices: ['ring_row'] },
       { block: 'accessory', choices: ['jump_rope'] },
+      // Upper body without equipment (D-49): last, and only where time is left
+      // over once the exercises above have all their sets.
+      { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['triceps_bodyweight'], onlyIfRoom: true },
     ],
   },
   {
@@ -65,6 +69,9 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['kb_squat', 'ball_hamstring'] },
       { block: 'accessory', choices: ['ring_row'] },
       { block: 'accessory', choices: ['jump_rope'] },
+      // Upper body without equipment (D-49), see session A.
+      { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['shoulder_taps'], onlyIfRoom: true },
     ],
   },
 ];
