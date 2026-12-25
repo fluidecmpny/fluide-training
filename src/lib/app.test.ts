@@ -302,3 +302,31 @@ describe('AppState — re-test (D-45, D-46)', () => {
     expect(app.data.retests).toHaveLength(1);
   });
 });
+
+describe('AppState — rhythm change (D-47)', () => {
+  it('saves the new rhythm with its date, and keeps the history', () => {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment());
+    app.changeRhythm(6, 75, '2026-12-26');
+    const saved = JSON.parse(store.items[STORAGE_KEY]!);
+    expect(saved.programme).toMatchObject({ sessionsPerWeek: 6, sessionMinutes: 75 });
+    expect(saved.rhythm).toEqual([{ from: '2026-12-05', sessionsPerWeek: 3 }, { from: '2026-12-26', sessionsPerWeek: 6 }]);
+  });
+
+  it('keeps past goals when the bilan is done again', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    app.restartAssessment();
+    app.completeAssessment(assessment({ date: '2026-12-26', sessionsPerWeek: 5 }));
+    expect(app.data.rhythm).toEqual([{ from: '2026-12-05', sessionsPerWeek: 3 }, { from: '2026-12-26', sessionsPerWeek: 5 }]);
+  });
+
+  it('refuses a change during a session', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    app.startSession('2026-12-20');
+    expect(() => app.changeRhythm(6, 45, '2026-12-20')).toThrow();
+    expect(app.data.programme!.sessionsPerWeek).toBe(3);
+  });
+});

@@ -2,7 +2,7 @@
 // so that a coach can review them in one place.
 // TODO: have these values reviewed by a qualified coach (MANDAT, garde-fous).
 
-import type { Family, Goal, Metric, Programme, SecondaryGoal } from './types';
+import type { Family, Goal, Metric, Programme, SecondaryGoal, SessionMinutes } from './types';
 
 export type Range = readonly [min: number, max: number];
 
@@ -116,7 +116,19 @@ export const EXERCISES_PER_SESSION: Record<30 | 45 | 60, number> = { 30: 4, 45: 
 
 /** Sessions per week accepted by the generator. */
 export const MIN_SESSIONS_PER_WEEK = 2;
-export const MAX_SESSIONS_PER_WEEK = 4;
+export const MAX_SESSIONS_PER_WEEK = 6;
+
+/**
+ * From this many sessions a week, the upper / lower split replaces A/B (D-47). At 5 or 6, each half
+ * is trained about as often as the whole body at 3 a week.
+ */
+export const SPLIT_FROM_SESSIONS = 5;
+
+/** Durations offered (D-47). No 90 min: almost no equipment fills it. */
+export const SESSION_MINUTES: readonly SessionMinutes[] = [30, 45, 60, 75];
+
+/** A proposed session this many minutes shorter than announced is explained to the user (D-47). */
+export const UNFILLED_MINUTES = 10;
 
 // Dashboard & exercise list (stats.ts). Proposed by Claude in S04, not reviewed by a coach.
 

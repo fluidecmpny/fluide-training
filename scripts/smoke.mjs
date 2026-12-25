@@ -80,6 +80,7 @@ async function scenario(page) {
   await hidden('Circuit final');
   await click('Suivant');
   await see('Ton rythme');
+  await page.shot('bilan-rhythm');
   await click('Suivant');
   await see('Ton matériel');
   await click('Suivant');
@@ -193,6 +194,24 @@ async function scenario(page) {
   await see('Avant de commencer');
   await click('Pas maintenant');
   await see('Prochaine séance');
+
+  step('six sessions a week from the settings: upper / lower cycle, composed session dropped (D-47, D-51)');
+  await see('modifiée');
+  await click('Réglages');
+  await click('Modifier mon rythme');
+  await click('6');
+  await click('75');
+  await see('Tu débutes ou tu reprends');
+  await page.shot('rhythm');
+  await click('Enregistrer et effacer mes séances modifiées');
+  await see('Rythme mis à jour');
+  await click('Accueil');
+  await see('Haut 1');
+  await see('Bas 2');
+  await see('2 / 6 séances');
+  await see('moins que les 75 min prévues');
+  await hidden('modifiée');
+  await page.shot('home-split');
 }
 
 if (!CHROME) {

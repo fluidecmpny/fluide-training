@@ -2,7 +2,7 @@
 // Data is one JSON document under one key, with a schema version and migrations.
 // Changing the stored shape = new version + migration + test, and fluideadmin's approval.
 
-import type { Assessment, Programme, RetestRecord } from '../engine/types';
+import type { Assessment, Programme, RetestRecord, RhythmChange } from '../engine/types';
 import type { ActiveRetest, ActiveSession, SessionRecord } from '../session/types';
 
 export const STORAGE_KEY = 'fluide:data';
@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'fluide:data';
 export const CORRUPTED_KEY = 'fluide:corrupted';
 /** Where the stored text is copied, untouched, before it is migrated to a newer version (D-25). */
 export const PRE_MIGRATION_KEY = 'fluide:pre-migration';
-export const CURRENT_VERSION = 8;
+export const CURRENT_VERSION = 9;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
 export type ThemePreference = 'dark' | 'light' | 'auto';
@@ -35,6 +35,8 @@ export interface StoredData {
   retests: RetestRecord[];
   /** Added in v7 (D-46): the re-test being done. Never at the same time as `activeSession`. */
   activeRetest: ActiveRetest | null;
+  /** Added in v9 (D-47): weekly goals by date, oldest first. Outlives the programme, like the history. */
+  rhythm: RhythmChange[];
   settings: Settings;
 }
 
@@ -53,6 +55,7 @@ export function emptyData(): StoredData {
     activeSession: null,
     retests: [],
     activeRetest: null,
+    rhythm: [],
     settings: { installGuideDismissed: false, theme: 'dark', lastExportAt: null },
   };
 }
@@ -86,6 +89,16 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   // v7 → v8 (D-49, D-39): exercises may be back_floor, triceps_bodyweight or shoulder_taps, unknown to
   // an older app. Nothing to transform: their states are created by syncProgramme.
   7: (data) => ({ ...data, version: 8 }),
+  // v8 → v9 (D-47): weekly goals get dates. Past goals were never kept: the current one stands for
+  // all of them, as before. New values too: 5 or 6 sessions, 75 min, templates H1, B1, H2, B2.
+  8: (data) => {
+    // After « Refaire le bilan », only the last assessment still knows the goal.
+    const source = isRecord(data.programme) ? data.programme : isRecord(data.assessment) ? data.assessment : {};
+    const from = source.createdAt ?? source.date;
+    const { sessionsPerWeek } = source;
+    const known = typeof from === 'string' && ISO_DATE.test(from) && typeof sessionsPerWeek === 'number';
+    return { ...data, version: 9, rhythm: known ? [{ from, sessionsPerWeek }] : [] };
+  },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -115,6 +128,7 @@ export function migrate(raw: unknown): StoredData {
   const settings = isRecord(data.settings) ? data.settings : {};
   if (!Array.isArray(data.history ?? [])) throw new Error('Malformed history');
   if (!Array.isArray(data.retests ?? [])) throw new Error('Malformed retests');
+  if (!Array.isArray(data.rhythm ?? [])) throw new Error('Malformed rhythm');
   return {
     version: CURRENT_VERSION,
     assessment: (data.assessment as Assessment | null | undefined) ?? null,
@@ -123,6 +137,7 @@ export function migrate(raw: unknown): StoredData {
     activeSession: (data.activeSession as ActiveSession | null | undefined) ?? null,
     retests: (data.retests as RetestRecord[] | undefined) ?? [],
     activeRetest: (data.activeRetest as ActiveRetest | null | undefined) ?? null,
+    rhythm: (data.rhythm as RhythmChange[] | undefined) ?? [],
     settings: {
       installGuideDismissed:
         typeof settings.installGuideDismissed === 'boolean' ? settings.installGuideDismissed : base.settings.installGuideDismissed,

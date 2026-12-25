@@ -3,7 +3,7 @@
 
 import { getLoadedExercise, getProgression, getStep, isStepAvailable, nextAvailableStep } from './catalogQueries';
 import { loadIncrementKg, PROGRESS_LOOKBACK_SESSIONS, rangeFor, STUCK_AFTER_MISSES } from './rules';
-import type { IsoDate, Metric, Programme, ProgressEvent } from './types';
+import type { IsoDate, Metric, Programme, ProgressEvent, RhythmChange } from './types';
 
 // Minimal shapes of the session history. The engine must not import from `session/`
 // (session depends on engine), so it declares what it reads; SessionRecord satisfies them.
@@ -92,19 +92,42 @@ export function monthCalendar(history: readonly DatedSession[], year: number, mo
 }
 
 /**
+ * Adds a rhythm chosen on `date`. Several choices on one day: the last one counts. Nothing is
+ * added when the target does not move. Entries dated after `date` (phone clock moved back) are
+ * replaced, so the list stays in order.
+ */
+export function recordRhythm(rhythm: readonly RhythmChange[], date: IsoDate, sessionsPerWeek: number): RhythmChange[] {
+  const earlier = rhythm.filter((r) => r.from < date);
+  if (earlier.at(-1)?.sessionsPerWeek === sessionsPerWeek) return earlier;
+  return [...earlier, { from: date, sessionsPerWeek }];
+}
+
+/**
+ * Sessions to do in the week of `monday` for it to be held. In a week where the rhythm changed,
+ * the lowest target: raising it on a Saturday must not lose a week already held.
+ * Before the first known rhythm: that first one.
+ */
+function weekTarget(rhythm: readonly RhythmChange[], monday: IsoDate): number {
+  const sunday = addDays(monday, 6);
+  const before = rhythm.filter((r) => r.from <= monday).at(-1);
+  const during = rhythm.filter((r) => r.from > monday && r.from <= sunday);
+  const inForce = before ? [before, ...during] : during;
+  const targets = (inForce.length > 0 ? inForce : rhythm.slice(0, 1)).map((r) => r.sessionsPerWeek);
+  return Math.max(1, Math.min(...targets));
+}
+
+/**
  * Consecutive "held" weeks (sessions done ≥ target), counted back from today.
  * The current week counts once held, and never breaks the streak while it is not over.
- * Approximation: the target is the CURRENT programme's sessionsPerWeek; the history does
- * not keep the target of past weeks.
+ * Each week is judged on the target it had (D-47), see weekTarget.
  */
-export function heldWeeksStreak(history: readonly DatedSession[], today: IsoDate, sessionsPerWeek: number): number {
-  if (history.length === 0) return 0;
-  const target = Math.max(1, sessionsPerWeek);
+export function heldWeeksStreak(history: readonly DatedSession[], today: IsoDate, rhythm: readonly RhythmChange[]): number {
+  if (history.length === 0 || rhythm.length === 0) return 0;
   const current = weekStart(today);
-  let streak = sessionsInWeek(history, current) >= target ? 1 : 0;
+  let streak = sessionsInWeek(history, current) >= weekTarget(rhythm, current) ? 1 : 0;
   const earliest = history.reduce((min, s) => (s.date < min ? s.date : min), history[0]!.date);
   for (let monday = addDays(current, -7); monday >= weekStart(earliest); monday = addDays(monday, -7)) {
-    if (sessionsInWeek(history, monday) < target) break;
+    if (sessionsInWeek(history, monday) < weekTarget(rhythm, monday)) break;
     streak++;
   }
   return streak;

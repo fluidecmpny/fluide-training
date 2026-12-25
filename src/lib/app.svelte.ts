@@ -3,10 +3,12 @@
 
 import {
   changeEquipment,
+  changeRhythm,
   generateProgramme,
   keepSession,
   nextTemplateId,
   prescribeExercises,
+  recordRhythm,
   removeFromDay,
   resetSession,
   syncProgramme,
@@ -17,6 +19,7 @@ import {
   type GenerationResult,
   type RetestRecord,
   type SessionList,
+  type SessionMinutes,
 } from './engine';
 import type { Programme } from './engine';
 import { finishSession } from './session/finish';
@@ -114,6 +117,7 @@ export class AppState {
     if (result.status === 'ok') {
       this.data.assessment = assessment;
       this.data.programme = result.programme;
+      this.data.rhythm = recordRhythm($state.snapshot(this.data.rhythm), assessment.date, assessment.sessionsPerWeek);
       this.data.activeSession = null;
       this.data.activeRetest = null;
       this.#persist();
@@ -130,6 +134,19 @@ export class AppState {
     if (!programme) throw new Error('No programme');
     if (activeSession || this.data.activeRetest) throw new Error('Equipment cannot change during a session');
     this.data.programme = changeEquipment(programme, equipment, maxDumbbellKg);
+    this.#persist();
+  }
+
+  /**
+   * New weekly rhythm and duration without a new bilan (D-47), from `today`. Progress is kept (see
+   * changeRhythm). Refused during a session, like any change of the templates.
+   */
+  changeRhythm(sessionsPerWeek: number, sessionMinutes: SessionMinutes, today: string): void {
+    const { programme, activeSession } = this.data;
+    if (!programme) throw new Error('No programme');
+    if (activeSession || this.data.activeRetest) throw new Error('Rhythm cannot change during a session');
+    this.data.programme = changeRhythm($state.snapshot(programme) as Programme, sessionsPerWeek, sessionMinutes);
+    this.data.rhythm = recordRhythm($state.snapshot(this.data.rhythm), today, sessionsPerWeek);
     this.#persist();
   }
 

@@ -38,6 +38,7 @@ function fullData(): StoredData {
     assessment: a,
     programme: r.programme,
     history: [{ date: '2026-12-05', templateId: 'A', exercises: [] }],
+    rhythm: [{ from: '2026-12-05', sessionsPerWeek: 3 }],
     settings: { installGuideDismissed: true, theme: 'light', lastExportAt: '2026-12-01' },
   };
 }
@@ -358,5 +359,49 @@ describe('migration v7 → v8 (D-49)', () => {
     const store = memoryStore({ [STORAGE_KEY]: text });
     expect(load(store).data.version).toBe(CURRENT_VERSION);
     expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+});
+
+describe('migration v8 → v9 (D-47)', () => {
+  /** A document as v8 wrote it: no dated goal. */
+  function v8() {
+    const { rhythm: _rhythm, ...rest } = fullData();
+    return { ...rest, version: 8 };
+  }
+
+  it('keeps every stored field and dates the current goal from the programme', () => {
+    expect(migrate(v8())).toEqual(fullData());
+  });
+
+  it('takes the goal of the last assessment while the bilan is being redone', () => {
+    expect(migrate({ ...v8(), programme: null }).rhythm).toEqual([{ from: '2026-12-05', sessionsPerWeek: 3 }]);
+  });
+
+  it('starts empty when no goal was ever chosen', () => {
+    expect(migrate({ ...v8(), programme: null, assessment: null }).rhythm).toEqual([]);
+  });
+
+  it('keeps a split programme and its goals through export and import', () => {
+    const a = assessment({ sessionsPerWeek: 6, sessionMinutes: 75 });
+    const r = generateProgramme(a);
+    if (r.status !== 'ok') throw new Error('expected a programme');
+    const data: StoredData = {
+      ...fullData(),
+      assessment: a,
+      programme: r.programme,
+      rhythm: [{ from: '2026-12-05', sessionsPerWeek: 3 }, { from: '2026-12-26', sessionsPerWeek: 6 }],
+    };
+    expect(importJson(exportJson(data))).toEqual(data);
+  });
+
+  it('copies a v8 save before migrating it', () => {
+    const text = JSON.stringify(v8());
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    expect(load(store).data.version).toBe(CURRENT_VERSION);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+
+  it('rejects a malformed rhythm', () => {
+    expect(() => migrate({ ...fullData(), rhythm: 'nope' })).toThrow();
   });
 });

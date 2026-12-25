@@ -4,10 +4,12 @@ export * from './types';
 export { screen } from './screening';
 export {
   changeEquipment,
+  changeRhythm,
   estimatedDayMinutes,
   exerciseName,
   estimatedMinutes,
   generateProgramme,
+  losesCustomSessions,
   nextTemplateId,
   prescribe,
   prescribeExercises,
@@ -44,11 +46,12 @@ export {
   type RecordedSession,
   type VariantRecord,
 } from './records';
-export { EFFORT_CUES, GOAL_PARAMS, goalsLabel, rangeFor, RETEST_REST_SECONDS, SECONDARY_GOAL_LABELS, secondaryGoalsFor, type GoalParams } from './rules';
+export { EFFORT_CUES, GOAL_PARAMS, goalsLabel, rangeFor, RETEST_REST_SECONDS, SECONDARY_GOAL_LABELS, secondaryGoalsFor, SESSION_MINUTES, SPLIT_FROM_SESSIONS, UNFILLED_MINUTES, type GoalParams } from './rules';
 export {
   weekSummary,
   monthCalendar,
   heldWeeksStreak,
+  recordRhythm,
   exerciseOverview,
   exerciseStatus,
   programmeExercises,

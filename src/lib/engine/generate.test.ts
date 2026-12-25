@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { changeEquipment, estimatedMinutes, generateProgramme, nextTemplateId, prescribe, prescribeExercises, syncProgramme, testOptions } from './generate';
+import { LOADED_EXERCISES, PROGRESSIONS } from '../catalog/catalog';
+import { keepSession } from './compose';
+import { changeEquipment, changeRhythm, estimatedMinutes, generateProgramme, losesCustomSessions, nextTemplateId, prescribe, prescribeExercises, syncProgramme, testOptions } from './generate';
 import { assessment, NO_RISK } from './testFixtures';
-import { GOAL_PARAMS } from './rules';
+import { GOAL_PARAMS, SESSION_MINUTES } from './rules';
 import type { Assessment, Equipment, Goal, Programme } from './types';
 
 function allExercises(p: Programme): string[] {
@@ -110,7 +112,7 @@ describe('generateProgramme', () => {
     expect(p.states['push']!.stepIndex).toBe(2); // one rung below push-ups
   });
 
-  it.each([1, 5, 2.5])('rejects %s sessions per week', (n) => {
+  it.each([1, 7, 2.5])('rejects %s sessions per week', (n) => {
     expect(() => generateProgramme(assessment({ sessionsPerWeek: n }))).toThrow();
   });
 
@@ -456,5 +458,83 @@ describe('changeEquipment (D-29)', () => {
     const p = withBar();
     const q = changeEquipment(p, ['pullup_bar', 'bands', 'kettlebell']);
     for (const [id, state] of Object.entries(p.states)) expect(q.states[id], id).toEqual(state);
+  });
+});
+
+describe('upper / lower split at 5 or 6 sessions a week (D-47)', () => {
+  const FULL = { equipment: ['pullup_bar', 'dumbbells'] as Equipment[], maxDumbbellKg: 20 };
+
+  it('keeps A/B up to 4 sessions, then cycles Haut 1, Bas 1, Haut 2, Bas 2', () => {
+    expect(ok(assessment({ sessionsPerWeek: 4 })).weekPlan).toEqual(['A', 'B', 'A', 'B']);
+    expect(ok(assessment({ sessionsPerWeek: 5 })).weekPlan).toEqual(['H1', 'B1', 'H2', 'B2', 'H1']);
+    expect(ok(assessment({ sessionsPerWeek: 6 })).weekPlan).toEqual(['H1', 'B1', 'H2', 'B2', 'H1', 'B1']);
+  });
+
+  it('never trains legs on an upper day, nor push or pull on a lower one', () => {
+    for (const equipment of [{}, FULL]) {
+      const p = ok(assessment({ ...equipment, sessionsPerWeek: 6, sessionMinutes: 75 }));
+      for (const t of p.templates) {
+        const families = t.exercises.map((id) => (PROGRESSIONS.find((x) => x.id === id) ?? LOADED_EXERCISES.find((x) => x.id === id))!.family);
+        for (const family of t.id.startsWith('H') ? ['legs'] : ['push', 'pull']) expect(families, t.id).not.toContain(family);
+      }
+    }
+  });
+
+  it('fits the announced duration, main block of three included, for every goal and duration', () => {
+    for (const goal of Object.keys(GOAL_PARAMS) as Goal[]) {
+      for (const sessionMinutes of SESSION_MINUTES) {
+        for (const equipment of [{}, FULL]) {
+          const p = ok(assessment({ ...equipment, goal, sessionMinutes, sessionsPerWeek: 6 }));
+          for (const t of p.templates) {
+            expect(t.exercises.length, `${goal} ${t.id}`).toBeGreaterThanOrEqual(3);
+            expect(estimatedMinutes(p, t.id), `${goal} ${sessionMinutes} ${t.id}`).toBeLessThanOrEqual(sessionMinutes);
+          }
+        }
+      }
+    }
+  });
+
+  it('uses the bodyweight upper-body ladders where time is left (D-49)', () => {
+    const p = ok(assessment({ sessionsPerWeek: 6, sessionMinutes: 60 }));
+    expect(p.templates[0]!.exercises).toEqual(expect.arrayContaining(['back_floor', 'triceps_bodyweight']));
+    expect(estimatedMinutes(p, 'H1')).toBeGreaterThanOrEqual(45);
+  });
+
+  it('starts the new cycle at its first session after an A or a B', () => {
+    const p = ok(assessment({ sessionsPerWeek: 5 }));
+    expect(nextTemplateId(p, 'B')).toBe('H1');
+    expect(nextTemplateId(p, 'B2')).toBe('H1');
+  });
+});
+
+describe('changeRhythm (D-47, D-51)', () => {
+  const kept = () => keepSession(ok(assessment()), 'A', { exercises: ['push', 'legs'], mainCount: 2 });
+
+  it('changes sessions and duration, and keeps every progress', () => {
+    const p = ok(assessment());
+    const q = changeRhythm(p, 6, 75);
+    expect(q).toMatchObject({ sessionsPerWeek: 6, sessionMinutes: 75, states: p.states });
+    expect(q.templates.map((t) => t.id)).toEqual(['H1', 'B1', 'H2', 'B2']);
+  });
+
+  it('keeps composed sessions while the cycle stays the same', () => {
+    expect(losesCustomSessions(kept(), 4)).toBe(false);
+    expect(changeRhythm(kept(), 4, 60).customSessions).toEqual(kept().customSessions);
+  });
+
+  it('drops them between A/B and the split, both ways', () => {
+    expect(losesCustomSessions(kept(), 5)).toBe(true);
+    const split = changeRhythm(kept(), 5, 45);
+    expect(split).not.toHaveProperty('customSessions');
+    const own = keepSession(split, 'H1', { exercises: ['push'], mainCount: 1 });
+    expect(changeRhythm(own, 3, 45)).not.toHaveProperty('customSessions');
+  });
+
+  it('has nothing to drop without composed sessions', () => {
+    expect(losesCustomSessions(ok(assessment()), 6)).toBe(false);
+  });
+
+  it('rejects a rhythm the bilan would reject', () => {
+    expect(() => changeRhythm(ok(assessment()), 7, 45)).toThrow();
   });
 });

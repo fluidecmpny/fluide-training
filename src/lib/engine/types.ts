@@ -192,16 +192,28 @@ export interface RetestRecord {
   results: RetestResult[];
 }
 
+/** Announced session durations. 75 min added in v9 (D-47). */
+export type SessionMinutes = 30 | 45 | 60 | 75;
+
+/**
+ * Added in v9 (D-47): the weekly goal chosen on a date. Kept apart from the programme, which a new
+ * bilan replaces: past weeks are judged on the goal they had.
+ */
+export interface RhythmChange {
+  from: IsoDate;
+  sessionsPerWeek: number;
+}
+
 export interface Assessment {
   date: IsoDate;
   /** Main goal (D-20). */
   goal: Goal;
   /** Optional second goal, never equal to the main one (D-25). */
   secondaryGoal?: SecondaryGoal;
-  /** Sessions per week, 2 to 4. */
+  /** Sessions per week, 2 to 6 (D-47). */
   sessionsPerWeek: number;
   /** Available time per session, in minutes. */
-  sessionMinutes: 30 | 45 | 60;
+  sessionMinutes: SessionMinutes;
   equipment: Equipment[];
   /** Heaviest dumbbell available, per hand, in kg. Required if `dumbbells` owned. */
   maxDumbbellKg?: number;
@@ -258,7 +270,7 @@ export interface Programme {
   /** Optional second goal, never equal to the main one (D-25). */
   secondaryGoal?: SecondaryGoal;
   sessionsPerWeek: number;
-  sessionMinutes: 30 | 45 | 60;
+  sessionMinutes: SessionMinutes;
   equipment: Equipment[];
   maxDumbbellKg?: number;
   /** Conservative mode, set when screening returned `caution`. */

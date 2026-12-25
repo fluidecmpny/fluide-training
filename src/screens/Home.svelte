@@ -19,6 +19,7 @@
     retestTests,
     sessionChoices,
     templateList,
+    UNFILLED_MINUTES,
     weekSummary,
   } from '../lib/engine';
   import type { Block, Family, Prescription } from '../lib/engine';
@@ -162,7 +163,7 @@
   const isPair = (group: Item[]) => group.filter((it) => it.rx.sets > 0).length > 1;
 
   const week = $derived(weekSummary(app.trainingDays, today, perWeek));
-  const streak = $derived(heldWeeksStreak(app.trainingDays, today, perWeek));
+  const streak = $derived(heldWeeksStreak(app.trainingDays, today, app.data.rhythm));
   const backup = $derived(backupStatus(app.data, today));
 
   const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -229,7 +230,7 @@
       {/if}
     </div>
     {#if programme.templates.length > 1 || tests.length > 0}
-      <div class="template-choice" role="radiogroup" aria-label="Séance du jour">
+      <div class="template-choice" class:many={programme.templates.length > 2} role="radiogroup" aria-label="Séance du jour">
         {#each programme.templates as t (t.id)}
           <button role="radio" aria-checked={!showRetest && t.id === nextId} class:active={!showRetest && t.id === nextId} onclick={() => chooseTemplate(t.id)}>
             {t.name}{#if t.id === proposedId}<span class="small">&nbsp;· prévue</span>{/if}{#if isCustom(t.id)}<span class="small muted custom">modifiée</span>{/if}
@@ -311,6 +312,13 @@
           Circuit final : enchaîne les exercices, {GOAL_PARAMS.toning.roundRestSeconds} s de repos entre les tours.{/if}
       {/if}
     </p>
+    {#if minutes <= programme.sessionMinutes - UNFILLED_MINUTES && !changed && !isCustom(nextId)}
+      <!-- An honest short session rather than filler (D-47). Only for the sessions the engine proposes. -->
+      <p class="muted small rest">
+        {params.format === 'circuit' ? `Environ ${minutes} min : c'est` : "C'est"} moins que les {programme.sessionMinutes} min prévues. Ton matériel et
+        ton niveau actuels n'offrent pas assez d'exercices différents pour remplir la durée.
+      </p>
+    {/if}
     {#if minutes > programme.sessionMinutes}
       <!-- The estimate is already given just above, except for a session run as a circuit. -->
       <p class="notice small">
@@ -476,6 +484,11 @@
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: 0.5rem;
+  }
+  /* Upper / lower cycle (D-47): four sessions, and the re-test, do not fit in one row on a phone. */
+  .template-choice.many {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
   }
   .template-choice button {
     min-height: 48px;

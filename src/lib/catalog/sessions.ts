@@ -76,6 +76,89 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
   },
 ];
 
+// Upper / lower split (D-47), from SPLIT_FROM_SESSIONS sessions a week: A and B train the whole
+// body, so doing them on consecutive days leaves no muscle a day off. Cycle: Haut 1, Bas 1,
+// Haut 2, Bas 2. Same conventions as A/B: figures first, exactly three main slots, then the
+// accessories while time allows. Core has no day of its own: it completes both halves, with
+// different exercises on consecutive days.
+// Proposed by Claude in S16, not sourced and not reviewed by a coach.
+export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
+  {
+    id: 'H1',
+    name: 'Haut 1',
+    slots: [
+      { block: 'skill', choices: ['handstand', 'l_sit'] },
+      { block: 'main', choices: ['pull_bar', 'pull_row'] },
+      { block: 'main', choices: ['push'] },
+      { block: 'main', choices: ['push_vertical', 'core'] },
+      { block: 'accessory', choices: ['pull_row', 'dumbbell_row', 'ring_row'] },
+      { block: 'accessory', choices: ['floor_press'] },
+      { block: 'accessory', choices: ['core'] },
+      { block: 'accessory', choices: ['shoulder_health'] },
+      { block: 'accessory', choices: ['biceps_curl'] },
+      { block: 'accessory', choices: ['triceps_extension'] },
+      { block: 'accessory', choices: ['ring_row', 'dumbbell_row'] },
+      { block: 'accessory', choices: ['lateral_raise'] },
+      // Upper body without equipment (D-49): last, and only where time is left over.
+      { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['triceps_bodyweight'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['shoulder_taps'], onlyIfRoom: true },
+    ],
+  },
+  {
+    id: 'B1',
+    name: 'Bas 1',
+    slots: [
+      { block: 'skill', choices: ['l_sit'] },
+      { block: 'main', choices: ['legs'] },
+      { block: 'main', choices: ['kb_hinge', 'dumbbell_rdl', 'hinge'] },
+      { block: 'main', choices: ['core_side'] },
+      { block: 'accessory', choices: ['goblet_squat', 'kb_squat'] },
+      { block: 'accessory', choices: ['ball_hamstring', 'hinge'] },
+      { block: 'accessory', choices: ['wheel_rollout', 'ball_core', 'core_dynamic'] },
+      { block: 'accessory', choices: ['reverse_lunge'] },
+      { block: 'accessory', choices: ['jump_rope'] },
+    ],
+  },
+  {
+    id: 'H2',
+    name: 'Haut 2',
+    slots: [
+      { block: 'skill', choices: ['muscle_up', 'front_lever', 'handstand', 'l_sit'] },
+      { block: 'main', choices: ['pull_row', 'pull_bar'] },
+      { block: 'main', choices: ['push_vertical', 'push'] },
+      { block: 'main', choices: ['pull_bar', 'push', 'core'] },
+      { block: 'accessory', choices: ['push', 'overhead_press'] },
+      { block: 'accessory', choices: ['dumbbell_row', 'ring_row', 'shoulder_health'] },
+      { block: 'accessory', choices: ['core'] },
+      { block: 'accessory', choices: ['overhead_press'] },
+      { block: 'accessory', choices: ['shoulder_health'] },
+      { block: 'accessory', choices: ['lateral_raise'] },
+      { block: 'accessory', choices: ['biceps_curl'] },
+      { block: 'accessory', choices: ['triceps_extension'] },
+      // Upper body without equipment (D-49): last, and only where time is left over.
+      { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['shoulder_taps'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['triceps_bodyweight'], onlyIfRoom: true },
+    ],
+  },
+  {
+    id: 'B2',
+    name: 'Bas 2',
+    slots: [
+      { block: 'skill', choices: ['l_sit'] },
+      { block: 'main', choices: ['hinge'] },
+      { block: 'main', choices: ['legs'] },
+      { block: 'main', choices: ['core_side'] },
+      { block: 'accessory', choices: ['reverse_lunge', 'kb_squat'] },
+      { block: 'accessory', choices: ['dumbbell_rdl', 'kb_hinge', 'ball_hamstring'] },
+      { block: 'accessory', choices: ['ball_core', 'wheel_rollout', 'core_dynamic'] },
+      { block: 'accessory', choices: ['goblet_squat'] },
+      { block: 'accessory', choices: ['jump_rope'] },
+    ],
+  },
+];
+
 export const WARMUP_DRILLS: Drill[] = [
   { id: 'march_jacks', name: 'Montées de genoux ou jumping jacks', cue: '1 à 2 min, rythme qui monte doucement.', area: 'general' },
   // Optional accessories (D-29): when owned, they take the place of march_jacks; rower first.

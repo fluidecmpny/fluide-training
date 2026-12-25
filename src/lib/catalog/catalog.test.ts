@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOADED_EXERCISES, PROGRESSIONS } from './catalog';
-import { COOLDOWN_DRILLS, SESSION_BLUEPRINTS, WARMUP_DRILLS } from './sessions';
+import { COOLDOWN_DRILLS, SESSION_BLUEPRINTS, SPLIT_BLUEPRINTS, WARMUP_DRILLS } from './sessions';
 import { HOW_TO } from './howto';
 import { isProgressionAvailable } from '../engine/catalogQueries';
 import type { Family } from '../engine/types';
@@ -84,14 +84,14 @@ describe('session blueprints (D-18)', () => {
   const allIds = new Set([...PROGRESSIONS.map((p) => p.id), ...LOADED_EXERCISES.map((e) => e.id)]);
 
   it('only name exercises that exist', () => {
-    for (const bp of SESSION_BLUEPRINTS) {
+    for (const bp of [...SESSION_BLUEPRINTS, ...SPLIT_BLUEPRINTS]) {
       for (const slot of bp.slots) for (const id of slot.choices) expect(allIds.has(id), `${bp.id}: ${id}`).toBe(true);
     }
   });
 
   it('have exactly three main slots, after the skill slots and before the accessories', () => {
     const rank = { skill: 0, main: 1, accessory: 2 } as const;
-    for (const bp of SESSION_BLUEPRINTS) {
+    for (const bp of [...SESSION_BLUEPRINTS, ...SPLIT_BLUEPRINTS]) {
       expect(bp.slots.filter((s) => s.block === 'main'), bp.id).toHaveLength(3);
       const ranks = bp.slots.map((s) => rank[s.block]);
       expect(ranks, bp.id).toEqual([...ranks].sort((a, b) => a - b));
@@ -99,7 +99,7 @@ describe('session blueprints (D-18)', () => {
   });
 
   it('always fill their main slots with bodyweight only', () => {
-    for (const bp of SESSION_BLUEPRINTS) {
+    for (const bp of [...SESSION_BLUEPRINTS, ...SPLIT_BLUEPRINTS]) {
       for (const slot of bp.slots.filter((s) => s.block === 'main')) {
         const fallback = slot.choices.some((id) => {
           const p = PROGRESSIONS.find((x) => x.id === id);

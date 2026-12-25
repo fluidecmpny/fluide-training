@@ -1,9 +1,10 @@
 <script lang="ts">
   // Settings tab (D-13). Holds "Refaire le bilan", moved from the home screen, the theme (D-14)
-  // the data export / import (D-22) and the equipment, changeable at any time (D-29).
+  // the data export / import (D-22), the equipment (D-29) and the rhythm (D-47), changeable at any time.
   import EquipmentPicker from '../components/EquipmentPicker.svelte';
   import ImportBackup from '../components/ImportBackup.svelte';
-  import { goalsLabel, retestTests, type Equipment } from '../lib/engine';
+  import RhythmPicker from '../components/RhythmPicker.svelte';
+  import { goalsLabel, losesCustomSessions, retestTests, type Equipment, type SessionMinutes } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { exportBackup } from '../lib/backup';
   import { localToday } from '../lib/platform';
@@ -63,6 +64,26 @@
     equipmentSaved = true;
   }
 
+  // Rhythm (D-47): same draft as the equipment.
+  let editingRhythm = $state(false);
+  let draftPerWeek = $state(3);
+  let draftMinutes = $state<SessionMinutes>(45);
+  let rhythmSaved = $state(false);
+  const losesSessions = $derived(programme ? losesCustomSessions(programme, draftPerWeek) : false);
+  function startRhythm() {
+    if (!programme) return;
+    draftPerWeek = programme.sessionsPerWeek;
+    draftMinutes = programme.sessionMinutes;
+    rhythmSaved = false;
+    confirmRestart = false;
+    editingRhythm = true;
+  }
+  function saveRhythm() {
+    app.changeRhythm(draftPerWeek, draftMinutes, localToday());
+    editingRhythm = false;
+    rhythmSaved = true;
+  }
+
   function formatDate(iso: string): string {
     return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
@@ -94,6 +115,21 @@
         <dt>Dernier test</dt>
         <dd>{formatDate(programme.lastAssessedAt)}</dd>
       </dl>
+      {#if editingRhythm}
+        <p class="muted small hint">Tes progrès sont gardés. Tes semaines passées restent jugées sur ton ancien rythme.</p>
+        <RhythmPicker bind:sessionsPerWeek={draftPerWeek} bind:sessionMinutes={draftMinutes} conservative={programme.conservative} />
+        {#if losesSessions}
+          <!-- The confirmation of D-51: said before the button that does it. -->
+          <p class="notice small">Ce rythme change le découpage de tes séances : celles que tu as modifiées seront effacées, et remplacées par les séances proposées.</p>
+        {/if}
+        <button class="btn" class:btn-danger={losesSessions} class:btn-primary={!losesSessions} onclick={saveRhythm}>
+          {losesSessions ? 'Enregistrer et effacer mes séances modifiées' : 'Enregistrer mon rythme'}
+        </button>
+        <button class="btn btn-ghost" onclick={() => (editingRhythm = false)}>Annuler</button>
+      {:else}
+        {#if rhythmSaved}<p class="muted small hint" role="status">Rythme mis à jour.</p>{/if}
+        <button class="btn" onclick={startRhythm}>Modifier mon rythme</button>
+      {/if}
 
       {#if canRetest && !confirmRestart}
         <button class="btn" onclick={() => app.startRetest(localToday())}>Refaire mes tests</button>

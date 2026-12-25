@@ -1,7 +1,7 @@
 // Programme generation: from a bilan to a programme.
 
 import { LOADED_EXERCISES, PROGRESSIONS } from '../catalog/catalog';
-import { SESSION_BLUEPRINTS } from '../catalog/sessions';
+import { SESSION_BLUEPRINTS, SPLIT_BLUEPRINTS } from '../catalog/sessions';
 import {
   getLoadedExercise,
   getProgression,
@@ -13,7 +13,7 @@ import {
 } from './catalogQueries';
 import { baseLayout, budgetSeconds, estimateSeconds, layoutSession, MAIN_EXERCISES, type LayoutContext } from './layout';
 import { defaultLadderState, defaultLoadedState, fitLadderToEquipment, placeFromTest } from './placement';
-import { MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, rangeFor } from './rules';
+import { MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, rangeFor, SPLIT_FROM_SESSIONS } from './rules';
 import { screen } from './screening';
 import type {
   Assessment,
@@ -26,6 +26,7 @@ import type {
   SecondaryGoal,
   SessionBlueprint,
   SessionList,
+  SessionMinutes,
   SessionTemplate,
 } from './types';
 
@@ -37,11 +38,15 @@ export type GenerationResult =
 /** Order in which families fill the session. Figures come first when they are the goal. */
 const FAMILY_ORDER: Family[] = ['push', 'pull', 'legs', 'core'];
 
-function validate(assessment: Assessment): void {
-  const { sessionsPerWeek, equipment, maxDumbbellKg } = assessment;
+function validateSessionsPerWeek(sessionsPerWeek: number): void {
   if (!Number.isInteger(sessionsPerWeek) || sessionsPerWeek < MIN_SESSIONS_PER_WEEK || sessionsPerWeek > MAX_SESSIONS_PER_WEEK) {
     throw new Error(`sessionsPerWeek must be an integer between ${MIN_SESSIONS_PER_WEEK} and ${MAX_SESSIONS_PER_WEEK}`);
   }
+}
+
+function validate(assessment: Assessment): void {
+  const { equipment, maxDumbbellKg } = assessment;
+  validateSessionsPerWeek(assessment.sessionsPerWeek);
   if (assessment.secondaryGoal !== undefined && (assessment.secondaryGoal as string) === assessment.goal) {
     throw new Error('secondaryGoal must differ from goal');
   }
@@ -75,7 +80,7 @@ function loadedExercises(equipment: readonly Equipment[]): string[] {
   return LOADED_EXERCISES.filter((e) => isLoadedAvailable(e, equipment)).map((e) => e.id);
 }
 
-type SelectionContext = LayoutContext & Pick<Programme, 'equipment' | 'customSessions'>;
+type SelectionContext = LayoutContext & Pick<Programme, 'equipment' | 'customSessions' | 'sessionsPerWeek'>;
 
 /** Figures are trained when « Callisthénie » is the main goal or the second one (D-25). */
 function trainsFigures(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): boolean {
@@ -137,12 +142,19 @@ function toTemplate(bp: SessionBlueprint, { exercises, mainCount }: SessionList)
   return { id: bp.id, name: bp.name, exercises, ...(mainCount !== MAIN_EXERCISES ? { mainCount } : {}) };
 }
 
+/** Upper / lower cycle rather than A/B (D-47)? */
+function isSplit(sessionsPerWeek: number): boolean {
+  return sessionsPerWeek >= SPLIT_FROM_SESSIONS;
+}
+
 /**
- * One template per blueprint (A, B). The user's own session when they kept one (D-41), limited to
- * what is doable today; the recipe otherwise, or when nothing of theirs is doable any more.
+ * One template per blueprint: A and B, or the upper / lower cycle for 5 or 6 sessions a week
+ * (D-47). The user's own session when they kept one (D-41), limited to what is doable today;
+ * the recipe otherwise, or when nothing of theirs is doable any more.
  */
 function buildTemplates(ctx: SelectionContext): SessionTemplate[] {
-  return SESSION_BLUEPRINTS.map((bp) => {
+  const blueprints = isSplit(ctx.sessionsPerWeek) ? SPLIT_BLUEPRINTS : SESSION_BLUEPRINTS;
+  return blueprints.map((bp) => {
     const custom = ctx.customSessions?.[bp.id];
     if (custom) {
       const doable = filterList(custom, (id) => isPickable(ctx, id));
@@ -152,7 +164,7 @@ function buildTemplates(ctx: SelectionContext): SessionTemplate[] {
   });
 }
 
-/** Templates alternate through the week: A, B, A, B... */
+/** Templates follow one another through the week: A, B, A... or Haut 1, Bas 1, Haut 2, Bas 2, Haut 1... */
 function buildWeekPlan(templates: readonly SessionTemplate[], sessionsPerWeek: number): string[] {
   return Array.from({ length: sessionsPerWeek }, (_, i) => templates[i % templates.length]!.id);
 }
@@ -200,6 +212,7 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
   const templates = buildTemplates({
     goal: assessment.goal,
     ...(assessment.secondaryGoal ? { secondaryGoal: assessment.secondaryGoal } : {}),
+    sessionsPerWeek: assessment.sessionsPerWeek,
     sessionMinutes: assessment.sessionMinutes,
     equipment: assessment.equipment,
     states,
@@ -272,6 +285,23 @@ export function changeEquipment(programme: Programme, equipment: readonly Equipm
   }
   const { maxDumbbellKg: _previous, ...rest } = programme;
   return syncProgramme({ ...rest, equipment: owned, ...(heaviest !== undefined ? { maxDumbbellKg: heaviest } : {}), states });
+}
+
+/** Would this rhythm drop sessions the user composed (D-51)? */
+export function losesCustomSessions(programme: Programme, sessionsPerWeek: number): boolean {
+  return programme.customSessions !== undefined && isSplit(programme.sessionsPerWeek) !== isSplit(sessionsPerWeek);
+}
+
+/**
+ * Changes the weekly rhythm and the announced duration without a new bilan (D-47). Progress is
+ * kept. Composed sessions are kept too, except between A/B and the upper / lower cycle: the
+ * sessions they stood for no longer exist (D-51). Must not run during a session, like syncProgramme.
+ */
+export function changeRhythm(programme: Programme, sessionsPerWeek: number, sessionMinutes: SessionMinutes): Programme {
+  validateSessionsPerWeek(sessionsPerWeek);
+  const { customSessions, ...rest } = programme;
+  const kept = customSessions && !losesCustomSessions(programme, sessionsPerWeek) ? { customSessions } : {};
+  return syncProgramme({ ...rest, ...kept, sessionsPerWeek, sessionMinutes });
 }
 
 /** What the session screen shows for a template: exercises in order, with sets, rest and superset group. */

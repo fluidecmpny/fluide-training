@@ -8,6 +8,7 @@ import {
   heldWeeksStreak,
   lastPerformance,
   monthCalendar,
+  recordRhythm,
   programmeExercises,
   type SessionWithEvents,
   weekStart,
@@ -90,30 +91,64 @@ describe('monthCalendar', () => {
 
 describe('heldWeeksStreak', () => {
   // Two sessions per week target.
+  const TWO = [{ from: '2026-11-01', sessionsPerWeek: 2 }];
   const held = (monday: string) => [monday, addDays(monday, 2)];
 
   it('is zero without history', () => {
-    expect(heldWeeksStreak([], SATURDAY, 2)).toBe(0);
+    expect(heldWeeksStreak([], SATURDAY, TWO)).toBe(0);
   });
 
   it('counts past held weeks; an unfinished current week does not break the streak', () => {
     const history = dated(...held('2026-11-16'), ...held('2026-11-23'), '2026-11-30');
-    expect(heldWeeksStreak(history, SATURDAY, 2)).toBe(2);
+    expect(heldWeeksStreak(history, SATURDAY, TWO)).toBe(2);
   });
 
   it('counts the current week once it is held', () => {
     const history = dated(...held('2026-11-23'), ...held('2026-11-30'));
-    expect(heldWeeksStreak(history, SATURDAY, 2)).toBe(2);
+    expect(heldWeeksStreak(history, SATURDAY, TWO)).toBe(2);
   });
 
   it('stops at the first missed past week', () => {
     const history = dated(...held('2026-11-09'), '2026-11-16', ...held('2026-11-23'));
-    expect(heldWeeksStreak(history, SATURDAY, 2)).toBe(1);
+    expect(heldWeeksStreak(history, SATURDAY, TWO)).toBe(1);
   });
 
   it('is zero when last week was missed, even with older held weeks', () => {
     const history = dated(...held('2026-11-09'), ...held('2026-11-16'));
-    expect(heldWeeksStreak(history, SATURDAY, 2)).toBe(0);
+    expect(heldWeeksStreak(history, SATURDAY, TWO)).toBe(0);
+  });
+});
+
+describe('weeks judged on the rhythm they had (D-47)', () => {
+  const twice = (monday: string) => [monday, addDays(monday, 2)];
+  const past = [...twice('2026-11-16'), ...twice('2026-11-23')];
+
+  it('keeps past held weeks after the rhythm goes up', () => {
+    const rhythm = [{ from: '2026-11-01', sessionsPerWeek: 2 }, { from: '2026-11-30', sessionsPerWeek: 5 }];
+    expect(heldWeeksStreak(dated(...past, '2026-11-30'), SATURDAY, rhythm)).toBe(2);
+  });
+
+  it('does not turn a missed week into a held one after the rhythm goes down', () => {
+    const rhythm = [{ from: '2026-11-01', sessionsPerWeek: 3 }, { from: '2026-11-30', sessionsPerWeek: 2 }];
+    expect(heldWeeksStreak(dated(...past, ...twice('2026-11-30')), SATURDAY, rhythm)).toBe(1);
+  });
+
+  it('judges a week where the rhythm changed on the lowest target', () => {
+    const rhythm = [{ from: '2026-11-01', sessionsPerWeek: 2 }, { from: SATURDAY, sessionsPerWeek: 5 }];
+    expect(heldWeeksStreak(dated(...past, ...twice('2026-11-30')), SATURDAY, rhythm)).toBe(3);
+  });
+
+  it('judges the weeks before the first known rhythm on that one', () => {
+    expect(heldWeeksStreak(dated(...past), SATURDAY, [{ from: '2026-12-01', sessionsPerWeek: 2 }])).toBe(2);
+    expect(heldWeeksStreak(dated(...past), SATURDAY, [])).toBe(0);
+  });
+
+  it('records one goal a day, and only when it moves', () => {
+    const first = recordRhythm([], '2026-12-01', 3);
+    expect(recordRhythm(first, '2026-12-05', 3)).toEqual(first);
+    const raised = recordRhythm(first, '2026-12-05', 5);
+    expect(raised).toEqual([{ from: '2026-12-01', sessionsPerWeek: 3 }, { from: '2026-12-05', sessionsPerWeek: 5 }]);
+    expect(recordRhythm(raised, '2026-12-05', 3)).toEqual(first);
   });
 });
 

@@ -2,6 +2,7 @@
   // The bilan: health screening, goal, rhythm, equipment, max tests. One question block per screen.
   import EquipmentPicker from '../components/EquipmentPicker.svelte';
   import ImportBackup from '../components/ImportBackup.svelte';
+  import RhythmPicker from '../components/RhythmPicker.svelte';
   import Stepper from '../components/Stepper.svelte';
   import {
     GOAL_PARAMS,
@@ -13,6 +14,7 @@
     type Goal,
     type ScreeningAnswers,
     type SecondaryGoal,
+    type SessionMinutes,
     type TestResult,
   } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
@@ -69,7 +71,7 @@
 
   // --- Rhythm -------------------------------------------------------------
   let sessionsPerWeek = $state(3);
-  let sessionMinutes = $state<30 | 45 | 60>(45);
+  let sessionMinutes = $state<SessionMinutes>(45);
 
   // --- Equipment ----------------------------------------------------------
   let equipment = $state<Equipment[]>([]);
@@ -193,18 +195,7 @@
       {/if}
     {:else if step === 'rhythm'}
       <h2>Ton rythme</h2>
-      <p class="muted">Séances par semaine</p>
-      <div class="segmented">
-        {#each [2, 3, 4] as n (n)}
-          <button class="choice" aria-pressed={sessionsPerWeek === n} onclick={() => (sessionsPerWeek = n)}>{n}</button>
-        {/each}
-      </div>
-      <p class="muted">Durée d'une séance</p>
-      <div class="segmented">
-        {#each [30, 45, 60] as const as m (m)}
-          <button class="choice" aria-pressed={sessionMinutes === m} onclick={() => (sessionMinutes = m)}>{m} min</button>
-        {/each}
-      </div>
+      <RhythmPicker bind:sessionsPerWeek bind:sessionMinutes conservative={screen(answers as ScreeningAnswers) === 'caution'} />
     {:else if step === 'equipment'}
       <h2>Ton matériel</h2>
       <p class="muted">Le poids du corps suffit. Coche ce que tu as en plus.</p>
