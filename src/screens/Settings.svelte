@@ -33,6 +33,8 @@
   let draftEquipment = $state<Equipment[]>([]);
   let draftMaxKg = $state(10);
   let equipmentSaved = $state(false);
+  /** Composed sessions that did not take the equipment just added: they stay as the user made them (D-41). */
+  let untouchedSessions = $state<string[]>([]);
   const EQUIPMENT_NAMES: Record<Equipment, string> = {
     pullup_bar: 'barre de traction',
     dumbbells: 'haltères',
@@ -59,6 +61,8 @@
     editingEquipment = true;
   }
   function saveEquipment() {
+    const added = draftEquipment.some((e) => !programme?.equipment.includes(e));
+    untouchedSessions = added ? (programme?.templates ?? []).filter((t) => programme?.customSessions?.[t.id]).map((t) => t.name) : [];
     app.changeEquipment(draftEquipment, draftEquipment.includes('dumbbells') ? draftMaxKg : undefined);
     editingEquipment = false;
     equipmentSaved = true;
@@ -155,7 +159,14 @@
         <button class="btn btn-ghost" onclick={() => (editingEquipment = false)}>Annuler</button>
       {:else}
         <p class="small hint">{equipmentSummary}</p>
-        {#if equipmentSaved}<p class="muted small hint" role="status">Séances mises à jour.</p>{/if}
+        {#if equipmentSaved && untouchedSessions.length > 0}
+          <p class="notice small" role="status">
+            Matériel enregistré. Tes séances modifiées ({untouchedSessions.join(', ')}) ne prennent pas d'elles-mêmes les nouveaux exercices : à
+            l'accueil, touche « Modifier » pour en ajouter ou revenir à la séance proposée.
+          </p>
+        {:else if equipmentSaved}
+          <p class="muted small hint" role="status">Séances mises à jour.</p>
+        {/if}
         <button class="btn" onclick={startEquipment}>Modifier mon matériel</button>
       {/if}
     </div>

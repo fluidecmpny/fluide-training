@@ -198,6 +198,12 @@ async function scenario(page) {
   step('six sessions a week from the settings: upper / lower cycle, composed session dropped (D-47, D-51)');
   await see('modifiée');
   await click('Réglages');
+  await click('Modifier mon matériel');
+  await click('Roue abdominale');
+  await click('Enregistrer');
+  await see('Tes séances modifiées (Séance');
+  await hidden('Séances mises à jour');
+  await page.shot('equipment-kept');
   await click('Modifier mon rythme');
   await click('6');
   await click('75');
