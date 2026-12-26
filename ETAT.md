@@ -9,7 +9,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Jamais éprouvé** : Android, la première séance en moins de 10 minutes, les séances avec haltères.
 - **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). En ligne ; essai sur iPhone à faire (K13).
 - **Poussé le 26/12, en ligne** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
-- **Commité en local le 26/12, à pousser, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
+- **Poussé le 26/12, en ligne, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
