@@ -1,14 +1,15 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-26 (S16) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 3/5
+> **Dernière mise à jour** : 2026-12-26 (S17) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 4/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
 - **Marche, essayé sur iPhone** (déclarations de fluideadmin, K1 à K9) : bilan, programme A/B, séance avec échauffement et retour au calme, remplacement et retrait du jour, fiches « Comment faire », matériel modifiable, export et import, thèmes, records et courbes dans Progrès.
 - **Poussé le 24/12, essayé sur iPhone** (K10, déclaration de fluideadmin du 25/12) : composer sa séance pour le jour ou pour de bon (D-41), schéma v6 (D-42).
-- **Jamais éprouvé** : la durée réelle d'une séance contre la durée annoncée (K4), Android, la première séance en moins de 10 minutes, les séances avec haltères.
+- **Éprouvé le 26/12** (K4, déclaration de fluideadmin) : une séance annoncée à 45 min tient en 45 min.
+- **Jamais éprouvé** : Android, la première séance en moins de 10 minutes, les séances avec haltères.
 - **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). En ligne ; essai sur iPhone à faire (K13).
 - **Poussé le 26/12, en ligne** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
-- **En attente sur la branche locale `rythme-seances`** : recettes Haut / Bas pour 5 ou 6 séances (D-47).
+- **Commité en local le 26/12, à pousser, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
@@ -22,27 +23,27 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
 | src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29) et trois du haut du corps sans matériel (D-49) ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
 | src/lib/catalog/howto.ts | Fiches « Comment faire » par barreau, exercice haltères ou exercice d'échauffement (données, D-28) ; complétude gardée par catalog.test.ts | howto.ts · « Looked up at display time, never stored » |
-| src/lib/catalog/sessions.ts | Recettes des séances A/B, exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31), cases « s'il reste du temps » en fin de séance (D-49) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
+| src/lib/catalog/sessions.ts | Recettes des séances A/B et du cycle Haut / Bas (D-47), exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31), cases « s'il reste du temps » en fin de séance (D-49) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
 | src/lib/engine/rules.ts | Tous les paramètres chiffrés du moteur | rules.ts · « Every number that shapes a programme lives here » |
 | src/lib/engine/types.ts | Types du domaine | types.ts · « Core domain types shared by the catalog » |
 | src/lib/engine/screening.ts | Dépistage santé : clear / caution / refer | screening.ts · « Not a medical device » |
 | src/lib/engine/catalogQueries.ts | Lectures du catalogue filtrées par matériel (D-06), fiche d'un exercice du programme avec variantes voisines (D-28) | catalogQueries.ts · « Read-only helpers over the catalog, aware » |
 | src/lib/engine/placement.ts | Placement sur l'échelle à partir d'un test max ; barreau ramené au faisable quand du matériel est retiré (D-29) | placement.ts · « turns a max test into a starting point » |
-| src/lib/engine/generate.ts | Génération du programme (recettes A/B remplies selon la durée), prescriptions, mise à jour des anciens programmes, changement de matériel (D-29), séance suivante après la dernière faite (D-31), reprise des séances gardées (D-41) | generate.ts · « Changes the equipment of a programme without » |
+| src/lib/engine/generate.ts | Génération du programme (recettes A/B remplies selon la durée), prescriptions, mise à jour des anciens programmes, changement de matériel (D-29) et de rythme (D-47, D-51), séance suivante après la dernière faite (D-31), reprise des séances gardées (D-41) | generate.ts · « Changes the equipment of a programme without » |
 | src/lib/engine/layout.ts | Blocs, supersets, circuit (entier ou final, D-25), séries, repos et durée estimée d'une séance ; ordre des séries partagé avec le déroulé ; retrait du jour (D-31) | layout.ts · « Session layout and duration model (D-18) » |
 | src/lib/engine/compose.ts | Composer sa séance (D-41) : choix possibles par famille, ajout, séance gardée ou rendue au moteur, familles absentes | compose.ts · « the user starts from the proposed one » |
 | src/lib/engine/warmup.ts | Choix des exercices d'échauffement et de retour au calme selon la séance et le matériel (D-29) | warmup.ts · « Warm-up and cool-down for a session (D-18) » |
 | src/lib/engine/progress.ts | Double progression après une séance | progress.ts · « what happens to an exercise after a session » |
 | src/lib/engine/retest.ts | Re-test (toutes les 6 semaines) : choix des tests (D-45), règle de recalage (D-44), liste des tests max passés | retest.ts · « recalibrates the tested ladders against fresh max tests » |
 | src/lib/engine/records.ts | Records par variante ou par charge, records battus par une séance, série de points de la courbe ; calculés sur l'historique, rien de stocké (D-35) | records.ts · « A record compares like with like » |
-| src/lib/engine/stats.ts | Statistiques pures : semaine, mois, semaines tenues, état de chaque exercice | stats.ts · « Training statistics for the dashboard and the exercise list » |
+| src/lib/engine/stats.ts | Statistiques pures : semaine, mois, semaines tenues (chacune jugée sur son objectif, D-47), état de chaque exercice | stats.ts · « Training statistics for the dashboard and the exercise list » |
 | src/lib/engine/index.ts | API publique du moteur, seul point d'import pour l'interface | index.ts · « UI code imports from here only » |
 | src/lib/engine/*.test.ts, catalog.test.ts | Tests du moteur, dont une simulation sur 4 semaines | simulation.test.ts · « four weeks of simulated training » |
 | src/lib/session/flow.ts | Ordre des séries (enchaînées ou circuit), repos calculé sur l'horodatage, prescriptions de la séance en cours (liste du jour si retouchée), avant la première série = échauffement (D-31) | flow.ts · « the order in which sets are performed » |
 | src/lib/session/finish.ts | Clôture de séance : passe les résultats au moteur, crée l'entrée d'historique | finish.ts · « feeds every exercise result to the engine » |
 | src/lib/session/retest.ts | Déroulé du re-test : max ou test passé, repos, résultats avant/après (D-46) | session/retest.ts · « one max set per test, a rest in between » |
 | src/lib/session/types.ts | Types séance en cours et historique | types.ts · « Types for an in-progress or finished training session » |
-| src/lib/storage/storage.ts | Seul accès au stockage : schéma v8 (re-tests à part, D-46 ; nouveaux exercices, D-49), migrations v1 → v8, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
+| src/lib/storage/storage.ts | Seul accès au stockage : schéma v9 (re-tests à part, D-46 ; nouveaux exercices, D-49 ; objectifs de semaine datés, D-47), migrations v1 → v9, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
 | src/lib/theme.ts | Choisit la palette (Auto suit le téléphone) et l'applique à la page ; testé par theme.test.ts | theme.ts · « Auto follows the phone; anything else » |
 | src/lib/app.svelte.ts | État réactif de l'app, sauvegardé après chaque changement ; met à jour un ancien programme au lancement, jamais pendant une séance | app.svelte.ts · « Never during a session » |
 | src/lib/app.test.ts | Tests du chemin de mise à jour des données déjà stockées sur un téléphone | app.test.ts · « the upgrade path of a phone » |
@@ -52,6 +53,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/components/Stepper.svelte | Saisie −/+ grand format | Stepper.svelte · « usable with sweaty fingers » |
 | src/components/ImportBackup.svelte | Import d'une sauvegarde avec confirmation, dans Réglages et au premier écran du bilan | ImportBackup.svelte · « replace only on confirmation » |
 | src/components/EquipmentPicker.svelte | Cases à cocher du matériel, partagées par le bilan et Réglages (D-29) | EquipmentPicker.svelte · « The optional accessories come under their » |
+| src/components/RhythmPicker.svelte | Séances par semaine et durée, partagés par le bilan et Réglages (D-47) | RhythmPicker.svelte · « shared by the bilan and the settings (D-47) » |
 | src/components/ExercisePicker.svelte | Choix d'un exercice par famille repliable, dans « Modifier » (D-41) | ExercisePicker.svelte · « folded by family so that the list » |
 | src/components/HowToSheet.svelte | Fiche « Comment faire » plein écran, ne met rien en pause (D-28) | HowToSheet.svelte · « It never pauses anything underneath » |
 | src/components/ProgressSheet.svelte, ProgressChart.svelte | Fiche de progrès d'un exercice et sa courbe SVG dessinée à la main, une couleur, coupée à chaque changement de variante ou de charge (D-35) | ProgressChart.svelte · « two variants are never joined » |
@@ -65,4 +67,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer le re-test sur iPhone (Réglages, « Refaire mes tests »), essayer les onze nouveaux mouvements (D-49, D-50), puis le rythme des séances (D-47, schéma v9), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Côté fluideadmin : chronométrer sa prochaine séance (K4). Reporté sans date : trop facile / trop dur ; adapter en fonction de l'âge et du sexe de la personne (demande de fluideadmin, 25/12, à cadrer : ni l'un ni l'autre n'est demandé au bilan aujourd'hui).
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; trouver pourquoi les haltères manquent chez fluideadmin (K12). Puis âge et sexe, à trancher (D-52), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.

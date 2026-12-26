@@ -352,3 +352,16 @@
 - **Options** : garder avec l'avertissement · retirer avant la mise en ligne
 - **Retenue** : retirer. L'échelle s'arrête aux pieds surélevés ; un barreau peut être rajouté en fin d'échelle sans migration (D-19). Précise D-49, dont le reste tient.
 - **Écartée nommée** : garder avec l'avertissement, qui repose sur une fiche que tout le monde n'ouvre pas.
+
+## D-51 — Changer de découpage efface les séances composées
+- **Date** : 2026-12-26 · **Statut** : validée fluideadmin (26/12) — « ensuite ok », sur le plan S17
+- **Contexte** : D-47 ne disait pas ce que deviennent les séances gardées (D-41) quand on passe de A/B à Haut / Bas, ou l'inverse.
+- **Options** : effacer après confirmation · convertir A/B en Haut / Bas · les conserver pour un retour
+- **Retenue** : effacer, avec un avertissement et un bouton qui le dit. Progrès gardés. Entre 2 et 4 séances, ou entre 5 et 6, rien n'est effacé.
+- **Écartée nommée** : convertir, qui oblige à deviner l'intention ; conserver, qui alourdit le schéma.
+
+## D-52 — Âge et sexe de la personne au bilan
+- **Date** : 2026-12-26 · **Statut** : proposée
+- **Contexte** : demande de fluideadmin (25/12, redite le 26/12) : segmenter homme / femme et demander l'âge. Aujourd'hui, le départ vient des tests max, ou du premier barreau sans test.
+- **Options** : (a) tranche d'âge seule · (b) âge et sexe, avec des programmes différents · (c) rien
+- **Recommandation de Claude** : (a), avec une tranche plutôt qu'une date de naissance, pour régler la prudence (départ, vitesse de progression, moins de 18 ans, seniors). Pas de sexe : les tests mesurent déjà la force de chacun, et un réglage par sexe ajouterait une moyenne à une mesure. À sourcer avant de coder ; schéma v10.
