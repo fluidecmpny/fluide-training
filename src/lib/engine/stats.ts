@@ -226,13 +226,15 @@ export function programmeExercises(programme: Programme): string[] {
 // ---------------------------------------------------------------------------
 
 export interface PerformedSession extends DatedSession {
-  exercises: readonly { exerciseId: string; name: string; values: readonly number[]; loadKg?: number }[];
+  exercises: readonly { exerciseId: string; name: string; metric: Metric; values: readonly number[]; loadKg?: number }[];
 }
 
 export interface LastPerformance {
   date: IsoDate;
   /** Variant done that day: may differ from today's after a step up or down. */
   name: string;
+  /** Unit of that variant: a ladder may go from seconds to reps (e.g. dead hang, then scapular pull-ups). */
+  metric: Metric;
   values: readonly number[];
   loadKg?: number;
 }
@@ -243,7 +245,7 @@ export function lastPerformance(history: readonly PerformedSession[], exerciseId
     const session = history[i]!;
     const done = session.exercises.find((e) => e.exerciseId === exerciseId && e.values.length > 0);
     if (done) {
-      return { date: session.date, name: done.name, values: done.values, ...(done.loadKg !== undefined ? { loadKg: done.loadKg } : {}) };
+      return { date: session.date, name: done.name, metric: done.metric, values: done.values, ...(done.loadKg !== undefined ? { loadKg: done.loadKg } : {}) };
     }
   }
   return null;

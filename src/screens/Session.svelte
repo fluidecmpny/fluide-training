@@ -3,7 +3,7 @@
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from '../components/HowToSheet.svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { cooldownFor, EFFORT_CUE, exerciseGuide, GOAL_PARAMS, lastPerformance, warmupFor, type Block } from '../lib/engine';
+  import { cooldownFor, EFFORT_CUES, exerciseGuide, GOAL_PARAMS, lastPerformance, warmupFor, type Block } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { currentSlot, isBeforeStart, isFinished, partnersOf, restRemaining, sessionPrescriptions } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
@@ -195,7 +195,7 @@
         <p class="pair">En alternance avec {partnerNames.join(' et ')}</p>
       {/if}
       <p class="muted cue">{rx.cue}</p>
-      <p class="muted cue">{EFFORT_CUE}</p>
+      <p class="muted cue">{EFFORT_CUES[rx.metric]}</p>
       {#if guide}
         <button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>
       {/if}
@@ -205,7 +205,7 @@
       </p>
       {#if last}
         <p class="muted last">
-          Dernière fois : {last.values.join(' · ')} {unit(rx.metric)}{#if last.loadKg !== undefined} · {last.loadKg} kg{/if}{#if last.name !== rx.name}
+          Dernière fois : {last.values.join(' · ')} {unit(last.metric)}{#if last.loadKg !== undefined} · {last.loadKg} kg{/if}{#if last.name !== rx.name}
             ({last.name}){/if}
         </p>
       {/if}

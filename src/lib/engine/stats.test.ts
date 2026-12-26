@@ -184,9 +184,10 @@ describe('programmeExercises', () => {
 });
 
 describe('lastPerformance', () => {
-  const rec = (exerciseId: string, name: string, values: number[], loadKg?: number) => ({
+  const rec = (exerciseId: string, name: string, values: number[], loadKg?: number, metric: 'reps' | 'seconds' = 'reps') => ({
     exerciseId,
     name,
+    metric,
     values,
     ...(loadKg !== undefined ? { loadKg } : {}),
   });
@@ -197,11 +198,16 @@ describe('lastPerformance', () => {
   ];
 
   it('returns the most recent session that holds the exercise', () => {
-    expect(lastPerformance(history, 'push')).toEqual({ date: '2026-12-05', name: 'Pompes', values: [6, 5, 5] });
+    expect(lastPerformance(history, 'push')).toEqual({ date: '2026-12-05', name: 'Pompes', metric: 'reps', values: [6, 5, 5] });
   });
 
   it('keeps the load of loaded exercises', () => {
-    expect(lastPerformance(history, 'dumbbell_row')).toEqual({ date: '2026-12-01', name: 'Rowing haltère', values: [12, 11], loadKg: 8 });
+    expect(lastPerformance(history, 'dumbbell_row')).toEqual({ date: '2026-12-01', name: 'Rowing haltère', metric: 'reps', values: [12, 11], loadKg: 8 });
+  });
+
+  it('keeps the unit of the variant done that day, even if the current rung is counted otherwise', () => {
+    const hang = [{ date: '2026-12-01', exercises: [rec('pull_bar', 'Suspension passive', [30, 25], undefined, 'seconds')] }];
+    expect(lastPerformance(hang, 'pull_bar')).toMatchObject({ metric: 'seconds', values: [30, 25] });
   });
 
   it('skips an entry with no set done, and returns null when never done', () => {

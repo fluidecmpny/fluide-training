@@ -42,6 +42,21 @@ describe('catalog integrity', () => {
     }
   });
 
+  it('writes cues in the unit the exercise is counted in', () => {
+    const counted = [
+      ...PROGRESSIONS.flatMap((p) => p.steps),
+      ...LOADED_EXERCISES.map((e) => ({ ...e, metric: 'reps' as const })),
+    ];
+    for (const e of counted) {
+      if (e.metric === 'seconds') expect(e.cue, e.id).not.toMatch(/\breps?\b|répétition/i);
+      if (e.perSide) expect(e.cue, e.id).toMatch(e.metric === 'seconds' ? /^Secondes par / : /^Reps par /);
+    }
+    for (const s of counted.filter((x) => x.metric === 'seconds')) {
+      const { setup, steps, mistakes } = HOW_TO[s.id]!;
+      expect([setup, ...steps, ...mistakes].join(' '), s.id).not.toMatch(/\breps?\b|répétition/i);
+    }
+  });
+
   it('points every unlock gate at an existing ladder and rung', () => {
     for (const p of PROGRESSIONS.filter((x) => x.unlockAt)) {
       const gate = PROGRESSIONS.find((x) => x.id === p.unlockAt!.progression);
