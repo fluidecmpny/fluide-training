@@ -368,7 +368,15 @@
 - **Retenue** : (a). Les différences d'objectifs et d'affinités, avancées par fluideadmin pour le sexe, passent en D-53.
 
 ## D-53 — Accent du programme choisi par la personne
-- **Date** : 2026-12-26 · **Statut** : proposée
+- **Date** : 2026-12-26 · **Statut** : validée fluideadmin (26/12) — « ok ça me va! »
 - **Contexte** : fluideadmin (26/12) : « les objectifs sont assez différents, et les affinités des exercices diffèrent aussi » entre hommes et femmes. L'objectif est déjà demandé au bilan ; aucune zone du corps ni préférence d'exercice ne l'est.
 - **Options** : (a) demander le sexe et en déduire l'accent · (b) demander l'accent à tous : équilibré, haut du corps, jambes et fessiers, gainage · (c) rien, « Modifier » suffit
 - **Recommandation de Claude** : (b), avec « équilibré » par défaut. L'accent ajoute des séries ou un exercice, sans retirer une famille.
+- **Retenue** : (b). Le profil type homme / femme, maintenu par fluideadmin, est porté par D-54.
+
+## D-54 — Profil type homme et profil type femme
+- **Date** : 2026-12-26 · **Statut** : proposée
+- **Contexte** : fluideadmin (26/12) : « je maintiens que c'est bien d'avoir un profil type homme et un profil type femme » ; la personne se sentira plus concernée et mieux considérée. Revient sur la partie « pas de sexe » de D-52.
+- **Options** : (a) le profil fixe le programme · (b) le profil présélectionne l'accent (D-53), visible et modifiable · (c) le sexe est demandé sans effet
+- **Recommandation de Claude** : (b), question facultative (femme, homme, ne pas répondre). Niveau de départ et progression restent ceux des tests. Contenu des deux profils à écrire et à sourcer avant le code.
+- **À écarter** : (c), qui ferait croire à une adaptation inexistante.

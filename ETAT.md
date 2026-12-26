@@ -67,4 +67,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; trouver pourquoi les haltères manquent chez fluideadmin (K12). Puis l'âge au bilan (D-52, à sourcer) et l'accent du programme (D-53, à trancher), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; trouver pourquoi les haltères manquent chez fluideadmin (K12). Puis l'âge au bilan (D-52, à sourcer) et l'accent du programme (D-53), avec les profils types homme et femme (D-54, à trancher), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.
