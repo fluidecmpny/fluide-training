@@ -7,7 +7,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 24/12, essayé sur iPhone** (K10, déclaration de fluideadmin du 25/12) : composer sa séance pour le jour ou pour de bon (D-41), schéma v6 (D-42).
 - **Jamais éprouvé** : la durée réelle d'une séance contre la durée annoncée (K4), Android, la première séance en moins de 10 minutes, les séances avec haltères.
 - **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). En ligne ; essai sur iPhone à faire (K13).
-- **Fait, pas encore poussé** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
+- **Poussé le 26/12, en ligne** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
 - **En attente sur la branche locale `rythme-seances`** : recettes Haut / Bas pour 5 ou 6 séances (D-47).
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
