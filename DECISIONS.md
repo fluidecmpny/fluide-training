@@ -375,8 +375,9 @@
 - **Retenue** : (b). Le profil type homme / femme, maintenu par fluideadmin, est porté par D-54.
 
 ## D-54 — Profil type homme et profil type femme
-- **Date** : 2026-12-26 · **Statut** : proposée
+- **Date** : 2026-12-26 · **Statut** : validée fluideadmin (26/12) — « ok je valide D-54 »
 - **Contexte** : fluideadmin (26/12) : « je maintiens que c'est bien d'avoir un profil type homme et un profil type femme » ; la personne se sentira plus concernée et mieux considérée. Revient sur la partie « pas de sexe » de D-52.
 - **Options** : (a) le profil fixe le programme · (b) le profil présélectionne l'accent (D-53), visible et modifiable · (c) le sexe est demandé sans effet
 - **Recommandation de Claude** : (b), question facultative (femme, homme, ne pas répondre). Niveau de départ et progression restent ceux des tests. Contenu des deux profils à écrire et à sourcer avant le code.
 - **À écarter** : (c), qui ferait croire à une adaptation inexistante.
+- **Retenue** : (b). Remplace la partie « pas de sexe » de D-52, dont le reste tient.
