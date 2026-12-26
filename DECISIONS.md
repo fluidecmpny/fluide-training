@@ -361,7 +361,14 @@
 - **Écartée nommée** : convertir, qui oblige à deviner l'intention ; conserver, qui alourdit le schéma.
 
 ## D-52 — Âge et sexe de la personne au bilan
-- **Date** : 2026-12-26 · **Statut** : proposée
+- **Date** : 2026-12-26 · **Statut** : validée fluideadmin (26/12) — « ok pour l'âge seul »
 - **Contexte** : demande de fluideadmin (25/12, redite le 26/12) : segmenter homme / femme et demander l'âge. Aujourd'hui, le départ vient des tests max, ou du premier barreau sans test.
 - **Options** : (a) tranche d'âge seule · (b) âge et sexe, avec des programmes différents · (c) rien
 - **Recommandation de Claude** : (a), avec une tranche plutôt qu'une date de naissance, pour régler la prudence (départ, vitesse de progression, moins de 18 ans, seniors). Pas de sexe : les tests mesurent déjà la force de chacun, et un réglage par sexe ajouterait une moyenne à une mesure. À sourcer avant de coder ; schéma v10.
+- **Retenue** : (a). Les différences d'objectifs et d'affinités, avancées par fluideadmin pour le sexe, passent en D-53.
+
+## D-53 — Accent du programme choisi par la personne
+- **Date** : 2026-12-26 · **Statut** : proposée
+- **Contexte** : fluideadmin (26/12) : « les objectifs sont assez différents, et les affinités des exercices diffèrent aussi » entre hommes et femmes. L'objectif est déjà demandé au bilan ; aucune zone du corps ni préférence d'exercice ne l'est.
+- **Options** : (a) demander le sexe et en déduire l'accent · (b) demander l'accent à tous : équilibré, haut du corps, jambes et fessiers, gainage · (c) rien, « Modifier » suffit
+- **Recommandation de Claude** : (b), avec « équilibré » par défaut. L'accent ajoute des séries ou un exercice, sans retirer une famille.
