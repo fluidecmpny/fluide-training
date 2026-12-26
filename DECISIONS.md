@@ -345,3 +345,10 @@
 - **Options** : dos au sol, triceps, touches d'épaules · dips sur chaise · tirage à la serviette dans une porte
 - **Retenue** : les trois premières, quatre barreaux chacune ; cases en fin de A et B, remplies s'il reste du temps ; schéma v8 en migration d'identité (D-39), le rythme (D-47) prendra la v9. Ordre des barreaux non sourcé, à relire par un coach.
 - **Écartée nommée** : dips sur chaise (épaule en position contraignante) ; serviette dans une porte (risque de chute).
+
+## D-50 — Pas de touches d'épaules face au mur
+- **Date** : 2026-12-26 · **Statut** : validée fluideadmin (26/12) — « ok retire les touches d'épaules face au mur »
+- **Contexte** : quatrième barreau de l'échelle de D-49. La progression y mène sans vérifier que la personne tient en équilibre ; seule la fiche prévenait.
+- **Options** : garder avec l'avertissement · retirer avant la mise en ligne
+- **Retenue** : retirer. L'échelle s'arrête aux pieds surélevés ; un barreau peut être rajouté en fin d'échelle sans migration (D-19). Précise D-49, dont le reste tient.
+- **Écartée nommée** : garder avec l'avertissement, qui repose sur une fiche que tout le monde n'ouvre pas.

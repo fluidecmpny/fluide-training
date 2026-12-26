@@ -1312,17 +1312,6 @@ export const HOW_TO: Record<string, HowTo> = {
     mistakes: ['Bas du dos qui se creuse.', 'Main qui claque au sol faute de contrôle.'],
     safety: 'Cale la chaise contre un mur pour qu’elle ne recule pas.',
   },
-  wall_shoulder_tap: {
-    setup: 'En équilibre, ventre face au mur, mains à une vingtaine de centimètres du mur, orteils en appui dessus.',
-    steps: [
-      'Repousse le sol, corps gainé.',
-      'Passe lentement le poids sur une main.',
-      'Touche l’épaule opposée, repose la main, puis change de côté.',
-    ],
-    breathing: 'Respirations courtes et régulières, sans bloquer.',
-    mistakes: ['Décoller la main avant d’avoir transféré le poids.', 'Dos cambré.'],
-    safety: 'Seulement si tu tiens 30 secondes en équilibre face au mur. Espace dégagé autour de toi, et redescends en marchant avec les mains avant la fatigue.',
-  },
 
   // Warm-up drills needing equipment (they replace march_jacks)
   rower_warmup: {

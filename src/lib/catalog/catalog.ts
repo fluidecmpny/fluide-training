@@ -292,11 +292,11 @@ export const PROGRESSIONS: Progression[] = [
     id: 'shoulder_taps',
     family: 'push',
     name: 'Touches d’épaules',
+    // No wall handstand rung (D-50): progress would lead there without checking the balance it needs.
     steps: [
       { id: 'bear_shoulder_tap', name: 'Touches d’épaules à quatre pattes', metric: 'reps', perSide: true, cue: 'Reps par côté. Genoux décollés de quelques centimètres, bassin immobile.' },
       { id: 'plank_shoulder_tap', name: 'Touches d’épaules en planche', metric: 'reps', perSide: true, cue: 'Reps par côté. Bras tendus, pieds écartés, bassin immobile.' },
       { id: 'elevated_shoulder_tap', name: 'Touches d’épaules pieds surélevés', metric: 'reps', perSide: true, cue: 'Reps par côté. Pieds sur une chaise stable, corps aligné.' },
-      { id: 'wall_shoulder_tap', name: 'Touches d’épaules face au mur', metric: 'reps', perSide: true, cue: 'Reps par côté. En équilibre ventre au mur, transférer le poids lentement.' },
     ],
   },
 ];
