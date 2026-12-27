@@ -123,7 +123,7 @@
   }
   .axis {
     fill: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
   .change {
@@ -134,13 +134,13 @@
   .line {
     fill: none;
     stroke: var(--accent);
-    stroke-width: 2;
+    stroke-width: 2.5;
     stroke-linejoin: round;
     stroke-linecap: round;
   }
   .dot {
     fill: var(--accent);
-    stroke: var(--surface);
+    stroke: var(--bg);
     stroke-width: 2;
   }
   .dot.on {

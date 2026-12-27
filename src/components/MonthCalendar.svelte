@@ -19,7 +19,7 @@
   const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 </script>
 
-<div class="card month">
+<div>
   <div class="month-head">
     <h2>{monthName}</h2>
     <p class="muted small">{trainedThisMonth} jour{trainedThisMonth > 1 ? 's' : ''} d'entraînement</p>
@@ -40,7 +40,6 @@
 <style>
   h2 {
     margin: 0;
-    font-size: 1.1rem;
   }
   h2::first-letter {
     text-transform: uppercase;
@@ -58,20 +57,19 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
+    gap: 6px;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
   .grid .head {
-    font-size: 0.75rem;
-    padding-bottom: 0.25rem;
+    font-size: 0.8rem;
   }
   .cell {
-    aspect-ratio: 1;
+    height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
+    border-radius: 13px;
     font-size: 0.85rem;
   }
   .cell.trained {
@@ -84,6 +82,5 @@
   }
   .cell.future {
     color: var(--muted);
-    opacity: 0.5;
   }
 </style>

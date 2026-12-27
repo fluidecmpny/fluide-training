@@ -52,16 +52,16 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="progress-title">
-  <div class="inner stack">
+  <div class="sheet-inner stack">
     <header>
       <p class="label">{row.ladderName ?? 'Haltères'}{#if row.rung !== undefined}{' · '}variante {row.rung}/{row.rungCount}{/if}</p>
-      <h2 id="progress-title">{row.name}</h2>
+      <h2 id="progress-title" class="wide">{row.name}</h2>
     </header>
 
-    <section class="card record">
+    <section class="hero record">
       <h3>Record{#if row.loadKg !== undefined}{' '}à {row.loadKg} kg{/if}</h3>
       {#if current}
-        <p class="hero"><strong>{current.best}</strong> {unit(current.metric)}<span class="muted small">{' · '}le {fmt(current.date)}</span></p>
+        <p class="best"><strong class="wide">{current.best}</strong> {unit(current.metric)}<span class="muted small">{' · '}le {fmt(current.date)}</span></p>
       {:else}
         <p class="muted">Pas encore de série sur {row.loadKg !== undefined ? 'cette charge' : 'cette variante'}.</p>
       {/if}
@@ -94,7 +94,7 @@
     {/if}
 
     {#if guide}
-      <button class="btn" onclick={() => (openGuide = guide)}>Comment faire ?</button>
+      <button class="btn" onclick={() => (openGuide = guide)}>Comment faire</button>
     {/if}
     <button class="btn btn-primary" onclick={onclose}>Fermer</button>
   </div>
@@ -105,18 +105,7 @@
 
 <style>
   .sheet {
-    position: fixed;
-    inset: 0;
     z-index: 40;
-    background: var(--bg);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .inner {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: calc(env(safe-area-inset-top) + 1rem) 1.25rem calc(env(safe-area-inset-bottom) + 1.5rem);
   }
   header p,
   header h2 {
@@ -126,28 +115,22 @@
     font-size: 1.8rem;
     margin-top: 0.25rem;
   }
-  .label {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
   h3 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
     margin: 0 0 0.4rem;
+  }
+  .record {
+    padding: 1.1rem 1.25rem;
   }
   .record p {
     margin: 0;
   }
-  .hero {
+  .best {
     font-size: 1.2rem;
     font-variant-numeric: tabular-nums;
   }
-  .hero strong {
-    font-size: 2.4rem;
+  .best strong {
+    font-size: 3.4rem;
+    line-height: 1.1;
   }
   .earlier {
     list-style: none;

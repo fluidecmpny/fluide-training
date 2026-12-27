@@ -19,60 +19,69 @@
 
   let openRow = $state<ExerciseOverview | null>(null);
 
-  // `steady` has no badge: nothing to report.
-  const BADGES: Record<Exclude<ExerciseStatus, 'steady'>, string> = {
-    ready: 'Prêt à monter',
-    progressing: 'En progrès',
-    stuck: 'Ça coince',
-    maxed: 'Sommet atteint',
-  };
+  // Ready ones come first, in the panel of the screen. Only what asks for attention gets a word.
+  const ready = $derived(rows.filter((r) => r.status === 'ready'));
+  const others = $derived(rows.filter((r) => r.status !== 'ready'));
+  const NOTES: Partial<Record<ExerciseStatus, string>> = { stuck: 'Ça coince', maxed: 'Sommet atteint' };
 
+  /** Reps are not said, as on the home screen: only seconds are. */
   function unit(metric: 'reps' | 'seconds'): string {
-    return metric === 'seconds' ? 's' : 'reps';
+    return metric === 'seconds' ? ' s' : '';
   }
 </script>
+
+{#snippet mark(row: ExerciseOverview)}
+  {#if row.rung !== undefined && row.rungCount !== undefined}
+    <!-- The ladder as stairs, filled up to the current rung (CHARTE.md). -->
+    <span class="stairs" role="img" aria-label="Variante {row.rung} sur {row.rungCount}">
+      {#each Array.from({ length: row.rungCount }, (_, i) => i) as i (i)}
+        <span class:done={i < row.rung} style:height={`${25 + (75 * i) / Math.max(1, row.rungCount - 1)}%`}></span>
+      {/each}
+    </span>
+  {:else if row.loadKg !== undefined}
+    <strong class="load">{row.loadKg} kg</strong>
+  {/if}
+{/snippet}
 
 {#if programme}
   <section class="stack">
     <h1>Progrès</h1>
     <MonthCalendar history={app.trainingDays} />
-    <p class="muted small">
-      Atteins le haut de la fourchette sur toutes les séries pour passer à la variante suivante{#if rows.some((r) => r.kind === 'loaded')}, ou ajouter de la charge{/if}.
-    </p>
 
-    <ul class="list">
-      {#each rows as row (row.exerciseId)}
-        <li>
-          <button class="card row" onclick={() => (openRow = row)} aria-label="{row.name} : ma progression">
-          <div class="head">
-            <div>
-              <p class="muted small family">{row.ladderName ?? 'Haltères'}</p>
-              <p class="name">{row.name}</p>
-            </div>
-            {#if row.status !== 'steady'}
-              <span class="badge {row.status}">{BADGES[row.status]}</span>
-            {/if}
-          </div>
-
-          {#if row.rung !== undefined && row.rungCount !== undefined}
-            <div class="ladder" aria-label="Variante {row.rung} sur {row.rungCount}">
-              {#each Array.from({ length: row.rungCount }, (_, i) => i) as i (i)}
-                <span class="rung" class:done={i < row.rung}></span>
-              {/each}
-            </div>
-          {/if}
-
-          <p class="dose">
-            {#if row.rung !== undefined}Variante {row.rung}/{row.rungCount} · {/if}
-            {#if row.loadKg !== undefined}{row.loadKg} kg · {/if}
-            objectif {row.target} {unit(row.metric)} par série
-            <span class="muted">(jusqu'à {row.rangeTop})</span>
-          </p>
-          <p class="muted small more">Ma progression ›</p>
+    {#if ready.length > 0}
+      <div class="hero ready">
+        <h2 class="wide">Prêt{ready.length > 1 ? 's' : ''} à monter</h2>
+        {#each ready as row (row.exerciseId)}
+          <button class="line" onclick={() => (openRow = row)}>
+            <span class="grow">
+              {row.name}
+              <span class="muted small">Tiens {row.rangeTop}{unit(row.metric)} à chaque série</span>
+            </span>
+            {@render mark(row)}
           </button>
-        </li>
-      {/each}
-    </ul>
+        {/each}
+      </div>
+    {/if}
+
+    {#if others.length > 0}
+      <div>
+        <h2>En cours</h2>
+        <p class="muted small rule">En haut de la fourchette à chaque série, tu passes à la suite : variante plus dure ou charge plus lourde.</p>
+        <div class="list">
+          {#each others as row (row.exerciseId)}
+            <button class="line" onclick={() => (openRow = row)}>
+              <span class="grow">
+                {row.name}
+                <span class="muted small">
+                  {#if NOTES[row.status]}<span class="note" class:stuck={row.status === 'stuck'}>{NOTES[row.status]}</span>{' · '}{/if}Objectif {row.target}{unit(row.metric)}{#if row.target < row.rangeTop}, monte à {row.rangeTop}{unit(row.metric)}{/if}
+                </span>
+              </span>
+              {@render mark(row)}
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
   </section>
   {#if openRow}
     <ProgressSheet {programme} history={app.data.history} row={openRow} lastMax={maxTests(app.data.assessment, app.data.retests, openRow.exerciseId).at(-1)} onclose={() => (openRow = null)} />
@@ -80,85 +89,63 @@
 {/if}
 
 <style>
-  .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    width: 100%;
-    text-align: left;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-  }
-  .more {
-    margin: 0;
-    color: var(--accent-text);
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-  .head p {
+  h1 {
     margin: 0;
   }
-  .family {
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-size: 0.75rem;
+  .stack {
+    gap: 1.5rem;
   }
-  .name {
+  .ready {
+    margin-inline: -0.5rem;
+    padding: 1.25rem 1.25rem 0.6rem;
+    --border: color-mix(in srgb, var(--accent) 32%, var(--hero));
+  }
+  .ready h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.25rem;
+  }
+  .rule {
+    margin: 0 0 0.4rem;
+  }
+  .list .line {
+    border-top: 1px solid var(--border);
+  }
+  .line {
+    min-height: 68px;
+  }
+  .grow {
     font-weight: 600;
-    font-size: 1.1rem;
+    line-height: 1.3;
   }
-  .badge {
-    flex-shrink: 0;
-    font-size: 0.8rem;
+  .grow > .small {
+    display: block;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .note {
     font-weight: 600;
-    padding: 0.25rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid currentColor;
-    white-space: nowrap;
-  }
-  /* Ready = the next session can move up: filled, so it stands out from "in progress". */
-  .badge.ready {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-  .badge.progressing {
-    color: var(--accent-text);
-  }
-  .badge.stuck {
-    color: var(--warn);
-  }
-  .badge.maxed {
     color: var(--text);
   }
-  .ladder {
+  .note.stuck {
+    color: var(--warn);
+  }
+  .stairs {
+    flex: none;
+    height: 28px;
     display: flex;
-    gap: 4px;
+    align-items: flex-end;
+    gap: 3px;
   }
-  .rung {
-    flex: 1;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--surface-2);
+  .stairs span {
+    width: 6px;
+    border-radius: 2px;
+    background: var(--border);
   }
-  .rung.done {
+  .stairs span.done {
     background: var(--accent);
   }
-  .dose {
-    margin: 0;
+  .load {
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 </style>
