@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-26 (S17) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 4/5
+> **Dernière mise à jour** : 2026-12-27 (S18) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 5/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
@@ -10,7 +10,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). En ligne ; essai sur iPhone à faire (K13).
 - **Poussé le 26/12, en ligne** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
 - **Poussé le 26/12, en ligne, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
-- **Fait le 27/12, pas encore poussé, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), schéma v10 (D-57). L'accent n'a souvent aucun effet quand les plafonds de séries sont atteints (D-58, proposée).
+- **Fait le 27/12, pas encore poussé, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), trois échelles de jambes sans matériel (D-58), schéma v10 (D-57). K16.
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
@@ -22,7 +22,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | PASSATIONS/ | Passations datées, une par session | PASSATIONS/S01.md · « PASSATION — S01 → S02 » |
 | AUDITS/ | Audits à mandat inversé, un fichier par audit (skill audit-de-projet) | AUDITS/A01.md · « Ce qui a avancé sur le produit » |
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
-| src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29) et trois du haut du corps sans matériel (D-49) ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
+| src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29), trois du haut du corps (D-49) et trois des jambes (D-58) sans matériel ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
 | src/lib/catalog/howto.ts | Fiches « Comment faire » par barreau, exercice haltères ou exercice d'échauffement (données, D-28) ; complétude gardée par catalog.test.ts | howto.ts · « Looked up at display time, never stored » |
 | src/lib/catalog/sessions.ts | Recettes des séances A/B et du cycle Haut / Bas (D-47), exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31), cases « s'il reste du temps » en fin de séance (D-49) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
 | src/lib/engine/rules.ts | Tous les paramètres chiffrés du moteur | rules.ts · « Every number that shapes a programme lives here » |
@@ -69,4 +69,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge et l'accent. Trancher D-58. Puis l'audit A03, puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Puis l'audit A03, puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.
