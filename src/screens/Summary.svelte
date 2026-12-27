@@ -1,5 +1,6 @@
 <script lang="ts">
   // After a session: what was done, and what changes in the programme.
+  import SunFigure from '../components/SunFigure.svelte';
   import { newRecords, type ProgressEvent } from '../lib/engine';
   import type { SessionRecord } from '../lib/session/types';
 
@@ -33,34 +34,79 @@
 </script>
 
 <section class="stack summary">
-  <h1>Séance enregistrée</h1>
   {#if record.exercises.length === 0}
+    <h1>Séance enregistrée</h1>
     <p class="muted">Aucune série n'a été faite : rien n'a changé dans ton programme.</p>
-  {/if}
-  {#each record.exercises as e (e.exerciseId)}
-    <div class="card">
-      <strong>{e.name}</strong>
-      <p class="muted small">{e.values.join(' · ')} {e.metric === 'seconds' ? 's' : 'reps'}{#if e.loadKg !== undefined} · {e.loadKg} kg{/if}</p>
-      {#if recordText(e.exerciseId)}<p class="record">{recordText(e.exerciseId)}</p>{/if}
-      <p class="event" class:positive={positive(e.event)}>{EVENT_TEXT[e.event]}</p>
+  {:else}
+    <div class="hero top">
+      <div class="sun"><SunFigure /></div>
+      <h1>Séance enregistrée</h1>
+      {#if beaten.length > 0}<p class="muted">{beaten.length} record{beaten.length > 1 ? 's' : ''} battu{beaten.length > 1 ? 's' : ''}</p>{/if}
     </div>
-  {/each}
+  {/if}
+  <ul>
+    {#each record.exercises as e (e.exerciseId)}
+      <li>
+        <div class="row">
+          <strong>{e.name}</strong>
+          <span class="muted">{e.values.join(' · ')}{#if e.metric === 'seconds'}{' '}s{/if}{#if e.loadKg !== undefined}{' · '}{e.loadKg} kg{/if}</span>
+        </div>
+        {#if recordText(e.exerciseId)}<p class="record">{recordText(e.exerciseId)}</p>{/if}
+        <p class="small" class:muted={!positive(e.event)}>{EVENT_TEXT[e.event]}</p>
+      </li>
+    {/each}
+  </ul>
   <div class="spacer"></div>
-  <button class="btn btn-primary" onclick={onClose}>Retour au programme</button>
+  <button class="btn btn-primary big" onclick={onClose}>Retour au programme</button>
 </section>
 
 <style>
   .summary {
     flex: 1;
   }
-  .card p {
-    margin: 0.25rem 0 0;
+  .top {
+    position: relative;
+    overflow: hidden;
+    margin-inline: -0.5rem;
+    padding: 13rem 1.25rem 1.25rem;
+  }
+  .sun {
+    position: absolute;
+    top: 0;
+    right: -16px;
+    width: 230px;
+    height: 230px;
+  }
+  .top h1,
+  .top p {
+    position: relative;
+    margin: 0;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 0.75rem 0;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .row span {
+    text-align: right;
+  }
+  li p {
+    margin: 0.15rem 0 0;
   }
   .record {
     color: var(--accent-text);
     font-weight: 700;
-  }
-  .event.positive {
-    color: var(--accent-text);
   }
 </style>

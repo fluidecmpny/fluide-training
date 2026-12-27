@@ -22,7 +22,7 @@
   }
 </script>
 
-<div class="stepper" class:large={size === 'large'}>
+<div class="stepper" class:large={size === 'large'} class:long={value > 99}>
   <button type="button" class="round" aria-label="Moins" onclick={() => (value = clamp(value - step))}>−</button>
   <label class="value">
     <span class="sr-only">{label}</span>
@@ -43,7 +43,6 @@
     height: var(--tap);
     border-radius: 50%;
     background: var(--surface-2);
-    border: 1px solid var(--border);
     font-size: 1.75rem;
     line-height: 1;
   }
@@ -74,8 +73,23 @@
     -moz-appearance: textfield;
     appearance: textfield;
   }
+  /* The number being entered, read from a phone on the floor. */
+  .large .value {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
   .large input {
-    font-size: 3.5rem;
+    font-size: 6.4rem;
+    line-height: 1;
+    height: 6.6rem;
+    max-width: none;
+    padding: 0;
+    font-stretch: var(--wide);
+    letter-spacing: -0.02em;
+  }
+  .large.long input {
+    font-size: 4.2rem;
   }
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {

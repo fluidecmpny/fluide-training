@@ -3,6 +3,7 @@
   // Read from a phone on the floor, like the session screen.
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from '../components/HowToSheet.svelte';
+  import RestSun from '../components/RestSun.svelte';
   import Stepper from '../components/Stepper.svelte';
   import { cooldownFor, exerciseGuide, retestMinutes, retestTests, warmupFor } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
@@ -142,7 +143,7 @@
       <div class="bar" aria-label="Progression du re-test">
         <span style:width={`${(index / Math.max(1, retest.tests.length)) * 100}%`}></span>
       </div>
-      <button class="btn-ghost menu-btn" onclick={() => (menuOpen ? closeMenu() : (menuOpen = true))} aria-expanded={menuOpen} aria-label="Options du re-test">⋯</button>
+      <button class="menu-btn" onclick={() => (menuOpen ? closeMenu() : (menuOpen = true))} aria-expanded={menuOpen} aria-label="Options du re-test">⋯</button>
     </header>
 
     {#if menuOpen}
@@ -193,28 +194,32 @@
       </div>
       <button class="btn btn-primary big" onclick={() => app.finishRetest()}>{doneCount > 0 ? 'Voir mes résultats' : "Revenir à l'accueil"}</button>
     {:else if rest > 0 && test}
-      <div class="center">
-        <p class="label">Repos</p>
-        <p class="countdown">{fmt(rest)}</p>
-        <p class="muted">Ensuite : <strong>{test.name}</strong> — test {index + 1}/{retest.tests.length}</p>
-        {#if guide}<button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>{/if}
+      <div class="rest">
+        <RestSun seconds={rest} text={fmt(rest)} />
+        <div class="after">
+          <div>
+            <p class="muted small">Ensuite, test {index + 1} sur {retest.tests.length}</p>
+            <p class="wide">{test.name}</p>
+          </div>
+          {#if guide}<button class="pill" onclick={() => (showGuide = true)}>Comment faire</button>{/if}
+        </div>
       </div>
-      <button class="btn" onclick={() => app.skipRetestRest()}>Passer le repos</button>
+      <button class="btn big" onclick={() => app.skipRetestRest()}>Passer le repos</button>
     {:else if test}
       <div class="exercise">
-        <p class="label">Test {index + 1}/{retest.tests.length} · {test.ladderName}</p>
+        <p class="label">Test {index + 1} sur {retest.tests.length}</p>
         <h1 class="name">{test.name}</h1>
-        <p class="muted cue">{test.cue}</p>
-        <p class="goal">
+        <p class="muted">{test.cue}</p>
+        <p>
           <strong>Une seule série, au maximum.</strong> Arrête-toi dès que le mouvement n'est plus propre.{#if test.perSide}{' '}Note ton côté le plus faible.{/if}
         </p>
-        <p class="muted last">En séance : {test.target} {test.metric === 'seconds' ? 's' : 'reps'} par série</p>
-        {#if guide}<button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>{/if}
+        <p class="muted">En séance : {test.target} {test.metric === 'seconds' ? 's' : 'reps'} par série</p>
+        {#if guide}<button class="pill" onclick={() => (showGuide = true)}>Comment faire</button>{/if}
       </div>
       {#if test.metric === 'seconds'}
         <button class="btn hold" onclick={toggleHold}>{holdStartsAt === null ? 'Lancer le chrono' : holdCountdown > 0 ? `En place… ${holdCountdown}` : `Stop · ${holdElapsed} s`}</button>
       {/if}
-      <Stepper bind:value step={test.metric === 'seconds' ? 5 : 1} unit={test.metric === 'seconds' ? 's' : 'reps'} size="large" label="Maximum" />
+      <Stepper bind:value step={test.metric === 'seconds' ? 5 : 1} unit={test.metric === 'seconds' ? 'secondes' : 'répétitions'} size="large" label="Maximum" />
       <button class="btn btn-primary big" disabled={value === 0 || holdStartsAt !== null} onclick={() => log(value)}>Valider mon maximum</button>
       <button class="btn btn-ghost" onclick={() => log(null)}>Passer ce test</button>
     {/if}
@@ -235,13 +240,22 @@
   .top {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1rem;
+  }
+  .menu-btn {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    line-height: 1;
+    background: var(--surface);
   }
   .bar {
     flex: 1;
     height: 6px;
     border-radius: 3px;
-    background: var(--surface-2);
+    background: var(--border);
     overflow: hidden;
   }
   .bar span {
@@ -250,81 +264,58 @@
     background: var(--accent);
     transition: width 0.3s ease;
   }
-  .menu-btn {
-    width: var(--tap);
-    height: var(--tap); /* was 44px: below the 48px touch-target rule (CLAUDE.md) */
-    font-size: 1.5rem;
-    background: transparent;
-    color: var(--muted);
-  }
-  .center {
+  .rest {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    text-align: center;
+    justify-content: flex-end;
+    gap: 1rem;
   }
-  .label {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.85rem;
-    color: var(--muted);
+  .after {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .after p {
     margin: 0;
   }
-  .countdown {
-    font-size: 6rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    margin: 0.5rem 0 1rem;
-    color: var(--accent-text);
+  .after .wide {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  .after .pill {
+    flex: none;
   }
   .exercise {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
   }
   .name {
-    font-size: 2.25rem;
-    margin: 0.25rem 0 0.5rem;
-  }
-  .cue {
-    font-size: 1rem;
-  }
-  .goal {
-    font-size: 1.2rem;
-  }
-  .last {
-    margin: 0;
+    font-size: 2.2rem;
+    line-height: 1.05;
+    margin: 0.35rem 0 0.6rem;
+    overflow-wrap: break-word;
   }
   .hold {
     min-height: 64px;
   }
-  .howto {
-    align-self: center;
-    margin-top: 0.5rem;
-  }
-  .big {
-    min-height: 72px;
-    font-size: 1.2rem;
-  }
   .phase {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  }
+  .phase .name {
+    margin-bottom: 0;
   }
   .drills {
     margin: 0;
-    padding-left: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    font-size: 1.1rem;
+    padding: 0;
+    list-style: none;
   }
   .drills li {
     display: flex;
     flex-direction: column;
+    padding: 0.7rem 0;
+  }
+  .drills li + li {
+    border-top: 1px solid var(--border);
   }
 </style>

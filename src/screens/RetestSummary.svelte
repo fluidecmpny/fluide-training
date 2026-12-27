@@ -38,7 +38,7 @@
     {@const c = change(r)}
     <div class="card">
       <strong>{r.name}</strong>
-      <p class="max"><strong>{r.max}</strong> {unit(r)}{#if previous !== undefined}<span class="muted small">{' · '}{previous} au test précédent</span>{/if}</p>
+      <p class="max"><strong class="wide">{r.max}</strong> {unit(r)}{#if previous !== undefined}<span class="muted small">{' · '}{previous} au test précédent</span>{/if}</p>
       <p class:positive={c.up}>{c.text}</p>
     </div>
   {/each}
@@ -55,7 +55,8 @@
     margin: 0.25rem 0 0;
   }
   .max strong {
-    font-size: 1.75rem;
+    font-size: 2.6rem;
+    line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .positive {

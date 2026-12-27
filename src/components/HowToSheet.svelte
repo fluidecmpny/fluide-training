@@ -6,9 +6,11 @@
 
   interface Props {
     guide: ExerciseGuide;
+    /** How far to push each set. Only said during a session: a max test goes further. */
+    effort?: string;
     onclose: () => void;
   }
-  let { guide, onclose }: Props = $props();
+  let { guide, effort, onclose }: Props = $props();
 
   // Lock the page behind the sheet, so that scrolling the sheet never scrolls the screen below.
   let previousOverflow = '';
@@ -28,10 +30,10 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howto-title">
-  <div class="inner stack">
+  <div class="sheet-inner stack">
     <header>
       <p class="label">Comment faire</p>
-      <h2 id="howto-title">{guide.name}</h2>
+      <h2 id="howto-title" class="wide">{guide.name}</h2>
       <p class="headline">{guide.cue}</p>
     </header>
 
@@ -48,6 +50,13 @@
         {/each}
       </ol>
     </section>
+
+    {#if effort}
+      <section>
+        <h3>Effort</h3>
+        <p>{effort}</p>
+      </section>
+    {/if}
 
     {#if guide.howTo.breathing}
       <section>
@@ -66,7 +75,7 @@
     </section>
 
     {#if guide.howTo.safety}
-      <section class="safety">
+      <section class="notice safety">
         <h3>Sécurité</h3>
         <p>{guide.howTo.safety}</p>
       </section>
@@ -85,18 +94,7 @@
 
 <style>
   .sheet {
-    position: fixed;
-    inset: 0;
     z-index: 50;
-    background: var(--bg);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .inner {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: calc(env(safe-area-inset-top) + 1rem) 1.25rem calc(env(safe-area-inset-bottom) + 1.5rem);
   }
   header p,
   header h2 {
@@ -106,22 +104,12 @@
     font-size: 1.8rem;
     margin: 0.25rem 0 0.5rem;
   }
-  .label {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
   .headline {
-    color: var(--accent-text);
-    font-weight: 600;
+    color: var(--muted);
+    font-size: 1.1rem;
   }
   h3 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin: 0 0 0.4rem;
+    margin: 0.25rem 0 0.3rem;
   }
   section p {
     margin: 0 0 0.25rem;
@@ -136,8 +124,7 @@
   li + li {
     margin-top: 0.35rem;
   }
-  .safety {
-    border-left: 3px solid var(--warn);
-    padding-left: 0.75rem;
+  .safety h3 {
+    margin-top: 0;
   }
 </style>

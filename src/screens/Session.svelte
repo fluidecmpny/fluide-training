@@ -2,10 +2,11 @@
   // Session mode: built to be read from a phone lying on the floor, and used with one hand.
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from '../components/HowToSheet.svelte';
+  import RestSun from '../components/RestSun.svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { cooldownFor, EFFORT_CUES, exerciseGuide, GOAL_PARAMS, lastPerformance, warmupFor, type Block } from '../lib/engine';
+  import { cooldownFor, EFFORT_CUES, exerciseGuide, lastPerformance, warmupFor } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
-  import { currentSlot, isBeforeStart, isFinished, partnersOf, restRemaining, sessionPrescriptions } from '../lib/session/flow';
+  import { currentSlot, isBeforeStart, isFinished, restRemaining, sessionPrescriptions } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
 
   interface Props {
@@ -33,13 +34,17 @@
   let warmupDone = $state(false);
   const showWarmup = $derived(session ? isBeforeStart(session) && !warmupDone && warmup.length > 0 : false);
 
-  // Where we are in the session: block name, and the exercise alternated with this one.
-  const BLOCK_LABELS: Record<Block, string> = { skill: 'Figures', main: 'Bloc principal', accessory: 'Accessoires' };
-  const circuitLabel = $derived(programme && GOAL_PARAMS[programme.goal].format === 'circuit' ? 'Circuit' : 'Circuit final');
-  const blockLabel = $derived(rx ? (rx.circuit ? circuitLabel : BLOCK_LABELS[rx.block]) : '');
-  const partnerNames = $derived(
-    session && slot ? partnersOf(session, prescriptions, slot.exerciseIndex).map((j) => prescriptions[j]!.name) : [],
-  );
+  // Where we are in the session: one bar per exercise, in the order they are met, as long as its sets.
+  const bars = $derived.by(() => {
+    const out: { exercise: number; sets: number; done: number }[] = [];
+    session?.queue.forEach(({ exerciseIndex }, i) => {
+      let bar = out.find((b) => b.exercise === exerciseIndex);
+      if (!bar) out.push((bar = { exercise: exerciseIndex, sets: 0, done: 0 }));
+      bar.sets++;
+      if (i < session.cursor) bar.done++;
+    });
+    return out;
+  });
   // What was done last time on this exercise: the number to beat, without opening another tab.
   const last = $derived(rx ? lastPerformance(app.data.history, rx.exerciseId) : null);
   // « Comment faire » sheet (D-28) for the current or next exercise; hidden if it has no sheet.
@@ -116,16 +121,18 @@
     const s = seconds % 60;
     return m > 0 ? `${m}:${String(s).padStart(2, '0')}` : `${s}`;
   }
-  const unit = (metric: 'reps' | 'seconds') => (metric === 'seconds' ? 's' : 'reps');
+  const unit = $derived(`${rx?.metric === 'seconds' ? 'secondes' : 'répétitions'}${rx?.perSide ? ' par côté' : ''}`);
 </script>
 
 {#if session}
 <section class="session">
   <header class="top">
-    <div class="bar" aria-label="Progression de la séance">
-      <span style:width={`${(session.cursor / Math.max(1, session.queue.length)) * 100}%`}></span>
+    <div class="bars" role="img" aria-label="{session.cursor} séries faites sur {session.queue.length}">
+      {#each bars as bar (bar.exercise)}
+        <span style:flex-grow={bar.sets}><span style:width={`${(bar.done / bar.sets) * 100}%`}></span></span>
+      {/each}
     </div>
-    <button class="btn-ghost menu-btn" onclick={() => (menuOpen ? closeMenu() : (menuOpen = true))} aria-expanded={menuOpen} aria-label="Options de la séance">⋯</button>
+    <button class="menu-btn" onclick={() => (menuOpen ? closeMenu() : (menuOpen = true))} aria-expanded={menuOpen} aria-label="Options de la séance">⋯</button>
   </header>
 
   {#if menuOpen}
@@ -176,39 +183,23 @@
     </div>
     <button class="btn btn-primary big" onclick={() => app.finishSession()}>Enregistrer la séance</button>
   {:else if rest > 0 && rx}
-    <div class="center">
-      <p class="label">Repos</p>
-      <p class="countdown">{fmt(rest)}</p>
-      <p class="muted">
-        Ensuite : <strong>{rx.name}</strong> — {rx.circuit ? 'tour' : 'série'} {slot!.setIndex + 1}/{rx.sets}
-      </p>
-      {#if guide}
-        <button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>
-      {/if}
+    <div class="rest">
+      <RestSun seconds={rest} text={fmt(rest)} />
+      <div class="after">
+        <div>
+          <p class="muted small">Ensuite, {rx.circuit ? 'tour' : 'série'} {slot!.setIndex + 1} sur {rx.sets}</p>
+          <p class="wide">{rx.name}</p>
+        </div>
+        {#if guide}<button class="pill" onclick={() => (showGuide = true)}>Comment faire</button>{/if}
+      </div>
     </div>
-    <button class="btn" onclick={() => app.skipRest()}>Passer le repos</button>
+    <button class="btn big" onclick={() => app.skipRest()}>Passer le repos</button>
   {:else if rx && slot}
     <div class="exercise">
-      <p class="label">{blockLabel} · {rx.circuit ? 'Tour' : 'Série'} {slot.setIndex + 1}/{rx.sets}</p>
+      <p class="label">{rx.circuit ? 'Tour' : 'Série'} {slot.setIndex + 1} sur {rx.sets}{#if rx.loadKg !== undefined}{' · '}{rx.loadKg} kg{/if}</p>
       <h1 class="name">{rx.name}</h1>
-      {#if partnerNames.length > 0}
-        <p class="pair">En alternance avec {partnerNames.join(' et ')}</p>
-      {/if}
-      <p class="muted cue">{rx.cue}</p>
-      <p class="muted cue">{EFFORT_CUES[rx.metric]}</p>
-      {#if guide}
-        <button class="btn btn-ghost howto" onclick={() => (showGuide = true)}>Comment faire ?</button>
-      {/if}
-      <p class="goal">
-        Objectif : <strong>{rx.target} {unit(rx.metric)}{#if rx.perSide} par côté{/if}</strong>{#if rx.loadKg !== undefined} · <strong>{rx.loadKg} kg</strong>{/if}
-        <span class="muted small">(haut de fourchette : {rx.rangeTop})</span>
-      </p>
-      {#if last}
-        <p class="muted last">
-          Dernière fois : {last.values.join(' · ')} {unit(last.metric)}{#if last.loadKg !== undefined} · {last.loadKg} kg{/if}{#if last.name !== rx.name}
-            ({last.name}){/if}
-        </p>
-      {/if}
+      <p class="muted">{rx.cue}</p>
+      {#if guide}<button class="pill" onclick={() => (showGuide = true)}>Comment faire</button>{/if}
     </div>
 
     {#if rx.metric === 'seconds'}
@@ -217,12 +208,15 @@
       </button>
     {/if}
 
-    <Stepper bind:value step={rx.metric === 'seconds' ? 5 : 1} unit={unit(rx.metric)} size="large" label="Résultat de la série" />
+    <Stepper bind:value step={rx.metric === 'seconds' ? 5 : 1} {unit} size="large" label="Résultat de la série" />
+    <p class="muted target">
+      Objectif {rx.target}{#if last}. Dernière fois : {last.values.join(', ')}{#if last.metric !== rx.metric}{' '}{last.metric === 'seconds' ? 's' : 'reps'}{/if}{#if last.loadKg !== undefined && last.loadKg !== rx.loadKg}{' '}à {last.loadKg} kg{/if}{#if last.name !== rx.name}{' '}({last.name}){/if}{/if}
+    </p>
     <button class="btn btn-primary big" onclick={validateSet}>Valider la série</button>
   {/if}
 </section>
 {#if showGuide && guide}
-  <HowToSheet {guide} onclose={() => (showGuide = false)} />
+  <HowToSheet {guide} {...(rx ? { effort: EFFORT_CUES[rx.metric] } : {})} onclose={() => (showGuide = false)} />
 {/if}
 {/if}
 
@@ -236,101 +230,92 @@
   .top {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1rem;
   }
-  .bar {
+  .menu-btn {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    line-height: 1;
+    background: var(--surface);
+  }
+  .bars {
     flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+  .bars > span {
+    flex-basis: 0;
     height: 6px;
     border-radius: 3px;
-    background: var(--surface-2);
+    background: var(--border);
     overflow: hidden;
   }
-  .bar span {
+  .bars > span > span {
     display: block;
     height: 100%;
     background: var(--accent);
     transition: width 0.3s ease;
   }
-  .menu-btn {
-    width: var(--tap);
-    height: var(--tap); /* was 44px: below the 48px touch-target rule (CLAUDE.md) */
-    font-size: 1.5rem;
-    background: transparent;
-    color: var(--muted);
+  .target {
+    margin: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
-  .center {
+  .rest {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    text-align: center;
+    justify-content: flex-end;
+    gap: 1rem;
   }
-  .label {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.85rem;
-    color: var(--muted);
+  .after {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .after p {
     margin: 0;
   }
-  .countdown {
-    font-size: 6rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    margin: 0.5rem 0 1rem;
-    color: var(--accent-text);
+  .after .wide {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  .after .pill {
+    flex: none;
   }
   .exercise {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
   }
   .name {
-    font-size: 2.25rem;
-    margin: 0.25rem 0 0.5rem;
-  }
-  .cue {
-    font-size: 1rem;
-  }
-  .goal {
-    font-size: 1.2rem;
-  }
-  .last {
-    margin: 0;
+    font-size: 2.2rem;
+    line-height: 1.05;
+    margin: 0.35rem 0 0.6rem;
+    overflow-wrap: break-word;
   }
   .hold {
     min-height: 64px;
   }
-  .howto {
-    align-self: center;
-    margin-top: 0.5rem;
-  }
-  .big {
-    min-height: 72px;
-    font-size: 1.2rem;
-  }
   .phase {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  }
+  .phase .name {
+    margin-bottom: 0;
   }
   .drills {
     margin: 0;
-    padding-left: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    font-size: 1.1rem;
+    padding: 0;
+    list-style: none;
   }
   .drills li {
     display: flex;
     flex-direction: column;
+    padding: 0.7rem 0;
   }
-  .pair {
-    margin: 0 0 0.5rem;
-    color: var(--accent-text);
-    font-weight: 600;
+  .drills li + li {
+    border-top: 1px solid var(--border);
   }
 </style>
