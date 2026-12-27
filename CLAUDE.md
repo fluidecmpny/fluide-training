@@ -48,6 +48,7 @@ src/
     app.svelte.ts # reactive app state, saved after every change
   screens/       # Svelte screens (bilan, programme, séance, suivi, réglages)
   components/    # reusable UI pieces
+  assets/        # Archivo font, embedded for offline use (D-61)
 public/          # manifest, icons
 scripts/         # smoke.mjs: drives the app in headless Chrome, by hand (D-37)
 ```
@@ -68,6 +69,8 @@ Les tests sont colocalisés (`*.test.ts`) à côté du code testé.
   clavier obligatoire pendant la séance.
 - **iOS d'abord** : toute API navigateur (wake lock, notifications, stockage) se vérifie sur
   Safari iOS. Si elle n'y est pas supportée, un repli est obligatoire.
+
+- **Charte visuelle** : lire `CHARTE.md` avant de toucher à un écran, un style ou une couleur (D-61).
 
 ## Tests
 

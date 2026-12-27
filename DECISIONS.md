@@ -428,7 +428,8 @@
 - **Limite** : la source parle du début de la pratique ; l'app ne distingue pas un ado déjà entraîné.
 
 ## D-61 — Direction visuelle de la refonte
-- **Date** : 2026-12-27 · **Statut** : proposée
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « parfait on part sur la piste 1 ! »
 - **Contexte** : fluideadmin, « je voudrai juste quelque chose de plus élégant et d'un peu moins brut » (27/12). Captures : cartes de même poids partout, treize cartes à la suite dans Progrès, cinq gros boutons dans Réglages.
 - **Options** : (a) « le soleil » : silhouette et dégradé de l'icône, police Archivo large · (b) « sobre » : presque monochrome, filets fins, chiffres légers
-- **Recommandation de Claude** : (a). Identité tirée de l'icône, place de l'avatar prévue. Demande un fichier de police embarqué dans l'app (hors ligne), donc un accord. La charte s'écrit après le choix.
+- **Retenue** : (a). Identité tirée de l'icône, place de l'avatar prévue. Police Archivo (licence OFL) embarquée dans l'app, sous-ensemble latin de 90 Ko, mise en cache hors ligne : nommée dans la question posée. Règles dans `CHARTE.md`.
+- **Écartée nommée** : (b), plus passe-partout, avatar réduit à une vignette.

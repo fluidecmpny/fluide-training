@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-27 (S18) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 5/5
+> **Dernière mise à jour** : 2026-12-27 (S19) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 5/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
@@ -11,6 +11,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 26/12, en ligne** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
 - **Poussé le 26/12, en ligne, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
 - **Poussé le 27/12, en ligne, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), trois échelles de jambes sans matériel (D-58), schéma v10 (D-57). K16.
+- **Fait le 27/12, pas encore poussé, vu seulement dans Chrome** : refonte visuelle de tous les écrans (D-61), deux séries par exercice avant 18 ans (D-60). K17 : lisibilité à un mètre, soleil du repos, police hors ligne sur l'iPhone.
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
@@ -21,6 +22,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | DECISIONS.md | Registre des décisions structurantes | DECISIONS.md · « Registre append-only des décisions structurantes » |
 | PASSATIONS/ | Passations datées, une par session | PASSATIONS/S01.md · « PASSATION — S01 → S02 » |
 | AUDITS/ | Audits à mandat inversé, un fichier par audit (skill audit-de-projet) | AUDITS/A01.md · « Ce qui a avancé sur le produit » |
+| CHARTE.md | Règles visuelles (D-61) : couleur, lettres, formes, écran | CHARTE.md · « L'orange veut dire deux choses » |
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
 | src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29), trois du haut du corps (D-49) et trois des jambes (D-58) sans matériel ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
 | src/lib/catalog/howto.ts | Fiches « Comment faire » par barreau, exercice haltères ou exercice d'échauffement (données, D-28) ; complétude gardée par catalog.test.ts | howto.ts · « Looked up at display time, never stored » |
@@ -51,6 +53,9 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/lib/platform.ts | Date locale, détection iOS/installée, wake lock, bip de fin de repos, remise du fichier d'export (partage, sinon téléchargement) | platform.ts · « Everything here degrades gracefully » |
 | src/lib/backup.ts | Export et import vus de l'interface : relie l'état, le format stocké et le navigateur (D-22) | backup.ts · « Export / import flow shared by the settings » |
 | src/screens/*.svelte | Écrans : InstallGuide, Bilan, Home (aujourd'hui, D-34), Exercises (onglet « Progrès » : calendrier et liste, D-34), Settings, Session, Summary (records battus, D-35), Retest et RetestSummary (D-45) | InstallGuide.svelte · « Shown BEFORE the bilan (D-08) » |
+| src/components/SunFigure.svelte | La silhouette devant le soleil, place du futur avatar (Accueil, fin de séance) | SunFigure.svelte · « The app's signature (D-61) » |
+| src/components/RestSun.svelte | Décompte du repos, le soleil se couche (séance, re-test) | RestSun.svelte · « the sun sets as the rest runs out » |
+| src/assets/archivo-latin.woff2 | Police Archivo embarquée ; licence dans public/archivo-OFL.txt | app.css · « Archivo variable, latin subset » |
 | src/components/Stepper.svelte | Saisie −/+ grand format | Stepper.svelte · « usable with sweaty fingers » |
 | src/components/ImportBackup.svelte | Import d'une sauvegarde avec confirmation, dans Réglages et au premier écran du bilan | ImportBackup.svelte · « replace only on confirmation » |
 | src/components/EquipmentPicker.svelte | Cases à cocher du matériel, partagées par le bilan et Réglages (D-29) | EquipmentPicker.svelte · « The optional accessories come under their » |
@@ -61,7 +66,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/components/ProgressSheet.svelte, ProgressChart.svelte | Fiche de progrès d'un exercice et sa courbe SVG dessinée à la main, une couleur, coupée à chaque changement de variante ou de charge (D-35) | ProgressChart.svelte · « two variants are never joined » |
 | src/components/MonthCalendar.svelte | Calendrier du mois, déménagé de l'Accueil vers Progrès (D-34) | MonthCalendar.svelte · « it is the path travelled » |
 | src/components/TabBar.svelte | Barre d’onglets du bas (D-13), onglet courant en mémoire seulement | TabBar.svelte · « Bottom tab bar (D-13) » |
-| src/app.css | Jetons de design : palettes sombre (défaut) et claire, contrastes calculés en commentaire | app.css · « Two palettes (D-14), orange accent from the icons » |
+| src/app.css | Jetons de design : palettes sombre (défaut) et claire, contrastes vérifiés par theme.test.ts | app.css · « Two palettes (D-14), orange accent from the icons » |
 | src/App.svelte, src/main.ts, index.html | Aiguillage des écrans selon l’état stocké, onglets sur les écrans du programme ; meta iOS | App.svelte · « Screen routing, driven by the stored state only » |
 | vite.config.ts | Config Vite + Vitest + PWA (manifest, service worker hors ligne, mise à jour D-11) | vite.config.ts · « Offline first (MANDAT): the whole app shell is precached » |
 | public/ | Icônes fournies par fluideadmin (192, 512, maskable 512, sources SVG) ; la maskable sert aussi d'icône iPhone | icon.svg · « stop-color="#FF7A18" » |
@@ -69,4 +74,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Ordre des sessions (D-59) : S19 revisite visuelle et séries des mineurs ; S20 règles du jeu, sans code (MANDAT, lot 4) ; S21 audit A03, puis code du jeu. Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Essayer la refonte visuelle (K17) après le push. Ordre des sessions (D-59) : S20 règles du jeu, sans code (MANDAT, lot 4) ; S21 audit A03, puis code du jeu. Reporté sans date : trop facile / trop dur.
