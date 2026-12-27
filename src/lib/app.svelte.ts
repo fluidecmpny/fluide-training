@@ -2,6 +2,7 @@
 // Screens call these methods; they never touch storage or the engine's internals.
 
 import {
+  changeAccent,
   changeEquipment,
   changeRhythm,
   generateProgramme,
@@ -13,6 +14,7 @@ import {
   resetSession,
   syncProgramme,
   templateList,
+  type Accent,
   type Assessment,
   type DatedSession,
   type Equipment,
@@ -147,6 +149,15 @@ export class AppState {
     if (activeSession || this.data.activeRetest) throw new Error('Rhythm cannot change during a session');
     this.data.programme = changeRhythm($state.snapshot(programme) as Programme, sessionsPerWeek, sessionMinutes);
     this.data.rhythm = recordRhythm($state.snapshot(this.data.rhythm), today, sessionsPerWeek);
+    this.#persist();
+  }
+
+  /** New accent without a new bilan (D-56); undefined = balanced. Refused during a session. */
+  changeAccent(accent: Accent | undefined): void {
+    const { programme, activeSession } = this.data;
+    if (!programme) throw new Error('No programme');
+    if (activeSession || this.data.activeRetest) throw new Error('Accent cannot change during a session');
+    this.data.programme = changeAccent($state.snapshot(programme) as Programme, accent);
     this.#persist();
   }
 

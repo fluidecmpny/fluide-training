@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'fluide:data';
 export const CORRUPTED_KEY = 'fluide:corrupted';
 /** Where the stored text is copied, untouched, before it is migrated to a newer version (D-25). */
 export const PRE_MIGRATION_KEY = 'fluide:pre-migration';
-export const CURRENT_VERSION = 9;
+export const CURRENT_VERSION = 10;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
 export type ThemePreference = 'dark' | 'light' | 'auto';
@@ -99,6 +99,9 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     const known = typeof from === 'string' && ISO_DATE.test(from) && typeof sessionsPerWeek === 'number';
     return { ...data, version: 9, rhythm: known ? [{ from, sessionsPerWeek }] : [] };
   },
+  // v9 → v10 (D-57): assessment and programme may carry `ageBracket` and `accent`; absent = adult and
+  // balanced, as before. Nothing to transform: an age never asked is not made up.
+  9: (data) => ({ ...data, version: 10 }),
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

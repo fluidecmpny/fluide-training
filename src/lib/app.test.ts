@@ -330,3 +330,23 @@ describe('AppState — rhythm change (D-47)', () => {
     expect(app.data.programme!.sessionsPerWeek).toBe(3);
   });
 });
+
+describe('accent (D-56)', () => {
+  it('is stored with the programme, and can be removed', () => {
+    const store = memoryStore();
+    const app = new AppState(store);
+    app.completeAssessment(assessment());
+    app.changeAccent('legs');
+    expect(JSON.parse(store.items[STORAGE_KEY]!).programme.accent).toBe('legs');
+    app.changeAccent(undefined);
+    expect(JSON.parse(store.items[STORAGE_KEY]!).programme).not.toHaveProperty('accent');
+  });
+
+  it('refuses a change during a session', () => {
+    const app = new AppState(memoryStore());
+    app.completeAssessment(assessment());
+    app.startSession('2026-12-27');
+    expect(() => app.changeAccent('legs')).toThrow();
+    expect(app.data.programme!.accent).toBeUndefined();
+  });
+});

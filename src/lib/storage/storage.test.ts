@@ -405,3 +405,32 @@ describe('migration v8 → v9 (D-47)', () => {
     expect(() => migrate({ ...fullData(), rhythm: 'nope' })).toThrow();
   });
 });
+
+describe('migration v9 → v10 (D-57)', () => {
+  const v9 = () => ({ ...fullData(), version: 9 });
+
+  it('keeps every stored field, and makes up neither an age nor an accent', () => {
+    const data = migrate(v9());
+    expect(data).toEqual(fullData());
+    for (const part of [data.assessment!, data.programme!]) {
+      expect(part).not.toHaveProperty('ageBracket');
+      expect(part).not.toHaveProperty('accent');
+    }
+  });
+
+  it('keeps the age bracket and the accent through export and import', () => {
+    const a = assessment({ ageBracket: 'senior', accent: 'legs' });
+    const r = generateProgramme(a);
+    if (r.status !== 'ok') throw new Error('expected a programme');
+    const data: StoredData = { ...fullData(), assessment: a, programme: r.programme };
+    expect(importJson(exportJson(data))).toEqual(data);
+    expect(data.programme).toMatchObject({ ageBracket: 'senior', accent: 'legs' });
+  });
+
+  it('copies a v9 save before migrating it', () => {
+    const text = JSON.stringify(v9());
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    expect(load(store).data.version).toBe(CURRENT_VERSION);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+});
