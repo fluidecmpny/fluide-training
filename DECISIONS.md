@@ -381,3 +381,25 @@
 - **Recommandation de Claude** : (b), question facultative (femme, homme, ne pas répondre). Niveau de départ et progression restent ceux des tests. Contenu des deux profils à écrire et à sourcer avant le code.
 - **À écarter** : (c), qui ferait croire à une adaptation inexistante.
 - **Retenue** : (b). Remplace la partie « pas de sexe » de D-52, dont le reste tient.
+
+## D-55 — Effets de la tranche d'âge
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « ok validé! », sur le plan S18
+- **Contexte** : D-52 demande une tranche d'âge sans dire ce qu'elle change. Sources lues : OMS (page « Physical activity » : 5-17, 18-64, 65 et plus) et PMC3445252 (musculation des jeunes : encadrement, pas de maximum avant maturité osseuse, pas d'échec).
+- **Options** : pour les mineurs, refuser · accepter sous encadrement déclaré · ne rien changer
+- **Retenue** : moins de 18 ans : encadrement par un adulte confirmé, pas d'objectif Force, ni test max ni re-test, départ en bas de la fourchette de la variante maîtrisée. 18 à 64 ans : rien. 65 ans et plus : mode prudent, et un exercice d'équilibre à l'échauffement. Vitesse de progression inchangée, faute de chiffre sourcé.
+- **Écartée nommée** : refuser les mineurs, plus strict ; une case cochée ne prouve pas l'encadrement, c'est assumé.
+- **Limite** : le mode prudent à 65 ans est un choix de prudence, pas un chiffre sourcé.
+
+## D-56 — Mécanique de l'accent, contenu des profils, sexe non enregistré
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « ok validé! », sur le plan S18
+- **Contexte** : D-53 et D-54 laissaient à écrire l'effet de l'accent et le contenu des profils. Sources (résumés lus) : Nuzzo 2023, PMID 36696264 : préférence moyenne des femmes pour le bas du corps, des hommes pour le haut ; Refalo 2025, PMID 40028215 : gains de muscle relatifs semblables.
+- **Options** : enregistrer le sexe · ne garder que l'accent choisi
+- **Retenue** : les complémentaires de la zone entrent en premier dans la séance, et prennent en premier les séries en plus ; aucune famille de la séance équilibrée ne disparaît. Femme → jambes et fessiers, homme → haut du corps, sans réponse → équilibré ; présélection visible et modifiable. Le sexe n'est pas enregistré : l'accent choisi, il ne sert plus. Précise D-54.
+- **Écartée nommée** : enregistrer le sexe, donnée personnelle sans usage.
+
+## D-57 — Schéma v10 : tranche d'âge et accent
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « ok validé! », sur le plan S18
+- **Contexte** : D-55 et D-56 ajoutent deux champs au bilan et au programme.
+- **Options** : champs facultatifs · valeurs écrites par la migration
+- **Retenue** : `ageBracket` et `accent` facultatifs. Absents : adulte et équilibré, comme avant ; la migration n'invente rien et ne change que le numéro.
+- **Écartée nommée** : écrire « adulte » à la migration, qui affirmerait un âge jamais demandé.
