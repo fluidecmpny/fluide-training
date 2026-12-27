@@ -10,7 +10,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). En ligne ; essai sur iPhone à faire (K13).
 - **Poussé le 26/12, en ligne** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
 - **Poussé le 26/12, en ligne, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
-- **Fait le 27/12, pas encore poussé, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), trois échelles de jambes sans matériel (D-58), schéma v10 (D-57). K16.
+- **Poussé le 27/12, en ligne, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), trois échelles de jambes sans matériel (D-58), schéma v10 (D-57). K16.
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
