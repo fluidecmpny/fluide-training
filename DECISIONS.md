@@ -418,3 +418,17 @@
 - **Options** : (a) audit A03, puis jeu · (b) règles du jeu, audit, code du jeu · (c) revisite visuelle, règles du jeu, audit, code du jeu
 - **Retenue** : (c). S19 : revisite visuelle (captures, diagnostic, maquettes validées avant tout code, puis écran par écran, sans toucher au moteur, aux données ni aux dépendances) et question des séries des mineurs. S20 : règles du jeu, sans code. S21 : audit A03, puis code du jeu. La cadence de 5 (D-33) ne change pas : le retard se lit au compteur.
 - **Écartée nommée** : (a), qui auditerait avant que les règles du jeu existent et poserait l'avatar sur une interface non revue.
+
+## D-60 — Moins de 18 ans : deux séries par exercice
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « ok tout validé! », sur le plan S19
+- **Contexte** : D-55 laissait aux mineurs les séries des adultes (2 à 4). PMC3445252 : « Youth strength training programs should start with 1 to 2 sets per exercise ».
+- **Options** : une série · deux séries · ne rien changer
+- **Retenue** : deux séries partout, figures et tours de circuit compris, jamais plus. Le temps libre n'est pas rempli par des séries ; l'écran le dit. Complète D-55.
+- **Écartée nommée** : une série, qui donne peu de pratique du geste.
+- **Limite** : la source parle du début de la pratique ; l'app ne distingue pas un ado déjà entraîné.
+
+## D-61 — Direction visuelle de la refonte
+- **Date** : 2026-12-27 · **Statut** : proposée
+- **Contexte** : fluideadmin, « je voudrai juste quelque chose de plus élégant et d'un peu moins brut » (27/12). Captures : cartes de même poids partout, treize cartes à la suite dans Progrès, cinq gros boutons dans Réglages.
+- **Options** : (a) « le soleil » : silhouette et dégradé de l'icône, police Archivo large · (b) « sobre » : presque monochrome, filets fins, chiffres légers
+- **Recommandation de Claude** : (a). Identité tirée de l'icône, place de l'avatar prévue. Demande un fichier de police embarqué dans l'app (hors ligne), donc un accord. La charte s'écrit après le choix.
