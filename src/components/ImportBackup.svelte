@@ -8,8 +8,10 @@
   interface Props {
     app: AppState;
     label?: string;
+    /** Shown as a line of a list (settings) rather than a button. */
+    line?: boolean;
   }
-  let { app, label = 'Importer une sauvegarde' }: Props = $props();
+  let { app, label = 'Importer une sauvegarde', line = false }: Props = $props();
 
   let input: HTMLInputElement;
   let pending = $state<StoredData | null>(null);
@@ -47,13 +49,16 @@
     <button class="btn btn-ghost" onclick={() => (pending = null)}>Annuler</button>
   </div>
 {:else}
-  <button class="btn" onclick={() => input.click()}>{label}</button>
+  <button class={line ? 'line' : 'btn'} onclick={() => input.click()}><span class:grow={line}>{label}</span></button>
 {/if}
 {#if error}
   <p class="notice small" role="alert">{error}</p>
 {/if}
 
 <style>
+  .confirm {
+    padding: 0.75rem 0;
+  }
   .confirm p {
     margin: 0;
   }

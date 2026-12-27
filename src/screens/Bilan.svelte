@@ -192,7 +192,7 @@
       <p class="muted small restore">Tu changes de téléphone ? Reprends là où tu en étais :</p>
       <ImportBackup {app} label="Importer une sauvegarde" />
     {:else if step === 'about'}
-      <h2>Toi</h2>
+      <h1>Toi</h1>
       <p class="muted">Ton âge règle la prudence du programme.</p>
       {#each Object.entries(AGE_LABELS) as [age, label] (age)}
         <button class="choice" aria-pressed={ageBracket === age} onclick={() => chooseAge(age as AgeBracket)}>{label}</button>
@@ -218,7 +218,7 @@
         {/each}
       </div>
     {:else if step === 'health'}
-      <h2>Ta santé</h2>
+      <h1>Ta santé</h1>
       {#each QUESTIONS as q (q.key)}
         <div class="question">
           <p>{q.text}</p>
@@ -232,7 +232,7 @@
         <p class="notice">Ton programme démarrera en mode prudent, un cran en dessous de ton niveau. Arrête tout exercice douloureux.</p>
       {/if}
     {:else if step === 'goal'}
-      <h2>Ton objectif</h2>
+      <h1>Ton objectif</h1>
       {#each goalsFor(ageBracket ?? undefined) as g (g)}
         <button class="choice" aria-pressed={goal === g} onclick={() => chooseGoal(g)}>
           <strong>{GOAL_PARAMS[g].label}</strong><br />
@@ -256,7 +256,7 @@
         </p>
       {/if}
     {:else if step === 'accent'}
-      <h2>Ton accent</h2>
+      <h1>Ton accent</h1>
       <p class="muted">
         {#if profile && !accentChosen}
           Proposé d'après ta réponse, sur une préférence moyenne : change-le s'il ne te correspond pas.
@@ -266,14 +266,14 @@
       </p>
       <AccentPicker bind:accent onchoose={() => (accentChosen = true)} />
     {:else if step === 'rhythm'}
-      <h2>Ton rythme</h2>
+      <h1>Ton rythme</h1>
       <RhythmPicker bind:sessionsPerWeek bind:sessionMinutes pain={screen(answers as ScreeningAnswers) === 'caution'} />
     {:else if step === 'equipment'}
-      <h2>Ton matériel</h2>
+      <h1>Ton matériel</h1>
       <p class="muted">Le poids du corps suffit. Coche ce que tu as en plus.</p>
       <EquipmentPicker bind:equipment bind:maxDumbbellKg />
     {:else if step === 'tests'}
-      <h2>{isMinor ? 'Ton niveau' : 'Tes tests'}</h2>
+      <h1>{isMinor ? 'Ton niveau' : 'Tes tests'}</h1>
       {#if isMinor}
         <p class="muted">
           Pour chaque mouvement, choisis avec l'adulte qui t'encadre la variante la plus difficile que tu fais proprement, sans chercher ton
@@ -330,10 +330,14 @@
 
 <style>
   h2.second {
-    margin-top: 0.75rem;
+    margin: 0.75rem 0 0;
+    font-size: 1.25rem;
   }
   .bilan {
     flex: 1;
+  }
+  .bilan h1 {
+    margin: 0;
   }
   .progress {
     display: flex;
@@ -342,9 +346,9 @@
   }
   .progress span {
     flex: 1;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--surface-2);
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
   }
   .progress span.done {
     background: var(--accent);
@@ -355,6 +359,10 @@
   .nav {
     display: flex;
     gap: 0.75rem;
+  }
+  .nav .btn-ghost {
+    flex: 0 0 auto;
+    width: auto;
   }
   .detail {
     margin: 0;
