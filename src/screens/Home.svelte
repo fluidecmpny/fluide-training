@@ -2,12 +2,12 @@
   // Home tab = today (D-34): this week, held weeks, notices, the next session (main action).
   // The month calendar lives in the Progrès tab.
   import ExercisePicker from '../components/ExercisePicker.svelte';
+  import SunFigure from '../components/SunFigure.svelte';
   import {
     addToSession,
     estimatedDayMinutes,
     filterList,
     GOAL_PARAMS,
-    goalsLabel,
     heldWeeksStreak,
     hiddenExercises,
     isRetestDue,
@@ -54,6 +54,9 @@
   let editing = $state(false);
   let replacingAt = $state<number | null>(null);
   let adding = $state(false);
+  // Folded by default (D-61): the accessories, and the choice of another session.
+  let showAll = $state(false);
+  let choosing = $state(false);
   // Re-test (D-45): offered next to the sessions once due, never chosen for the user.
   const tests = $derived(programme && isRetestDue(programme, today) ? retestTests(programme) : []);
   let retestChosen = $state(false);
@@ -83,6 +86,8 @@
   const hiddenCount = $derived(programme ? hiddenExercises(programme, nextId).length : 0);
 
   function closeEditor() {
+    // The editor is long and « Commencer » is at the top.
+    if (editing) window.scrollTo(0, 0);
     editing = false;
     replacingAt = null;
     adding = false;
@@ -97,11 +102,13 @@
   }
   function chooseTemplate(id: string) {
     retestChosen = false;
+    choosing = false;
     chosenId = id === proposedId ? null : id;
     edits = null;
     closeEditor();
   }
   function chooseRetest() {
+    choosing = false;
     retestChosen = true;
     edits = null;
     closeEditor();
@@ -143,10 +150,14 @@
   // `index` = position in today's list, used by the edits. Removed exercises (0 sets) only
   // show while editing, to be put back.
   type Item = { rx: Prescription; index: number };
+  const accessoryCount = $derived(session.filter((rx) => rx.block === 'accessory' && rx.sets > 0).length);
+  // Nothing to fold when the accessories are all there is.
+  const unfolded = $derived(showAll || editing || accessoryCount === keptCount);
   const sections = $derived.by(() => {
     const out: { key: string; title: string; groups: Item[][] }[] = [];
     session.forEach((rx, index) => {
       if (rx.sets === 0 && !editing) return;
+      if (rx.block === 'accessory' && !unfolded) return;
       const key = rx.circuit ? 'circuit' : rx.block;
       let section = out.find((s) => s.key === key);
       if (!section) {
@@ -168,37 +179,35 @@
 
   const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-  // TODO: Svelte drops the leading space inside {#if} blocks: « reps· 8 kg », « reps/côté » here,
-  // and the same pattern in Session.svelte (objective, last time) and Summary.svelte. Write {' · '}.
-  function unit(metric: 'reps' | 'seconds'): string {
-    return metric === 'seconds' ? 's' : 'reps';
+  const dateLabel = new Date(`${today}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const left = $derived(week.target - week.done);
+  const title = $derived(left <= 0 ? 'Semaine tenue' : week.done === 0 ? 'Cette semaine' : `Encore ${left} séance${left > 1 ? 's' : ''}`);
+
+  /** « 3 × 8 par côté · 7 kg ». The unit is only said for holds: everything else is counted in reps. */
+  function dose(rx: Prescription): string {
+    const load = rx.loadKg === undefined ? '' : ` · ${rx.loadKg} kg`;
+    return `${rx.sets} × ${rx.target}${rx.metric === 'seconds' ? ' s' : ''}${rx.perSide ? ' par côté' : ''}${load}`;
   }
 </script>
 
 {#if programme}
 <section class="stack home">
   <header>
-    <p class="muted small">Objectif · {goalsLabel(programme)}</p>
-    <h1>Cette semaine</h1>
+    <p class="muted date">{dateLabel}</p>
+    <h1>{title}</h1>
   </header>
 
-  <div class="card week">
-    <div class="week-head">
-      <p class="count"><strong>{week.done}</strong><span class="muted">{' / '}{week.target} séances</span></p>
-      {#if streak > 0}
-        <p class="streak small">{streak} semaine{streak > 1 ? 's' : ''} tenue{streak > 1 ? 's' : ''} d'affilée</p>
-      {/if}
-    </div>
+  <div>
     <ol class="days">
       {#each week.days as day, i (day.date)}
-        <li class:trained={day.trained} class:today={day.date === today} aria-label="{DAY_LETTERS[i]}{day.trained ? ', entraîné' : ''}">
-          <span class="dot"></span>
-          <span class="letter">{DAY_LETTERS[i]}</span>
-        </li>
+        <li class:trained={day.trained} class:today={day.date === today} aria-label="{DAY_LETTERS[i]}{day.trained ? ', entraîné' : ''}">{DAY_LETTERS[i]}</li>
       {/each}
     </ol>
-    {#if week.done >= week.target}
-      <p class="muted small done-msg">Semaine tenue. Une séance de plus reste possible si tu te sens frais.</p>
+    <p class="muted small count">
+      <strong>{week.done} séance{week.done > 1 ? 's' : ''} sur {week.target}</strong>{#if streak > 0}, {streak} semaine{streak > 1 ? 's' : ''} tenue{streak > 1 ? 's' : ''} d'affilée{/if}
+    </p>
+    {#if left <= 0}
+      <p class="muted small count">Une séance de plus reste possible si tu te sens frais.</p>
     {/if}
   </div>
 
@@ -220,79 +229,97 @@
     <p class="notice small">Rappel : pour affiner la silhouette, l'alimentation compte davantage que l'entraînement.</p>
   {/if}
 
-  <div class="card next stack">
-    <div class="next-head">
-      <h2>Prochaine séance</h2>
-      {#if !showRetest}
-        <button class="btn-ghost edit-btn" onclick={() => (editing ? cancelEdits() : openEditor())}>
-          {editing ? 'Annuler' : 'Modifier'}
-        </button>
+  {#if !editing}
+    <div class="hero next">
+      <div class="sun"><SunFigure /></div>
+      {#if programme.templates.length > 1 || tests.length > 0}
+        <button class="pill change" aria-expanded={choosing} onclick={() => (choosing = !choosing)}>{tests.length > 0 ? 'Changer ou re-test' : 'Changer'}</button>
       {/if}
-    </div>
-    {#if programme.templates.length > 1 || tests.length > 0}
-      <div class="template-choice" class:many={programme.templates.length > 2} role="radiogroup" aria-label="Séance du jour">
-        {#each programme.templates as t (t.id)}
-          <button role="radio" aria-checked={!showRetest && t.id === nextId} class:active={!showRetest && t.id === nextId} onclick={() => chooseTemplate(t.id)}>
-            {t.name}{#if t.id === proposedId}<span class="small">&nbsp;· prévue</span>{/if}{#if isCustom(t.id)}<span class="small muted custom">modifiée</span>{/if}
-          </button>
-        {/each}
-        {#if tests.length > 0}
-          <button role="radio" aria-checked={showRetest} class:active={showRetest} onclick={chooseRetest}>Re-test</button>
+      <div class="next-text">
+        <h2 class="wide">{showRetest ? 'Re-test' : programme.templates.find((t) => t.id === nextId)?.name}</h2>
+        {#if showRetest}
+          <p class="muted">Environ {retestMinutes(tests)} min, {tests.length} test{tests.length > 1 ? 's' : ''}</p>
+          <button class="btn btn-primary" onclick={() => app.startRetest(localToday())}>Commencer le re-test</button>
+        {:else}
+          <p class="muted">Environ {minutes} min, {keptCount} exercice{keptCount > 1 ? 's' : ''}{#if isCustom(nextId)}, modifiée{/if}</p>
+          <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
+          <button class="btn btn-primary" onclick={start}>Commencer</button>
         {/if}
       </div>
-    {/if}
-    {#if showRetest}
-      <p class="small rest">
-        Ton dernier test a plus de 6 semaines. Refais une série au maximum sur chaque mouvement pour ajuster ton programme. Il compte comme
-        une séance. Environ {retestMinutes(tests)} min, échauffement et repos compris.
-      </p>
+    </div>
+  {/if}
+
+  <!-- A due re-test is offered next to the sessions (D-45), and announced by « Changer ». -->
+  {#if !editing && choosing}
+    <div class="template-choice" role="radiogroup" aria-label="Séance du jour">
+      {#each programme.templates as t (t.id)}
+        <button role="radio" aria-checked={!showRetest && t.id === nextId} class:active={!showRetest && t.id === nextId} onclick={() => chooseTemplate(t.id)}>
+          {t.name}{#if t.id === proposedId}<span class="small muted">prévue</span>{/if}{#if isCustom(t.id)}<span class="small muted">modifiée</span>{/if}
+        </button>
+      {/each}
+      {#if tests.length > 0}
+        <button role="radio" aria-checked={showRetest} class:active={showRetest} onclick={chooseRetest}>Re-test<span class="small muted">6 semaines passées</span></button>
+      {/if}
+    </div>
+  {/if}
+
+  {#if showRetest}
+    <div>
+      <h2>Au programme</h2>
+      <p class="small muted">Une série au maximum sur chaque mouvement, pour ajuster ton programme. Il compte comme une séance.</p>
       <ol class="exercises">
         {#each tests as t (t.progressionId)}
           <li><div class="row"><span class="name">{t.name}</span><span class="dose">max</span></div></li>
         {/each}
       </ol>
-      <button class="btn btn-primary" onclick={() => app.startRetest(localToday())}>Commencer le re-test</button>
-    {:else}
-    {#each sections as section (section.key)}
-      <div class="section">
-        <h3 class="muted">{section.title}</h3>
-        <ol class="exercises">
-          {#each section.groups as group (group[0]!.index)}
-            <li class:pair={isPair(group)}>
-              {#if isPair(group)}<p class="pair-label small">En alternance</p>{/if}
-              {#each group as { rx, index } (index)}
-                <div class="row" class:removed={rx.sets === 0}>
-                  <span class="name">{rx.name}{#if items[index] && items[index].id !== items[index].original}<span class="small muted"> · aujourd'hui</span>{/if}</span>
-                  {#if rx.sets > 0}
-                    <span class="dose">
-                      {rx.sets} × {rx.target} {unit(rx.metric)}{#if rx.perSide} /côté{/if}{#if rx.loadKg !== undefined} · {rx.loadKg} kg{/if}
-                    </span>
-                  {:else}
-                    <span class="dose">retiré</span>
-                  {/if}
-                </div>
-                {#if editing}
-                  {@const choices = rx.sets > 0 ? sessionChoices(programme, list.exercises, rx.exerciseId) : []}
-                  <div class="edit-row">
-                    {#if choices.length > 0}
-                      <button class="btn-ghost small" onclick={() => { replacingAt = replacingAt === index ? null : index; adding = false; }}>Remplacer</button>
-                    {/if}
-                    <button class="btn-ghost small" disabled={rx.sets > 0 && keptCount <= 1} onclick={() => toggleRemoved(index)}>
-                      {rx.sets === 0 ? 'Remettre' : 'Retirer'}
-                    </button>
-                  </div>
-                  {#if replacingAt === index}
-                    <ExercisePicker {programme} groups={choices} openFirst onpick={(id) => replaceAt(index, id)} />
-                  {/if}
-                {/if}
-              {/each}
-            </li>
-          {/each}
-        </ol>
+    </div>
+  {:else}
+    <div class="programme">
+      <div class="next-head">
+        <h2>{editing ? 'Modifier la séance' : 'Au programme'}</h2>
+        <button class="edit-btn" onclick={() => (editing ? cancelEdits() : openEditor())}>{editing ? 'Annuler' : 'Modifier'}</button>
       </div>
-    {/each}
+      {#each sections as section (section.key)}
+        <div class="section">
+          {#if sections.length > 1}<h3 class="muted">{section.title}</h3>{/if}
+          <ol class="exercises">
+            {#each section.groups as group (group[0]!.index)}
+              <li>
+                {#if unfolded && isPair(group)}<p class="pair-label">En alternance</p>{/if}
+                {#each group as { rx, index } (index)}
+                  <div class="row" class:removed={rx.sets === 0}>
+                    <span class="name">{rx.name}{#if items[index] && items[index].id !== items[index].original}<span class="small muted">{' · '}aujourd'hui</span>{/if}</span>
+                    <span class="dose">{rx.sets > 0 ? dose(rx) : 'retiré'}</span>
+                  </div>
+                  {#if editing}
+                    {@const choices = rx.sets > 0 ? sessionChoices(programme, list.exercises, rx.exerciseId) : []}
+                    <div class="edit-row">
+                      {#if choices.length > 0}
+                        <button class="edit-btn small" onclick={() => { replacingAt = replacingAt === index ? null : index; adding = false; }}>Remplacer</button>
+                      {/if}
+                      <button class="edit-btn small" disabled={rx.sets > 0 && keptCount <= 1} onclick={() => toggleRemoved(index)}>
+                        {rx.sets === 0 ? 'Remettre' : 'Retirer'}
+                      </button>
+                    </div>
+                    {#if replacingAt === index}
+                      <ExercisePicker {programme} groups={choices} openFirst onpick={(id) => replaceAt(index, id)} />
+                    {/if}
+                  {/if}
+                {/each}
+              </li>
+            {/each}
+          </ol>
+        </div>
+      {/each}
+      {#if !editing && accessoryCount > 0 && accessoryCount < keptCount}
+        <button class="line fold muted" aria-expanded={showAll} onclick={() => (showAll = !showAll)}>
+          <span class="grow">{showAll ? 'Replier les accessoires' : `Et ${accessoryCount} accessoire${accessoryCount > 1 ? 's' : ''}`}</span>
+        </button>
+      {/if}
+    </div>
+
     {#if editing}
-      <button class="btn btn-ghost" aria-expanded={adding} onclick={() => { adding = !adding; replacingAt = null; }}>+ Ajouter un exercice</button>
+      <button class="btn" aria-expanded={adding} onclick={() => { adding = !adding; replacingAt = null; }}>+ Ajouter un exercice</button>
       {#if adding}<ExercisePicker {programme} groups={sessionChoices(programme, list.exercises)} onpick={add} />{/if}
       {#if hiddenCount > 0}
         <p class="notice small">
@@ -303,29 +330,24 @@
       {#if missing.length > 0}
         <p class="notice small">Il manque dans ta semaine : {missing.join(', ')}. Tu peux continuer, mais ton programme sera moins équilibré.</p>
       {/if}
+      <p class="muted small rest">Environ {minutes} min, échauffement et retour au calme compris.</p>
     {/if}
-    <p class="muted small rest">
-      {#if params.format === 'circuit'}
-        Circuit : enchaîne les exercices, {params.roundRestSeconds} s de repos entre les tours.
-      {:else}
-        Environ {minutes} min, échauffement et retour au calme compris.{#if hasCircuit}{' '}
-          Circuit final : enchaîne les exercices, {GOAL_PARAMS.toning.roundRestSeconds} s de repos entre les tours.{/if}
-      {/if}
-    </p>
+    {#if hasCircuit && unfolded}
+      <p class="muted small rest">
+        {circuitTitle} : enchaîne les exercices, {GOAL_PARAMS.toning.roundRestSeconds} s de repos entre les tours.
+      </p>
+    {/if}
     {#if minutes <= programme.sessionMinutes - UNFILLED_MINUTES && !changed && !isCustom(nextId)}
       <!-- An honest short session rather than filler (D-47). Only for the sessions the engine proposes. -->
       <p class="muted small rest">
-        {params.format === 'circuit' ? `Environ ${minutes} min : c'est` : "C'est"} moins que les {programme.sessionMinutes} min prévues.{' '}
+        C'est moins que les {programme.sessionMinutes} min prévues.{' '}
         {programme.ageBracket === 'minor'
           ? 'Avant 18 ans, deux séries par exercice suffisent pour débuter.'
           : "Ton matériel et ton niveau actuels n'offrent pas assez d'exercices différents pour remplir la durée."}
       </p>
     {/if}
     {#if minutes > programme.sessionMinutes}
-      <!-- The estimate is already given just above, except for a session run as a circuit. -->
-      <p class="notice small">
-        {params.format === 'circuit' ? `Environ ${minutes} min : c'est` : "C'est"} plus que les {programme.sessionMinutes} min prévues.
-      </p>
+      <p class="notice small">C'est plus que les {programme.sessionMinutes} min prévues.</p>
     {/if}
     {#if editing}
       <!-- One decision at a time: « Commencer » comes back once the edits are settled. -->
@@ -335,13 +357,8 @@
         <button class="btn btn-ghost" onclick={reset}>Revenir à la séance proposée</button>
       {/if}
       <p class="muted small rest">Si tu gardes, les séries sont réparties à nouveau pour tenir la durée prévue. Tes progrès ne changent pas.</p>
-    {:else}
-      <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
-      <button class="btn btn-primary" onclick={start}>Commencer la séance</button>
     {/if}
-    {/if}
-  </div>
-
+  {/if}
 </section>
 {/if}
 
@@ -353,122 +370,103 @@
     margin: 0 0 0.6rem;
   }
   header p,
-  header h1 {
-    margin: 0;
-  }
+  header h1,
   h2 {
     margin: 0;
-    font-size: 1.1rem;
+  }
+  .date::first-letter {
+    text-transform: uppercase;
   }
 
   /* Week */
-  .week-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-  .count {
-    margin: 0;
-    font-size: 1.1rem;
-  }
-  .count strong {
-    font-size: 2rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .streak {
-    margin: 0;
-    color: var(--accent-text);
-    font-weight: 600;
-  }
   .days {
     list-style: none;
-    margin: 0.75rem 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    text-align: center;
+    gap: 6px;
   }
   .days li {
+    height: 44px;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.3rem;
-  }
-  .dot {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid var(--border);
-  }
-  .days li.trained .dot {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .days li.today .dot {
-    border-color: var(--text);
-  }
-  .letter {
-    font-size: 0.8rem;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--surface);
     color: var(--muted);
-  }
-  .days li.today .letter {
-    color: var(--text);
+    font-size: 0.9rem;
     font-weight: 700;
   }
-  .done-msg {
-    margin: 0.75rem 0 0;
+  .days li.trained {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .days li.today {
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+  .count {
+    margin: 0.6rem 0 0;
+  }
+  .count + .count {
+    margin-top: 0.1rem;
+  }
+  .count strong {
+    color: var(--text);
   }
 
-  /* Next session */
-  .exercises {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* Next session: the sun, and the only orange button of the screen. */
+  .next {
+    position: relative;
+    overflow: hidden;
+    margin-inline: -0.5rem;
+    padding: 15.4rem 1.25rem 1.25rem;
   }
-  .section h3 {
-    margin: 0 0 0.15rem;
-    font-size: 0.75rem;
+  .sun {
+    position: absolute;
+    top: 0;
+    right: -22px;
+    width: 270px;
+    height: 270px;
+  }
+  .change {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: var(--bg);
+  }
+  .next-text {
+    position: relative;
+  }
+  .next-text h2 {
+    font-size: 2.3rem;
+    line-height: 1;
+  }
+  .next-text p {
+    margin: 0.5rem 0 1.1rem;
+  }
+  .template-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .template-choice button {
+    min-height: var(--tap);
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    border: 2px solid transparent;
+    background: var(--surface);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
-  .exercises li {
-    padding: 0.55rem 0;
-    border-bottom: 1px solid var(--border);
+  .template-choice button.active {
+    border-color: var(--accent);
   }
-  .exercises li:last-child {
-    border-bottom: none;
-  }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  /* Superset: a bar on the left ties the two exercises together. */
-  .exercises li.pair {
-    border-left: 3px solid var(--accent);
-    padding-left: 0.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-  .pair-label {
-    margin: 0;
-    color: var(--accent-text);
-    font-weight: 600;
-  }
-  .dose {
-    color: var(--muted);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .rest {
-    margin: 0;
+  .template-choice span {
+    display: block;
+    font-weight: 500;
   }
 
-  /* Today's choice and edits (D-31, D-41) */
+  /* What is in it, and today's edits (D-31, D-41) */
   .next-head {
     display: flex;
     justify-content: space-between;
@@ -477,52 +475,57 @@
   }
   .edit-btn {
     min-height: 48px;
-    padding: 0 0.75rem;
+    padding: 0 0.5rem;
+    margin-right: -0.5rem;
+    background: transparent;
     color: var(--accent-text);
     font-weight: 600;
   }
-  .template-choice {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    gap: 0.5rem;
+  .edit-btn:disabled {
+    opacity: 0.4;
   }
-  /* Upper / lower cycle (D-47): four sessions, and the re-test, do not fit in one row on a phone. */
-  .template-choice.many {
-    grid-auto-flow: row;
-    grid-template-columns: 1fr 1fr;
-  }
-  .template-choice button {
-    min-height: 48px;
-    padding: 0.4rem 0.5rem;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: transparent;
+  .section h3 {
+    margin: 0.75rem 0 0.15rem;
+    font-size: 0.9rem;
     font-weight: 600;
   }
-  .custom {
-    display: block;
+  .exercises {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .exercises li {
+    padding: 0.2rem 0;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+  }
+  .name {
     font-weight: 500;
   }
-  .template-choice button.active {
-    background: var(--surface-2);
-    border-color: var(--accent);
+  .pair-label {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .dose {
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .row.removed .name {
     text-decoration: line-through;
     color: var(--muted);
   }
+  .rest {
+    margin: 0;
+  }
   .edit-row {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.75rem;
     justify-content: flex-end;
-  }
-  .edit-row button {
-    min-height: 48px;
-    padding: 0 0.75rem;
-    color: var(--accent-text);
-  }
-  .edit-row button:disabled {
-    opacity: 0.4;
   }
 </style>
