@@ -190,6 +190,12 @@ export const MIN_SETS = 2;
 export const ACCESSORY_SETS = 2;
 export const MAX_ACCESSORY_SETS = 3;
 
+/**
+ * Under 18 (D-60): every exercise, figures and circuit rounds included, gets two sets and never more.
+ * PMC3445252: « Youth strength training programs should start with 1 to 2 sets per exercise ».
+ */
+export const MINOR_SETS = 2;
+
 /** Main exercises can get one set above the goal's sets if time allows. */
 export const EXTRA_MAIN_SETS = 1;
 

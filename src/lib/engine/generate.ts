@@ -275,6 +275,7 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
     goal: assessment.goal,
     ...(assessment.secondaryGoal ? { secondaryGoal: assessment.secondaryGoal } : {}),
     ...(accent ? { accent } : {}),
+    ...(ageBracket ? { ageBracket } : {}),
     sessionsPerWeek: assessment.sessionsPerWeek,
     sessionMinutes: assessment.sessionMinutes,
     equipment: assessment.equipment,

@@ -16,6 +16,7 @@ import {
   MAX_CIRCUIT_ROUNDS,
   MIN_PAIRED_REST,
   MIN_SETS,
+  MINOR_SETS,
   PAIRED_REST_SHARE,
   rangeFor,
   SECONDS_PER_REP,
@@ -25,7 +26,7 @@ import {
 } from './rules';
 import type { Block, Family, Metric, Programme, QueueSlot } from './types';
 /** What the layout needs from a programme. */
-export type LayoutContext = Pick<Programme, 'goal' | 'secondaryGoal' | 'accent' | 'sessionMinutes' | 'states'>;
+export type LayoutContext = Pick<Programme, 'goal' | 'secondaryGoal' | 'accent' | 'ageBracket' | 'sessionMinutes' | 'states'>;
 
 export interface LaidOutExercise {
   exerciseId: string;
@@ -171,15 +172,16 @@ export function baseLayout(ctx: LayoutContext, exerciseIds: readonly string[], m
   for (let k = 0; k + 1 < accessories.length; k += 2) groups[accessories[k + 1]!] = accessories[k]!;
 
   const groupSize = (g: number) => groups.filter((x) => x === g).length;
+  const minor = ctx.ageBracket === 'minor';
   return exerciseIds.map((exerciseId, i) => {
     const block = blocks[i]!;
-    if (block === 'skill') return { exerciseId, block, group: i, circuit: false, sets: SKILL_SETS, restSeconds: SKILL_REST_SECONDS };
+    if (block === 'skill') return { exerciseId, block, group: i, circuit: false, sets: minor ? MINOR_SETS : SKILL_SETS, restSeconds: SKILL_REST_SECONDS };
     if (circuit[i]) {
       // Whole session as a circuit: the goal's rounds. Closing circuit: starts like accessories.
-      const sets = mainIsCircuit ? params.sets : ACCESSORY_SETS;
+      const sets = minor ? MINOR_SETS : mainIsCircuit ? params.sets : ACCESSORY_SETS;
       return { exerciseId, block, group: i, circuit: true, sets, restSeconds: CIRCUIT_PARAMS.restSeconds };
     }
-    const sets = block === 'main' ? params.sets : ACCESSORY_SETS;
+    const sets = minor ? MINOR_SETS : block === 'main' ? params.sets : ACCESSORY_SETS;
     const rest = straightRest(params, block);
     const paired = groupSize(groups[i]!) > 1;
     return {
@@ -237,11 +239,13 @@ export function budgetSeconds(ctx: LayoutContext): number {
  * Final layout: the base layout, shrunk if even the figures and main exercises overflow, then
  * extra sets while the estimate stays within the announced duration. Main exercises first (one extra set at most), then accessories,
  * one set at a time in turn; in each block, the accented area is served first (D-56). Circuit exercises grow together, one round at a time.
+ * Under 18 (D-60), the base layout is final: two sets each, spare time is not filled.
  */
 export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[], mainCount: number = MAIN_EXERCISES): LaidOutExercise[] {
   const params = GOAL_PARAMS[ctx.goal];
   const budget = budgetSeconds(ctx);
   let laid = baseLayout(ctx, exerciseIds, mainCount);
+  if (ctx.ageBracket === 'minor') return laid;
   const circuitIndices = laid.flatMap((e, i) => (e.circuit ? [i] : []));
   const addRound = (from: LaidOutExercise[]) => from.map((e) => (e.circuit ? { ...e, sets: e.sets + 1 } : e));
 

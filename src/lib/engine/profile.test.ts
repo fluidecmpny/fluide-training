@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getProgression } from './catalogQueries';
 import { keepSession } from './compose';
 import { changeAccent, estimatedMinutes, familyOf, generateProgramme, prescribe } from './generate';
+import { applyResult } from './progress';
 import { applyRetest, isRetestDue, maxTests, retestTests } from './retest';
 import { ACCENT_FAMILIES, GOAL_PARAMS, goalsFor, PROFILE_ACCENTS, SESSION_MINUTES } from './rules';
 import { assessment, NO_RISK } from './testFixtures';
@@ -39,6 +40,28 @@ describe('under 18 (D-55)', () => {
   it('still goes one rung lower with a joint pain', () => {
     const p = ok(minor({ tests: [PUSHUPS], screening: { ...NO_RISK, jointPainOrInjury: true } }));
     expect(p.states.push).toMatchObject({ stepIndex: pushups - 1, target: 8 });
+  });
+
+  it('does two sets of everything, whatever the goal, duration, accent and rhythm (D-60)', () => {
+    for (const goal of goalsFor('minor'))
+      for (const secondaryGoal of [undefined, 'toning', 'skills'] as const)
+        for (const sessionMinutes of SESSION_MINUTES)
+          for (const sessionsPerWeek of [3, 6])
+            for (const accent of [undefined, 'legs'] as const) {
+              if (secondaryGoal === goal || (goal === 'toning' && secondaryGoal)) continue;
+              const p = ok(minor({ goal, sessionMinutes, sessionsPerWeek, equipment: ['pullup_bar'], ...(secondaryGoal ? { secondaryGoal } : {}), ...(accent ? { accent } : {}) }));
+              for (const t of p.templates) {
+                expect(prescribe(p, t.id).map((rx) => rx.sets), `${goal} ${sessionMinutes} ${t.id}`).toEqual(t.exercises.map(() => 2));
+                expect(estimatedMinutes(p, t.id)).toBeLessThanOrEqual(sessionMinutes);
+              }
+            }
+  });
+
+  it('moves up on two full sets: a two-set session is a complete one (D-60)', () => {
+    const p = ok(minor({ tests: [PUSHUPS] }));
+    const { target } = p.states.push!;
+    const { sets } = prescribe(p, 'A').find((rx) => rx.exerciseId === 'push')!;
+    expect(applyResult(p, 'push', [target, target], sets).event).toBe('target_up');
   });
 
   it('is never asked for a max: no re-test, and the bilan leaves no max behind', () => {

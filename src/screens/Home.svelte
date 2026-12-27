@@ -315,8 +315,10 @@
     {#if minutes <= programme.sessionMinutes - UNFILLED_MINUTES && !changed && !isCustom(nextId)}
       <!-- An honest short session rather than filler (D-47). Only for the sessions the engine proposes. -->
       <p class="muted small rest">
-        {params.format === 'circuit' ? `Environ ${minutes} min : c'est` : "C'est"} moins que les {programme.sessionMinutes} min prévues. Ton matériel et
-        ton niveau actuels n'offrent pas assez d'exercices différents pour remplir la durée.
+        {params.format === 'circuit' ? `Environ ${minutes} min : c'est` : "C'est"} moins que les {programme.sessionMinutes} min prévues.{' '}
+        {programme.ageBracket === 'minor'
+          ? 'Avant 18 ans, deux séries par exercice suffisent pour débuter.'
+          : "Ton matériel et ton niveau actuels n'offrent pas assez d'exercices différents pour remplir la durée."}
       </p>
     {/if}
     {#if minutes > programme.sessionMinutes}
