@@ -213,7 +213,7 @@
     </div>
   {/if}
 
-  {#if programme.conservative}
+  {#if app.data.assessment?.screening.jointPainOrInjury ?? programme.conservative}
     <p class="notice">Mode prudent : tu as signalé une douleur. Arrête tout exercice qui la réveille.</p>
   {/if}
   {#if programme.goal === 'toning' || programme.secondaryGoal === 'toning'}

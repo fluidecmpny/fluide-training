@@ -5,10 +5,10 @@
   interface Props {
     sessionsPerWeek: number;
     sessionMinutes: SessionMinutes;
-    /** Careful mode, from the health questions. */
-    conservative: boolean;
+    /** A joint pain was reported in the health questions. */
+    pain: boolean;
   }
-  let { sessionsPerWeek = $bindable(), sessionMinutes = $bindable(), conservative }: Props = $props();
+  let { sessionsPerWeek = $bindable(), sessionMinutes = $bindable(), pain }: Props = $props();
 </script>
 
 <p class="muted">Séances par semaine</p>
@@ -21,7 +21,7 @@
   <p class="muted small">Tes séances alternent le haut et le bas du corps, pour que chaque moitié récupère.</p>
   <!-- A warning, never a block (D-47). The bilan asks the rhythm before the tests: the level is not known yet. -->
   <p class="notice small">
-    {#if conservative}
+    {#if pain}
       Tu as signalé une douleur : commence plutôt par 2 ou 3 séances, et augmente quand elle a disparu.
     {:else}
       Tu débutes ou tu reprends ? Commence plutôt par 3 séances, et augmente dans quelques semaines dans Réglages.

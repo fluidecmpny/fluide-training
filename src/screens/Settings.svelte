@@ -1,10 +1,11 @@
 <script lang="ts">
   // Settings tab (D-13). Holds "Refaire le bilan", moved from the home screen, the theme (D-14)
-  // the data export / import (D-22), the equipment (D-29) and the rhythm (D-47), changeable at any time.
+  // the data export / import (D-22), the equipment (D-29), the rhythm (D-47) and the accent (D-56), changeable at any time.
+  import AccentPicker from '../components/AccentPicker.svelte';
   import EquipmentPicker from '../components/EquipmentPicker.svelte';
   import ImportBackup from '../components/ImportBackup.svelte';
   import RhythmPicker from '../components/RhythmPicker.svelte';
-  import { goalsLabel, losesCustomSessions, retestTests, type Equipment, type SessionMinutes } from '../lib/engine';
+  import { ACCENT_LABELS, AGE_LABELS, goalsLabel, losesCustomSessions, retestTests, type Accent, type Equipment, type SessionMinutes } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { exportBackup } from '../lib/backup';
   import { localToday } from '../lib/platform';
@@ -88,6 +89,23 @@
     rhythmSaved = true;
   }
 
+  // Accent (D-56): same draft again.
+  let editingAccent = $state(false);
+  let draftAccent = $state<Accent | undefined>(undefined);
+  let accentSaved = $state(false);
+  function startAccent() {
+    if (!programme) return;
+    draftAccent = programme.accent;
+    accentSaved = false;
+    confirmRestart = false;
+    editingAccent = true;
+  }
+  function saveAccent() {
+    app.changeAccent(draftAccent);
+    editingAccent = false;
+    accentSaved = true;
+  }
+
   function formatDate(iso: string): string {
     return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
@@ -112,6 +130,12 @@
       <dl>
         <dt>Objectif</dt>
         <dd>{goalsLabel(programme)}</dd>
+        <dt>Accent</dt>
+        <dd>{programme.accent ? ACCENT_LABELS[programme.accent] : 'Équilibré'}</dd>
+        {#if programme.ageBracket}
+          <dt>Âge</dt>
+          <dd>{AGE_LABELS[programme.ageBracket]}</dd>
+        {/if}
         <dt>Rythme</dt>
         <dd>{programme.sessionsPerWeek} séances / semaine</dd>
         <dt>Durée</dt>
@@ -121,7 +145,7 @@
       </dl>
       {#if editingRhythm}
         <p class="muted small hint">Tes progrès sont gardés. Tes semaines passées restent jugées sur ton ancien rythme.</p>
-        <RhythmPicker bind:sessionsPerWeek={draftPerWeek} bind:sessionMinutes={draftMinutes} conservative={programme.conservative} />
+        <RhythmPicker bind:sessionsPerWeek={draftPerWeek} bind:sessionMinutes={draftMinutes} pain={app.data.assessment?.screening.jointPainOrInjury ?? programme.conservative} />
         {#if losesSessions}
           <!-- The confirmation of D-51: said before the button that does it. -->
           <p class="notice small">Ce rythme change le découpage de tes séances : celles que tu as modifiées seront effacées, et remplacées par les séances proposées.</p>
@@ -133,6 +157,16 @@
       {:else}
         {#if rhythmSaved}<p class="muted small hint" role="status">Rythme mis à jour.</p>{/if}
         <button class="btn" onclick={startRhythm}>Modifier mon rythme</button>
+      {/if}
+
+      {#if editingAccent}
+        <p class="muted small hint">Tes progrès sont gardés.{#if programme.customSessions}{' '}Les séances que tu as modifiées gardent leurs exercices.{/if}</p>
+        <AccentPicker bind:accent={draftAccent} />
+        <button class="btn btn-primary" onclick={saveAccent}>Enregistrer mon accent</button>
+        <button class="btn btn-ghost" onclick={() => (editingAccent = false)}>Annuler</button>
+      {:else}
+        {#if accentSaved}<p class="muted small hint" role="status">Accent mis à jour.</p>{/if}
+        <button class="btn" onclick={startAccent}>Modifier mon accent</button>
       {/if}
 
       {#if canRetest && !confirmRestart}

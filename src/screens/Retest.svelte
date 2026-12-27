@@ -24,7 +24,7 @@
   const infos = $derived(programme ? retestTests(programme) : []);
   const test = $derived(infos.find((t) => t.progressionId === retest?.tests[index]?.progressionId));
   const ids = $derived(retest ? retest.tests.map((t) => t.progressionId) : []);
-  const warmup = $derived(programme ? warmupFor(ids, programme.equipment) : []);
+  const warmup = $derived(programme ? warmupFor(ids, programme.equipment, programme.ageBracket) : []);
   const cooldown = $derived(programme ? cooldownFor(ids, programme.equipment) : []);
   const guide = $derived(test && programme ? exerciseGuide(programme, test.progressionId) : null);
   let showGuide = $state(false);

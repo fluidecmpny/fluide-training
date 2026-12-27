@@ -68,6 +68,42 @@ async function scenario(page) {
   step('install guide, then bilan');
   await click('Continuer dans le navigateur');
   await click('Commencer');
+  await see('Toi');
+
+  step('under 18: supervision asked, no « Force », no max (D-55)');
+  const nextDisabled = () => page.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Suivant').disabled`);
+  await click('Moins de 18 ans');
+  await see('avec un adulte compétent');
+  if (!(await nextDisabled())) throw new Error('A minor can go on without supervision');
+  await page.shot('bilan-minor');
+  await click('Un adulte compétent');
+  await click('Suivant');
+  await see('Ta santé');
+  await page.evaluate(`[...document.querySelectorAll('.question button:first-child')].forEach((b) => b.click())`);
+  await click('Suivant');
+  await see('Prise de muscle');
+  await hidden('Force');
+  await click('Prise de muscle');
+  await click('Suivant');
+  await see('Ton accent');
+  await click('Suivant');
+  await click('Suivant');
+  await click('Suivant');
+  await see('Ton niveau');
+  await page.evaluate(`(() => { const s = document.querySelector('select'); s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await hidden('Maximum —');
+  await page.shot('bilan-minor-level');
+  for (let i = 0; i < 6; i++) await click('Retour');
+
+  step('adult: the profile proposes an accent, editable (D-54, D-56)');
+  await see('Toi');
+  await click('65 ans et plus');
+  await see('un exercice d\'équilibre');
+  await click('18 à 64 ans');
+  await hidden('avec un adulte compétent');
+  await click('Une femme');
+  await page.shot('bilan-about');
+  await click('Suivant');
   await see('Ta santé');
   await page.evaluate(`[...document.querySelectorAll('.question button:first-child')].forEach((b) => b.click())`);
   await click('Suivant');
@@ -78,6 +114,12 @@ async function scenario(page) {
   await click('Force');
   await see('Figures');
   await hidden('Circuit final');
+  await click('Suivant');
+  await see("Proposé d'après ta réponse");
+  const pressed = (text) => page.evaluate(`[...document.querySelectorAll('button[aria-pressed=true]')].some((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))`);
+  if (!(await pressed('Jambes et fessiers'))) throw new Error('The profile did not preselect its accent');
+  await page.shot('bilan-accent');
+  await click('Équilibré');
   await click('Suivant');
   await see('Ton rythme');
   await page.shot('bilan-rhythm');
@@ -218,6 +260,19 @@ async function scenario(page) {
   await see('moins que les 75 min prévues');
   await hidden('modifiée');
   await page.shot('home-split');
+
+  step('accent from the settings (D-56)');
+  await click('Réglages');
+  await click('Modifier mon accent');
+  await click('Haut du corps');
+  await page.shot('settings-accent');
+  await click('Enregistrer mon accent');
+  await see('Accent mis à jour');
+  await page.reload();
+  const stored = await page.evaluate(`localStorage.getItem('fluide:data')`);
+  const { version, assessment, programme } = JSON.parse(stored);
+  if (version !== 10 || programme.accent !== 'upper' || assessment.ageBracket !== 'adult') throw new Error('Age or accent not stored as expected');
+  if (/female|"male"|"profile"/.test(stored)) throw new Error('The answer on sex must not be stored (D-56)');
 }
 
 if (!CHROME) {

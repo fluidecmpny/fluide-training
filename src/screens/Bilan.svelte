@@ -1,14 +1,20 @@
 <script lang="ts">
-  // The bilan: health screening, goal, rhythm, equipment, max tests. One question block per screen.
+  // The bilan: age, health screening, goal, accent, rhythm, equipment, max tests. One question block per screen.
+  import AccentPicker from '../components/AccentPicker.svelte';
   import EquipmentPicker from '../components/EquipmentPicker.svelte';
   import ImportBackup from '../components/ImportBackup.svelte';
   import RhythmPicker from '../components/RhythmPicker.svelte';
   import Stepper from '../components/Stepper.svelte';
   import {
+    AGE_LABELS,
     GOAL_PARAMS,
+    goalsFor,
+    PROFILE_ACCENTS,
     screen,
     secondaryGoalsFor,
     testOptions,
+    type Accent,
+    type AgeBracket,
     type Assessment,
     type Equipment,
     type Goal,
@@ -25,7 +31,7 @@
   }
   let { app }: Props = $props();
 
-  const STEPS = ['intro', 'health', 'goal', 'rhythm', 'equipment', 'tests'] as const;
+  const STEPS = ['intro', 'about', 'health', 'goal', 'accent', 'rhythm', 'equipment', 'tests'] as const;
   let stepIndex = $state(0);
   const step = $derived(STEPS[stepIndex]);
 
@@ -35,6 +41,34 @@
     void needsClearance;
     window.scrollTo(0, 0);
   });
+
+  // --- About (D-55, D-56) ---------------------------------------------------
+  let ageBracket = $state<AgeBracket | null>(null);
+  const isMinor = $derived(ageBracket === 'minor');
+  /** Under 18: an adult supervises. Asked every time, not stored: without it there is no programme. */
+  let supervised = $state(false);
+  function chooseAge(age: AgeBracket) {
+    ageBracket = age;
+    supervised = false;
+    // A goal no longer offered must not stay selected out of sight.
+    if (goal && !goalsFor(age).includes(goal)) goal = null;
+  }
+
+  // Optional, and only used to propose an accent: never stored (D-56).
+  type Profile = keyof typeof PROFILE_ACCENTS;
+  const PROFILES: { key: Profile | null; label: string }[] = [
+    { key: 'female', label: 'Une femme' },
+    { key: 'male', label: 'Un homme' },
+    { key: null, label: 'Ne pas répondre' },
+  ];
+  let profile = $state<Profile | null>(null);
+  let accent = $state<Accent | undefined>(undefined);
+  /** Chosen by hand: the profile no longer changes it. */
+  let accentChosen = $state(false);
+  function chooseProfile(p: Profile | null) {
+    profile = p;
+    if (!accentChosen) accent = p ? PROFILE_ACCENTS[p] : undefined;
+  }
 
   // --- Health -------------------------------------------------------------
   const QUESTIONS: { key: keyof ScreeningAnswers; text: string }[] = [
@@ -96,11 +130,13 @@
   function buildAssessment(): Assessment {
     const tests: TestResult[] = options
       .filter((o) => chosenStep[o.progressionId])
-      .map((o) => ({ progressionId: o.progressionId, stepId: chosenStep[o.progressionId]!, max: maxValue[o.progressionId] ?? 0 }));
+      .map((o) => ({ progressionId: o.progressionId, stepId: chosenStep[o.progressionId]!, max: isMinor ? 0 : (maxValue[o.progressionId] ?? 0) }));
     return {
       date: localToday(),
       goal: goal!,
       ...(secondaryGoal ? { secondaryGoal } : {}),
+      ...(ageBracket ? { ageBracket } : {}),
+      ...(accent ? { accent } : {}),
       sessionsPerWeek,
       sessionMinutes,
       equipment: [...equipment],
@@ -122,7 +158,7 @@
   }
 
   const canNext = $derived(
-    step === 'intro' || (step === 'health' && healthComplete) || (step === 'goal' && goal !== null) || step === 'rhythm' || step === 'equipment',
+    step === 'intro' || (step === 'about' && ageBracket !== null && (!isMinor || supervised)) || step === 'accent' || (step === 'health' && healthComplete) || (step === 'goal' && goal !== null) || step === 'rhythm' || step === 'equipment',
   );
 </script>
 
@@ -139,7 +175,7 @@
     </button>
     <div class="spacer"></div>
     <button class="btn btn-primary" disabled={!clearance} onclick={submit}>Générer mon programme</button>
-    <button class="btn btn-ghost" onclick={() => { needsClearance = false; stepIndex = 1; }}>Revoir mes réponses</button>
+    <button class="btn btn-ghost" onclick={() => { needsClearance = false; stepIndex = STEPS.indexOf('health'); }}>Revoir mes réponses</button>
   {:else}
     <div class="progress" aria-hidden="true">
       {#each STEPS as _, i}<span class:done={i <= stepIndex}></span>{/each}
@@ -155,6 +191,32 @@
       <!-- A new phone has no settings tab yet: restoring an export starts here (D-22). -->
       <p class="muted small restore">Tu changes de téléphone ? Reprends là où tu en étais :</p>
       <ImportBackup {app} label="Importer une sauvegarde" />
+    {:else if step === 'about'}
+      <h2>Toi</h2>
+      <p class="muted">Ton âge règle la prudence du programme.</p>
+      {#each Object.entries(AGE_LABELS) as [age, label] (age)}
+        <button class="choice" aria-pressed={ageBracket === age} onclick={() => chooseAge(age as AgeBracket)}>{label}</button>
+      {/each}
+      {#if isMinor}
+        <p class="notice">
+          Avant 18 ans, la musculation se pratique avec un adulte compétent : coach, professeur d'EPS, kinésithérapeute. Ton programme démarre
+          facile, sans test au maximum.
+        </p>
+        <button class="choice" aria-pressed={supervised} onclick={() => (supervised = !supervised)}>
+          Un adulte compétent m'encadre pendant mes séances.
+        </button>
+      {:else if ageBracket === 'senior'}
+        <p class="notice">
+          Ton programme démarre en mode prudent, un cran en dessous de ton niveau, avec un exercice d'équilibre à l'échauffement.
+        </p>
+      {/if}
+      <h2 class="second">Tu es (facultatif)</h2>
+      <p class="muted small">Ta réponse sert seulement à te proposer un accent, que tu pourras changer. Elle n'est pas enregistrée.</p>
+      <div class="stack">
+        {#each PROFILES as p (p.label)}
+          <button class="choice" aria-pressed={profile === p.key} onclick={() => chooseProfile(p.key)}>{p.label}</button>
+        {/each}
+      </div>
     {:else if step === 'health'}
       <h2>Ta santé</h2>
       {#each QUESTIONS as q (q.key)}
@@ -171,10 +233,10 @@
       {/if}
     {:else if step === 'goal'}
       <h2>Ton objectif</h2>
-      {#each Object.keys(GOAL_PARAMS) as g (g)}
-        <button class="choice" aria-pressed={goal === g} onclick={() => chooseGoal(g as Goal)}>
-          <strong>{GOAL_PARAMS[g as Goal].label}</strong><br />
-          <span class="muted small">{GOAL_HINTS[g as Goal]}</span>
+      {#each goalsFor(ageBracket ?? undefined) as g (g)}
+        <button class="choice" aria-pressed={goal === g} onclick={() => chooseGoal(g)}>
+          <strong>{GOAL_PARAMS[g].label}</strong><br />
+          <span class="muted small">{GOAL_HINTS[g]}</span>
         </button>
       {/each}
       {#if goal}
@@ -193,19 +255,36 @@
           ne promet aucune perte de poids.
         </p>
       {/if}
+    {:else if step === 'accent'}
+      <h2>Ton accent</h2>
+      <p class="muted">
+        {#if profile && !accentChosen}
+          Proposé d'après ta réponse, sur une préférence moyenne : change-le s'il ne te correspond pas.
+        {:else}
+          Une zone à travailler davantage ?
+        {/if}
+      </p>
+      <AccentPicker bind:accent onchoose={() => (accentChosen = true)} />
     {:else if step === 'rhythm'}
       <h2>Ton rythme</h2>
-      <RhythmPicker bind:sessionsPerWeek bind:sessionMinutes conservative={screen(answers as ScreeningAnswers) === 'caution'} />
+      <RhythmPicker bind:sessionsPerWeek bind:sessionMinutes pain={screen(answers as ScreeningAnswers) === 'caution'} />
     {:else if step === 'equipment'}
       <h2>Ton matériel</h2>
       <p class="muted">Le poids du corps suffit. Coche ce que tu as en plus.</p>
       <EquipmentPicker bind:equipment bind:maxDumbbellKg />
     {:else if step === 'tests'}
-      <h2>Tes tests</h2>
+      <h2>{isMinor ? 'Ton niveau' : 'Tes tests'}</h2>
+      {#if isMinor}
+        <p class="muted">
+          Pour chaque mouvement, choisis avec l'adulte qui t'encadre la variante la plus difficile que tu fais proprement, sans chercher ton
+          maximum. Tu ne sais pas ? Laisse « Je débute ».
+        </p>
+      {:else}
       <p class="muted">
         Pour chaque mouvement, choisis la variante la plus difficile que tu fais proprement, puis fais <strong>une série au maximum</strong>
         et note le résultat. Repose-toi 2 à 3 minutes entre deux tests. Tu ne sais pas ? Laisse « Je débute ».
       </p>
+      {/if}
       {#each options as o (o.progressionId)}
         <div class="card stack">
           <strong>{o.name}</strong>
@@ -213,7 +292,7 @@
             <option value="">Je débute / je ne sais pas</option>
             {#each o.steps as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
           </select>
-          {#if chosenStep[o.progressionId]}
+          {#if chosenStep[o.progressionId] && !isMinor}
             {@const seconds = metricOf(o.progressionId) === 'seconds'}
             <Stepper
               bind:value={() => maxValue[o.progressionId] ?? 0, (v) => (maxValue[o.progressionId] = v)}

@@ -28,7 +28,7 @@
     const inQueue = new Set(session.queue.map((s) => s.exerciseIndex));
     return prescriptions.flatMap((p, i) => (inQueue.has(i) ? [p.exerciseId] : []));
   });
-  const warmup = $derived(programme ? warmupFor(todayIds, programme.equipment) : []);
+  const warmup = $derived(programme ? warmupFor(todayIds, programme.equipment, programme.ageBracket) : []);
   const cooldown = $derived(programme ? cooldownFor(todayIds, programme.equipment) : []);
   let warmupDone = $state(false);
   const showWarmup = $derived(session ? isBeforeStart(session) && !warmupDone && warmup.length > 0 : false);
