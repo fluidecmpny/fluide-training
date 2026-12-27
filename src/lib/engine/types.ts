@@ -29,6 +29,12 @@ export type Goal = 'strength' | 'hypertrophy' | 'endurance' | 'skills' | 'toning
  */
 export type SecondaryGoal = 'skills' | 'toning';
 
+/** Age bracket asked at the bilan (D-55): under 18, 18 to 64, 65 and over. Absent = never asked, treated as an adult. */
+export type AgeBracket = 'minor' | 'adult' | 'senior';
+
+/** Area the user wants more of (D-56). Absent = balanced. */
+export type Accent = 'upper' | 'legs' | 'core';
+
 /** How a set is measured. */
 export type Metric = 'reps' | 'seconds';
 
@@ -132,6 +138,8 @@ export interface Drill {
   requires?: Equipment[];
   /** Id of the bodyweight drill this one takes the place of when the equipment is owned (D-29). */
   replaces?: string;
+  /** Only shown to this age bracket (D-55). */
+  onlyFor?: AgeBracket;
 }
 
 // ---------------------------------------------------------------------------
@@ -210,6 +218,10 @@ export interface Assessment {
   goal: Goal;
   /** Optional second goal, never equal to the main one (D-25). */
   secondaryGoal?: SecondaryGoal;
+  /** Added in v10 (D-55). A minor's assessment only exists once supervision was confirmed on screen. */
+  ageBracket?: AgeBracket;
+  /** Added in v10 (D-56). */
+  accent?: Accent;
   /** Sessions per week, 2 to 6 (D-47). */
   sessionsPerWeek: number;
   /** Available time per session, in minutes. */
@@ -220,6 +232,7 @@ export interface Assessment {
   screening: ScreeningAnswers;
   /** User confirmed a health professional cleared them for training. */
   medicalClearance: boolean;
+  /** For a minor, only the rung counts: there is no max test (D-55). */
   tests: TestResult[];
 }
 
@@ -269,11 +282,15 @@ export interface Programme {
   goal: Goal;
   /** Optional second goal, never equal to the main one (D-25). */
   secondaryGoal?: SecondaryGoal;
+  /** Added in v10 (D-55). */
+  ageBracket?: AgeBracket;
+  /** Added in v10 (D-56). */
+  accent?: Accent;
   sessionsPerWeek: number;
   sessionMinutes: SessionMinutes;
   equipment: Equipment[];
   maxDumbbellKg?: number;
-  /** Conservative mode, set when screening returned `caution`. */
+  /** Conservative mode, set when screening returned `caution`, or from 65 (D-55). */
   conservative: boolean;
   /** What is trained today: rebuilt from the recipes, or from `customSessions`, whenever progress or equipment change. */
   templates: SessionTemplate[];

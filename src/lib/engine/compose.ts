@@ -2,8 +2,7 @@
 // exercises, for today or for good. Pure functions over ordered lists; sets, rests, supersets and
 // duration stay the layout's job (layout.ts), the rebuild of kept sessions is in generate.ts.
 
-import { getLoadedExercise, getProgression, isLadder } from './catalogQueries';
-import { filterList, isFigure, isPickable, refreshTemplates } from './generate';
+import { familyOf, filterList, isFigure, isPickable, refreshTemplates } from './generate';
 import { MAIN_EXERCISES } from './layout';
 import type { Family, Programme, SessionList } from './types';
 
@@ -12,10 +11,6 @@ export { filterList, isFigure };
 const FAMILIES: Family[] = ['push', 'pull', 'legs', 'core', 'skill'];
 /** Families a training week should not miss. Figures are a goal, not a need. */
 const NEEDED: Family[] = ['push', 'pull', 'legs', 'core'];
-
-function familyOf(id: string): Family {
-  return isLadder(id) ? getProgression(id).family : getLoadedExercise(id).family;
-}
 
 function templateOf(programme: Programme, templateId: string) {
   const template = programme.templates.find((t) => t.id === templateId);

@@ -53,9 +53,10 @@ const MAIN_FAMILIES: readonly Family[] = ['push', 'pull', 'legs', 'core'];
  * What to test (D-45), read from the sessions really done (composed ones included): the figures
  * trained, first while fresh, then one ladder per family. The bilan's ladder if it is still
  * trained, otherwise the family's first one in the templates. A family trained with dumbbells
- * only has no test.
+ * only has no test. Nothing to test under 18 (D-55): no max.
  */
 export function retestTests(programme: Programme): RetestTest[] {
+  if (programme.ageBracket === 'minor') return [];
   const trained = [...new Set(programme.templates.flatMap((t) => t.exercises))].filter(isLadder);
   const familyOf = (id: string) => getProgression(id).family;
   const bilan = testOptions(programme.goal, programme.equipment, programme.secondaryGoal).map((o) => o.progressionId);
@@ -146,9 +147,9 @@ export interface MaxTest {
   max: number;
 }
 
-/** Max tests of one ladder, oldest first: the current bilan's, then the re-tests'. */
+/** Max tests of one ladder, oldest first: the current bilan's (none under 18, D-55), then the re-tests'. */
 export function maxTests(assessment: Assessment | null, retests: readonly RetestRecord[], progressionId: string): MaxTest[] {
-  const atBilan = (assessment?.tests ?? []).flatMap((t): MaxTest[] => {
+  const atBilan = (assessment && assessment.ageBracket !== 'minor' ? assessment.tests : []).flatMap((t): MaxTest[] => {
     if (t.progressionId !== progressionId) return [];
     const step = getProgression(progressionId).steps.find((s) => s.id === t.stepId);
     return step ? [{ date: assessment!.date, stepId: step.id, name: step.name, metric: step.metric, max: t.max }] : [];

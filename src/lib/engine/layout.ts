@@ -5,6 +5,7 @@
 
 import { getLoadedExercise, getProgression, getStep, isLadder } from './catalogQueries';
 import {
+  ACCENT_FAMILIES,
   ACCESSORY_MAX_REST,
   ACCESSORY_SETS,
   COOLDOWN_SECONDS,
@@ -24,7 +25,7 @@ import {
 } from './rules';
 import type { Block, Family, Metric, Programme, QueueSlot } from './types';
 /** What the layout needs from a programme. */
-export type LayoutContext = Pick<Programme, 'goal' | 'secondaryGoal' | 'sessionMinutes' | 'states'>;
+export type LayoutContext = Pick<Programme, 'goal' | 'secondaryGoal' | 'accent' | 'sessionMinutes' | 'states'>;
 
 export interface LaidOutExercise {
   exerciseId: string;
@@ -235,7 +236,7 @@ export function budgetSeconds(ctx: LayoutContext): number {
 /**
  * Final layout: the base layout, shrunk if even the figures and main exercises overflow, then
  * extra sets while the estimate stays within the announced duration. Main exercises first (one extra set at most), then accessories,
- * one set at a time in turn. Circuit exercises grow together, one round at a time.
+ * one set at a time in turn; in each block, the accented area is served first (D-56). Circuit exercises grow together, one round at a time.
  */
 export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[], mainCount: number = MAIN_EXERCISES): LaidOutExercise[] {
   const params = GOAL_PARAMS[ctx.goal];
@@ -272,9 +273,14 @@ export function layoutSession(ctx: LayoutContext, exerciseIds: readonly string[]
   // A growth step adds one set to one straight exercise, or one round to the whole circuit.
   const capOf = (e: LaidOutExercise) =>
     e.block === 'main' ? params.sets + EXTRA_MAIN_SETS : e.block === 'accessory' ? MAX_ACCESSORY_SETS : e.sets;
+  const accented = (i: number) => ctx.accent !== undefined && ACCENT_FAMILIES[ctx.accent].includes(shapeOf(ctx, exerciseIds[i]!).family);
+  const straightSteps = (block: Block) => {
+    const indices = laid.flatMap((e, i) => (e.block === block && !e.circuit ? [i] : []));
+    return [...indices.filter(accented), ...indices.filter((i) => !accented(i))].map((i) => [i]);
+  };
   const steps: number[][] = [
-    ...laid.flatMap((e, i) => (e.block === 'main' && !e.circuit ? [[i]] : [])),
-    ...laid.flatMap((e, i) => (e.block === 'accessory' && !e.circuit ? [[i]] : [])),
+    ...straightSteps('main'),
+    ...straightSteps('accessory'),
     ...(circuitIndices.length > 0 ? [circuitIndices] : []),
   ];
   let changed = true;

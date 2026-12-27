@@ -170,6 +170,9 @@ export const WARMUP_DRILLS: Drill[] = [
   { id: 'hip_circles', name: 'Cercles de hanches', cue: '10 dans chaque sens.', area: 'lower' },
   { id: 'bodyweight_squat_slow', name: 'Squats lents', cue: '10, descente en 3 s.', area: 'lower' },
   { id: 'glute_bridge_warmup', name: 'Ponts fessiers', cue: '10, tenir 2 s en haut.', area: 'lower' },
+  // From 65 (D-55). WHO's public page advises balance work 3 days a week to those with poor
+  // mobility; giving it to everyone from 65, and the dose, are our choice.
+  { id: 'one_leg_balance', name: 'Équilibre sur un pied', cue: '20 à 30 s par pied, une main près d’un mur ou d’une chaise.', area: 'general', onlyFor: 'senior' },
 ];
 
 export const COOLDOWN_DRILLS: Drill[] = [

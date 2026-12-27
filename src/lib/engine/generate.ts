@@ -12,10 +12,11 @@ import {
   stepIndexOf,
 } from './catalogQueries';
 import { baseLayout, budgetSeconds, estimateSeconds, layoutSession, MAIN_EXERCISES, type LayoutContext } from './layout';
-import { defaultLadderState, defaultLoadedState, fitLadderToEquipment, placeFromTest } from './placement';
-import { MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, rangeFor, SPLIT_FROM_SESSIONS } from './rules';
+import { defaultLadderState, defaultLoadedState, fitLadderToEquipment, placeFromTest, placeOnRung } from './placement';
+import { ACCENT_FAMILIES, goalsFor, MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, rangeFor, SPLIT_FROM_SESSIONS } from './rules';
 import { screen } from './screening';
 import type {
+  Accent,
   Assessment,
   Equipment,
   ExerciseState,
@@ -53,6 +54,7 @@ function validate(assessment: Assessment): void {
   if (equipment.includes('dumbbells') && !(maxDumbbellKg !== undefined && maxDumbbellKg > 0)) {
     throw new Error('maxDumbbellKg is required when dumbbells are owned');
   }
+  if (!goalsFor(assessment.ageBracket).includes(assessment.goal)) throw new Error('This goal is not offered to this age bracket');
 }
 
 /** One ladder per family: the first available one in catalog order (e.g. bar pull-ups before table rows). */
@@ -97,24 +99,82 @@ export function isPickable(ctx: SelectionContext, id: string): boolean {
  * Skill slots only when figures are a goal, main or second (D-25). Skill and main slots are always filled; an
  * accessory enters only if the session still fits the announced duration with it, and an
  * `onlyIfRoom` one only if the others also keep all their sets (D-49).
+ *
+ * `order` = slot indices, by priority: it decides WHICH exercises enter when time is short, never
+ * the order they are done in, which stays the recipe's (supersets are made from it).
+ * With an accent (D-56), an accessory outside the area and not `reserved` enters only if the area
+ * keeps all its sets. Returns the exercise picked for each slot filled.
  */
-function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
-  const chosen: string[] = [];
-  for (const slot of blueprint.slots) {
+function fillSlots(
+  ctx: SelectionContext,
+  blueprint: SessionBlueprint,
+  order: readonly number[],
+  reserved?: ReadonlySet<number>,
+): Map<number, string> {
+  let filled = new Map<number, string>();
+  for (const index of order) {
+    const slot = blueprint.slots[index]!;
     if (slot.block === 'skill' && !trainsFigures(ctx)) continue;
+    const chosen = [...filled.values()];
     const pick = slot.choices.find((id) => !chosen.includes(id) && isPickable(ctx, id));
     if (!pick) continue;
-    const fits = () => estimateSeconds(ctx, baseLayout(ctx, [...chosen, pick])) <= budgetSeconds(ctx);
-    if (slot.block !== 'accessory' || (fits() && (!slot.onlyIfRoom || leavesSetsAlone(ctx, chosen, pick)))) chosen.push(pick);
+    const next = new Map([...filled, [index, pick] as const].sort(([a], [b]) => a - b));
+    const longer = [...next.values()];
+    const fits = () => estimateSeconds(ctx, baseLayout(ctx, longer)) <= budgetSeconds(ctx);
+    const room = () => !slot.onlyIfRoom || leavesSetsAlone(ctx, chosen, longer);
+    const sparesAccent = () => !reserved || reserved.has(index) || accentSets(ctx, longer) >= accentSets(ctx, chosen);
+    if (slot.block !== 'accessory' || (fits() && room() && sparesAccent())) filled = next;
   }
-  return chosen;
+  return filled;
 }
 
-/** Would the exercises already chosen keep the same number of sets with this one added? */
-function leavesSetsAlone(ctx: SelectionContext, chosen: readonly string[], added: string): boolean {
-  const before = layoutSession(ctx, chosen);
-  const after = layoutSession(ctx, [...chosen, added]);
-  return before.every((e, i) => after[i]!.sets >= e.sets);
+/** Would the exercises already chosen keep the same number of sets in the longer list? */
+function leavesSetsAlone(ctx: SelectionContext, chosen: readonly string[], longer: readonly string[]): boolean {
+  const after = new Map(layoutSession(ctx, longer).map((e) => [e.exerciseId, e.sets]));
+  return layoutSession(ctx, chosen).every((e) => after.get(e.exerciseId)! >= e.sets);
+}
+
+export function familyOf(id: string): Family {
+  return isLadder(id) ? getProgression(id).family : getLoadedExercise(id).family;
+}
+
+/** Sets this list gives to the accented area (D-56). */
+function accentSets(ctx: SelectionContext, ids: readonly string[]): number {
+  const { accent } = ctx;
+  if (accent === undefined) return 0;
+  return layoutSession(ctx, ids).reduce((sum, e) => sum + (ACCENT_FAMILIES[accent].includes(familyOf(e.exerciseId)) ? e.sets : 0), 0);
+}
+
+/**
+ * The recipe's exercises for this programme. With an accent (D-56), slots are served in this order:
+ * figures and main exercises; one exercise for each family the balanced session has only as an
+ * accessory, so that none disappears; the accented area; the rest. Inside the last two, `onlyIfRoom`
+ * slots stay last. Filling the time differently can leave fewer extra sets to the area: the
+ * balanced list is kept unless the other one really trains the area more.
+ */
+function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
+  const { slots } = blueprint;
+  const balanced = fillSlots(ctx, blueprint, slots.map((_, i) => i));
+  const { accent } = ctx;
+  if (accent === undefined) return [...balanced.values()];
+
+  const covered = new Set<Family>();
+  const reserved = new Set<number>();
+  for (const [index, id] of balanced) {
+    if (slots[index]!.block === 'accessory' && !covered.has(familyOf(id))) reserved.add(index);
+    covered.add(familyOf(id));
+  }
+  const priority = (index: number): number => {
+    const slot = slots[index]!;
+    if (slot.block !== 'accessory') return 0;
+    if (reserved.has(index)) return 1;
+    const accented = slot.choices.some((id) => ACCENT_FAMILIES[accent].includes(familyOf(id)));
+    return (accented ? 2 : 4) + (slot.onlyIfRoom ? 1 : 0);
+  };
+  const order = slots.map((_, i) => i).sort((a, b) => priority(a) - priority(b) || a - b);
+  const usual = [...balanced.values()];
+  const shifted = [...fillSlots(ctx, blueprint, order, reserved).values()];
+  return accentSets(ctx, shifted) > accentSets(ctx, usual) ? shifted : usual;
 }
 
 export function isFigure(id: string): boolean {
@@ -183,10 +243,11 @@ export function nextTemplateId(programme: Programme, lastTemplateId: string | un
 }
 
 function initialState(id: string, assessment: Assessment, conservative: boolean): ExerciseState {
-  const { goal, equipment, maxDumbbellKg } = assessment;
+  const { goal, equipment, maxDumbbellKg, ageBracket } = assessment;
   if (!isLadder(id)) return defaultLoadedState(id, goal, maxDumbbellKg ?? 0);
   const test = assessment.tests.find((t) => t.progressionId === id);
-  if (test) return placeFromTest(test, { goal, equipment, conservative });
+  // No max under 18 (D-55): the rung chosen, at the bottom of its range.
+  if (test) return (ageBracket === 'minor' ? placeOnRung : placeFromTest)(test, { goal, equipment, conservative });
   return defaultLadderState(id, goal, equipment);
 }
 
@@ -200,7 +261,8 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
   validate(assessment);
   const outcome = screen(assessment.screening);
   if (outcome === 'refer' && !assessment.medicalClearance) return { status: 'needs_clearance' };
-  const conservative = outcome === 'caution';
+  const conservative = outcome === 'caution' || assessment.ageBracket === 'senior';
+  const { ageBracket, accent } = assessment;
 
   // States are created for every candidate, so that an exercise entering the session
   // later (e.g. muscle-up once unlocked) already has a starting point.
@@ -212,6 +274,7 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
   const templates = buildTemplates({
     goal: assessment.goal,
     ...(assessment.secondaryGoal ? { secondaryGoal: assessment.secondaryGoal } : {}),
+    ...(accent ? { accent } : {}),
     sessionsPerWeek: assessment.sessionsPerWeek,
     sessionMinutes: assessment.sessionMinutes,
     equipment: assessment.equipment,
@@ -225,6 +288,8 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
       lastAssessedAt: assessment.date,
       goal: assessment.goal,
       ...(assessment.secondaryGoal ? { secondaryGoal: assessment.secondaryGoal } : {}),
+      ...(ageBracket ? { ageBracket } : {}),
+      ...(accent ? { accent } : {}),
       sessionsPerWeek: assessment.sessionsPerWeek,
       sessionMinutes: assessment.sessionMinutes,
       equipment: [...assessment.equipment],
@@ -302,6 +367,15 @@ export function changeRhythm(programme: Programme, sessionsPerWeek: number, sess
   const { customSessions, ...rest } = programme;
   const kept = customSessions && !losesCustomSessions(programme, sessionsPerWeek) ? { customSessions } : {};
   return syncProgramme({ ...rest, ...kept, sessionsPerWeek, sessionMinutes });
+}
+
+/**
+ * Changes the accent without a new bilan (D-56); undefined = balanced. Progress is kept, and so are
+ * the exercises of composed sessions. Must not run during a session, like syncProgramme.
+ */
+export function changeAccent(programme: Programme, accent: Accent | undefined): Programme {
+  const { accent: _previous, ...rest } = programme;
+  return syncProgramme({ ...rest, ...(accent ? { accent } : {}) });
 }
 
 /** What the session screen shows for a template: exercises in order, with sets, rest and superset group. */

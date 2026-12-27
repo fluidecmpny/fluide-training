@@ -2,7 +2,7 @@
 // so that a coach can review them in one place.
 // TODO: have these values reviewed by a qualified coach (MANDAT, garde-fous).
 
-import type { Family, Goal, Metric, Programme, SecondaryGoal, SessionMinutes } from './types';
+import type { Accent, AgeBracket, Family, Goal, Metric, Programme, SecondaryGoal, SessionMinutes } from './types';
 
 export type Range = readonly [min: number, max: number];
 
@@ -52,6 +52,27 @@ export function secondaryGoalsFor(goal: Goal): SecondaryGoal[] {
     (s) => s !== goal && !(goal === 'strength' && s === 'toning'),
   );
 }
+
+/**
+ * Goals offered at the bilan for an age bracket (D-55). No « Force » under 18: its 4-8 reps are far
+ * from the 10-15 easy ones advised to start with (PMC3445252).
+ */
+export function goalsFor(ageBracket?: AgeBracket): Goal[] {
+  return (Object.keys(GOAL_PARAMS) as Goal[]).filter((g) => !(ageBracket === 'minor' && g === 'strength'));
+}
+
+export const AGE_LABELS: Record<AgeBracket, string> = { minor: 'Moins de 18 ans', adult: '18 à 64 ans', senior: '65 ans et plus' };
+
+/** Families each accent gives priority to (D-56). */
+export const ACCENT_FAMILIES: Record<Accent, readonly Family[]> = { upper: ['push', 'pull'], legs: ['legs'], core: ['core'] };
+
+export const ACCENT_LABELS: Record<Accent, string> = { upper: 'Haut du corps', legs: 'Jambes et fessiers', core: 'Gainage' };
+
+/**
+ * Accent PROPOSED from the optional answer on sex (D-54, D-56), always editable: an average
+ * preference (Nuzzo 2023), nothing about the person. The answer itself is never stored.
+ */
+export const PROFILE_ACCENTS: Record<'female' | 'male', Accent> = { female: 'legs', male: 'upper' };
 
 /** « Force », or « Force + Figures » when there is a second goal. */
 export function goalsLabel(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): string {

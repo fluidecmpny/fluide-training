@@ -881,6 +881,12 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: ['Monte le bassin en serrant les fessiers.', 'Tiens 2 secondes en haut, redescends. Fais 10 répétitions.'],
     mistakes: ['Creuser le bas du dos au lieu de serrer les fessiers.'],
   },
+  one_leg_balance: {
+    setup: 'Debout à côté d’un mur ou d’une chaise stable, une main juste au-dessus de l’appui.',
+    steps: ['Décolle un pied de quelques centimètres et regarde un point fixe.', 'Tiens 20 à 30 secondes, puis change de pied.'],
+    mistakes: ['S’éloigner de l’appui.', 'Bloquer le genou de la jambe au sol.'],
+    safety: 'Garde toujours un appui à portée de main. Repose le pied dès que tu perds l’équilibre.',
+  },
   // --- Retour au calme ------------------------------------------------------------
   breathing: {
     setup: 'Allongé sur le dos, genoux pliés ou jambes tendues, une main sur le ventre.',

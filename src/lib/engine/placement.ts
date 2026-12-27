@@ -87,6 +87,15 @@ export function placeFromTest(test: TestResult, ctx: PlacementContext): Exercise
   return ladderState(progression.id, index, target);
 }
 
+/**
+ * No max test (D-55): the rung the user masters, at the bottom of its range; one rung lower in
+ * conservative mode. The `max` of the test is ignored.
+ */
+export function placeOnRung(test: TestResult, ctx: PlacementContext): ExerciseState {
+  const index = stepIndexOf(getProgression(test.progressionId), test.stepId);
+  return placeFromTest({ ...test, max: rangeBottom(test.progressionId, index, ctx.goal) }, ctx);
+}
+
 /** Untested ladder: first doable rung, bottom of the range. */
 export function defaultLadderState(progressionId: string, goal: Goal, equipment: readonly Equipment[]): ExerciseState {
   const progression = getProgression(progressionId);
