@@ -7,8 +7,8 @@ export type ResolvedTheme = 'dark' | 'light';
 
 /** Page background of each palette. MUST match --bg in app.css (checked by theme.test.ts). */
 export const THEME_BACKGROUNDS: Record<ResolvedTheme, string> = {
-  dark: '#0f1115',
-  light: '#f5f6f8',
+  dark: '#141110',
+  light: '#f6f4f3',
 };
 
 /** Auto follows the phone; anything else is the user's explicit choice. */

@@ -15,7 +15,7 @@
     // 24×24 stroke icons, drawn inline: no icon dependency.
     { id: 'home', label: 'Accueil', icon: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5' },
     // The 'exercises' id stays (navigation only); the tab became Progrès (D-34).
-    { id: 'exercises', label: 'Progrès', icon: 'M5 20V14M10 20V9M15 20V12M20 20V4' },
+    { id: 'exercises', label: 'Progrès', icon: 'M5 20v-5M12 20V10M19 20V4' },
     {
       id: 'settings',
       label: 'Réglages',
@@ -51,7 +51,7 @@
     max-width: 560px;
     margin: 0 auto;
     padding-bottom: env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
@@ -63,7 +63,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 4px;
     background: transparent;
     color: var(--muted);
     font-size: 0.75rem;

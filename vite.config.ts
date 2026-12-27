@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const BG = '#0f1115'; // keep in sync with --bg in src/app.css
+const BG = '#141110'; // keep in sync with --bg in src/app.css
 
 export default defineConfig({
   // Relative base so the build works under the GitHub Pages sub-path (/<repo>/)
@@ -38,7 +38,7 @@ export default defineConfig({
       },
       workbox: {
         // Offline first (MANDAT): the whole app shell is precached.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         cleanupOutdatedCaches: true,
         // Set explicitly: the plugin only adds them for injectRegister 'auto'. Without them a
         // new version waits until every window is closed, i.e. until an iPhone user kills the
