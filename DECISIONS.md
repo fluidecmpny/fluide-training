@@ -433,3 +433,11 @@
 - **Options** : (a) « le soleil » : silhouette et dégradé de l'icône, police Archivo large · (b) « sobre » : presque monochrome, filets fins, chiffres légers
 - **Retenue** : (a). Identité tirée de l'icône, place de l'avatar prévue. Police Archivo (licence OFL) embarquée dans l'app, sous-ensemble latin de 90 Ko, mise en cache hors ligne : nommée dans la question posée. Règles dans `CHARTE.md`.
 - **Écartée nommée** : (b), plus passe-partout, avatar réduit à une vignette.
+
+## D-62 — Toute l'échelle visible dans la fiche de progrès, en consultation seule
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « oui c'est simplement à titre consultatif, évidemment »
+- **Contexte** : fluideadmin, « on ne peut pas visualiser les autres niveaux d'un exercice » (27/12). La fiche ne montrait que le niveau courant et les variantes déjà faites.
+- **Options** : liste en consultation · liste permettant de changer de niveau · ne rien changer
+- **Retenue** : la fiche liste tous les niveaux, du plus dur au plus facile : passés avec record, courant avec la condition pour monter, à venir, matériel manquant nommé. Toucher un niveau ouvre « Comment faire ». Remplace la section « Variantes précédentes » (D-34).
+- **Écartée nommée** : changer de niveau à la main, qui touche à la progression et rejoint « trop facile / trop dur » (reporté).
+- **Limite** : les échelles verrouillées (muscle-up, front lever) restent hors de Progrès ; à revoir avec le jeu.
