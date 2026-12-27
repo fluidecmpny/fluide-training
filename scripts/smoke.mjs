@@ -130,15 +130,23 @@ async function scenario(page) {
   await click('Créer mon programme');
 
   step('the three tabs');
-  await see('Prochaine séance');
-  await see('Objectif · Force');
-  await hidden('Force + Circuit final');
+  await see('Au programme');
   for (const tab of ['Progrès', 'Réglages', 'Accueil']) {
     await click(tab);
     await until(`tab ${tab}`, () => page.evaluate(`document.querySelector('[aria-current=page]')?.textContent.trim() === ${JSON.stringify(tab)}`));
+    if (tab === 'Réglages') {
+      await see('ObjectifForce');
+      await hidden('Force + Circuit final');
+    }
   }
 
   step('compose a session, keep it, find it again after a reload (D-41)');
+  await click('Changer');
+  await see('prévue');
+  await click('Séance B');
+  await hidden('prévue');
+  await click('Changer');
+  await click('Séance A');
   await click('Modifier');
   await click('Remplacer');
   await page.shot('replace');
@@ -157,13 +165,21 @@ async function scenario(page) {
   await page.reload();
   await see('modifiée');
   await see('L-sit pieds au sol');
+  await hidden('En alternance');
+  await click('Et ');
+  await see('En alternance');
   await page.shot('kept');
 
   step('session, with a reload in the middle');
-  await click('Commencer la séance');
+  await click('Commencer');
   await click("C'est parti");
+  await page.shot('set');
+  await click('Comment faire');
+  await see('en réserve');
+  await click('Fermer');
   await click('Valider la série');
   await see('Passer le repos');
+  await page.shot('rest');
   await page.reload();
   await click('Passer le repos');
   await see('Valider la série');
@@ -172,7 +188,7 @@ async function scenario(page) {
   await click('Enregistrer la séance');
   await see('Séance enregistrée');
   await click('Retour au programme');
-  await see('1 / 3 séances');
+  await see('1 séance sur 3');
 
   step('re-test from the settings: health question, skip, reload during the rest, results (D-45)');
   await hidden('Re-test');
@@ -207,14 +223,14 @@ async function scenario(page) {
   await page.reload();
   await click('Passer le repos');
   await click('Passer ce test');
-  await see('Test 3/');
+  await see('Test 3 sur ');
   await click('⋯');
   await click('Terminer maintenant');
   await click('Voir mes résultats');
   await see('Tes résultats');
   await page.shot('retest-results');
   await click('Retour au programme');
-  await see('2 / 3 séances');
+  await see('2 séances sur 3');
   await click('Progrès');
   // The figure kept above is tested first: it is the max just entered.
   await click('L-sit');
@@ -229,24 +245,26 @@ async function scenario(page) {
     localStorage.setItem('fluide:data', JSON.stringify(data));
   })()`);
   await page.reload();
-  await see('Commencer la séance');
+  await see('Au programme');
+  await click('Changer ou re-test');
   await click('Re-test');
   await page.shot('home-retest');
   await click('Commencer le re-test');
   await see('Avant de commencer');
   await click('Pas maintenant');
-  await see('Prochaine séance');
+  await see('Au programme');
 
   step('six sessions a week from the settings: upper / lower cycle, composed session dropped (D-47, D-51)');
+  await click('Changer');
   await see('modifiée');
   await click('Réglages');
-  await click('Modifier mon matériel');
+  await click('Matériel');
   await click('Roue abdominale');
   await click('Enregistrer');
   await see('Tes séances modifiées (Séance');
   await hidden('Séances mises à jour');
   await page.shot('equipment-kept');
-  await click('Modifier mon rythme');
+  await click('Rythme');
   await click('6');
   await click('75');
   await see('Tu débutes ou tu reprends');
@@ -254,16 +272,17 @@ async function scenario(page) {
   await click('Enregistrer et effacer mes séances modifiées');
   await see('Rythme mis à jour');
   await click('Accueil');
+  await see('2 séances sur 6');
+  await click('Changer');
   await see('Haut 1');
   await see('Bas 2');
-  await see('2 / 6 séances');
   await see('moins que les 75 min prévues');
   await hidden('modifiée');
   await page.shot('home-split');
 
   step('accent from the settings (D-56)');
   await click('Réglages');
-  await click('Modifier mon accent');
+  await click('Accent');
   await click('Haut du corps');
   await page.shot('settings-accent');
   await click('Enregistrer mon accent');
