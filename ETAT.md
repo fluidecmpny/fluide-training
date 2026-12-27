@@ -10,6 +10,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 25/12, vu seulement dans Chrome** : le re-test (D-44, D-45), schéma v7 (D-46). En ligne ; essai sur iPhone à faire (K13).
 - **Poussé le 26/12, en ligne** : trois échelles du haut du corps sans matériel et schéma v8 (D-49) ; jamais vues à l'écran ni essayées (K14).
 - **Poussé le 26/12, en ligne, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
+- **Fait le 27/12, pas encore poussé, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), schéma v10 (D-57). L'accent n'a souvent aucun effet quand les plafonds de séries sont atteints (D-58, proposée).
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
@@ -43,7 +44,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/lib/session/finish.ts | Clôture de séance : passe les résultats au moteur, crée l'entrée d'historique | finish.ts · « feeds every exercise result to the engine » |
 | src/lib/session/retest.ts | Déroulé du re-test : max ou test passé, repos, résultats avant/après (D-46) | session/retest.ts · « one max set per test, a rest in between » |
 | src/lib/session/types.ts | Types séance en cours et historique | types.ts · « Types for an in-progress or finished training session » |
-| src/lib/storage/storage.ts | Seul accès au stockage : schéma v9 (re-tests à part, D-46 ; nouveaux exercices, D-49 ; objectifs de semaine datés, D-47), migrations v1 → v9, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
+| src/lib/storage/storage.ts | Seul accès au stockage : schéma v10 (re-tests à part, D-46 ; nouveaux exercices, D-49 ; objectifs de semaine datés, D-47 ; tranche d'âge et accent, D-57), migrations v1 → v10, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
 | src/lib/theme.ts | Choisit la palette (Auto suit le téléphone) et l'applique à la page ; testé par theme.test.ts | theme.ts · « Auto follows the phone; anything else » |
 | src/lib/app.svelte.ts | État réactif de l'app, sauvegardé après chaque changement ; met à jour un ancien programme au lancement, jamais pendant une séance | app.svelte.ts · « Never during a session » |
 | src/lib/app.test.ts | Tests du chemin de mise à jour des données déjà stockées sur un téléphone | app.test.ts · « the upgrade path of a phone » |
@@ -54,6 +55,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/components/ImportBackup.svelte | Import d'une sauvegarde avec confirmation, dans Réglages et au premier écran du bilan | ImportBackup.svelte · « replace only on confirmation » |
 | src/components/EquipmentPicker.svelte | Cases à cocher du matériel, partagées par le bilan et Réglages (D-29) | EquipmentPicker.svelte · « The optional accessories come under their » |
 | src/components/RhythmPicker.svelte | Séances par semaine et durée, partagés par le bilan et Réglages (D-47) | RhythmPicker.svelte · « shared by the bilan and the settings (D-47) » |
+| src/components/AccentPicker.svelte | Choix de l'accent, partagé par le bilan et Réglages (D-56) | AccentPicker.svelte · « shared by the bilan and the settings (D-56) » |
 | src/components/ExercisePicker.svelte | Choix d'un exercice par famille repliable, dans « Modifier » (D-41) | ExercisePicker.svelte · « folded by family so that the list » |
 | src/components/HowToSheet.svelte | Fiche « Comment faire » plein écran, ne met rien en pause (D-28) | HowToSheet.svelte · « It never pauses anything underneath » |
 | src/components/ProgressSheet.svelte, ProgressChart.svelte | Fiche de progrès d'un exercice et sa courbe SVG dessinée à la main, une couleur, coupée à chaque changement de variante ou de charge (D-35) | ProgressChart.svelte · « two variants are never joined » |
@@ -67,4 +69,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; trouver pourquoi les haltères manquent chez fluideadmin (K12). Puis l'âge au bilan (D-52, à sourcer) et l'accent du programme (D-53), avec les profils types homme et femme (D-54), puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge et l'accent. Trancher D-58. Puis l'audit A03, puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.

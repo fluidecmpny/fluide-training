@@ -403,3 +403,9 @@
 - **Options** : champs facultatifs · valeurs écrites par la migration
 - **Retenue** : `ageBracket` et `accent` facultatifs. Absents : adulte et équilibré, comme avant ; la migration n'invente rien et ne change que le numéro.
 - **Écartée nommée** : écrire « adulte » à la migration, qui affirmerait un âge jamais demandé.
+
+## D-58 — Plafond de séries dans la zone de l'accent
+- **Date** : 2026-12-27 · **Statut** : proposée
+- **Contexte** : une fois les plafonds atteints (4 séries en principal, 3 en complémentaire), l'accent n'ajoute rien. Mesuré en prise de muscle : jambes sans effet sans matériel dès 45 min, ni à 75 min avec barre et haltères.
+- **Options** : (a) en rester là, l'écran le dit · (b) une série de plus par exercice de la zone · (c) ajouter des exercices de jambes au catalogue
+- **Recommandation de Claude** : (b), sauf pour les moins de 18 ans et le mode prudent. Jambes à 45 min : 14 → 18 séries sur le cycle A + B sans matériel. Chiffre non sourcé, à faire relire par un coach.
