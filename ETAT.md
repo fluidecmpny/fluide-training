@@ -69,4 +69,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Puis l'audit A03, puis le jeu : règles écrites avant le code (MANDAT, lot 4). Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Ordre des sessions (D-59) : S19 revisite visuelle et séries des mineurs ; S20 règles du jeu, sans code (MANDAT, lot 4) ; S21 audit A03, puis code du jeu. Reporté sans date : trop facile / trop dur.

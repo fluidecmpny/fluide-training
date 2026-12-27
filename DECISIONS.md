@@ -411,3 +411,10 @@
 - **Recommandation de Claude** : (b), sauf pour les moins de 18 ans et le mode prudent. Jambes à 45 min : 14 → 18 séries sur le cycle A + B sans matériel. Chiffre non sourcé, à faire relire par un coach.
 - **Retenue** : (c), meilleure que (b) à la mesure (14 → 19). Trois échelles de quatre barreaux : fentes latérales, côté de hanche, mollets ; en fin de A, B, Bas 1 et Bas 2, s'il reste du temps. Elles rejoignent le schéma v10, pas encore poussé (D-39). Ordre des barreaux non sourcé, à relire par un coach.
 - **Écartée nommée** : (b), qui aurait changé le volume par exercice sans source.
+
+## D-59 — Revisite visuelle avant le jeu, audit A03 reporté juste avant le code du jeu
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « parfait, on est ok »
+- **Contexte** : audit dû (5/5), jugé trop tôt par fluideadmin (« ça fait tôt pour l'audit je trouve ») ; fluideadmin rappelle sa demande de revisite visuelle, faite en partie en S06 et absente de la feuille de route. Composition, re-test, rythme et accent ajoutés depuis sans revue d'ensemble.
+- **Options** : (a) audit A03, puis jeu · (b) règles du jeu, audit, code du jeu · (c) revisite visuelle, règles du jeu, audit, code du jeu
+- **Retenue** : (c). S19 : revisite visuelle (captures, diagnostic, maquettes validées avant tout code, puis écran par écran, sans toucher au moteur, aux données ni aux dépendances) et question des séries des mineurs. S20 : règles du jeu, sans code. S21 : audit A03, puis code du jeu. La cadence de 5 (D-33) ne change pas : le retard se lit au compteur.
+- **Écartée nommée** : (a), qui auditerait avant que les règles du jeu existent et poserait l'avatar sur une interface non revue.
