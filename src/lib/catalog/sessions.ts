@@ -46,6 +46,9 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       // over once the exercises above have all their sets.
       { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
       { block: 'accessory', choices: ['triceps_bodyweight'], onlyIfRoom: true },
+      // Legs without equipment (D-58): same rule. The « legs » accent brings them in first.
+      { block: 'accessory', choices: ['side_lunge'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
     ],
   },
   {
@@ -72,6 +75,9 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       // Upper body without equipment (D-49), see session A.
       { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
       { block: 'accessory', choices: ['shoulder_taps'], onlyIfRoom: true },
+      // Legs without equipment (D-58), see session A.
+      { block: 'accessory', choices: ['hip_side'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
     ],
   },
 ];
@@ -118,6 +124,9 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['wheel_rollout', 'ball_core', 'core_dynamic'] },
       { block: 'accessory', choices: ['reverse_lunge'] },
       { block: 'accessory', choices: ['jump_rope'] },
+      // Legs without equipment (D-58), see session A.
+      { block: 'accessory', choices: ['side_lunge'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
     ],
   },
   {
@@ -155,6 +164,9 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['ball_core', 'wheel_rollout', 'core_dynamic'] },
       { block: 'accessory', choices: ['goblet_squat'] },
       { block: 'accessory', choices: ['jump_rope'] },
+      // Legs without equipment (D-58), see session A.
+      { block: 'accessory', choices: ['hip_side'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
     ],
   },
 ];

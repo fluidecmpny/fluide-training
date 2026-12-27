@@ -881,6 +881,77 @@ export const HOW_TO: Record<string, HowTo> = {
     steps: ['Monte le bassin en serrant les fessiers.', 'Tiens 2 secondes en haut, redescends. Fais 10 répétitions.'],
     mistakes: ['Creuser le bas du dos au lieu de serrer les fessiers.'],
   },
+  // --- Jambes sans matériel (D-58) ---
+  assisted_half_side_lunge: {
+    setup: 'Debout, pieds très écartés, une main sur un support stable devant toi.',
+    steps: ['Plie une jambe en reculant les hanches, l’autre reste tendue.', 'Arrête-toi à mi-hauteur, puis pousse dans le pied pour remonter.', 'Fais toutes les répétitions d’un côté, puis change.'],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Genou qui rentre vers l’intérieur.', 'Talon qui décolle.', 'Tirer sur le support au lieu de pousser dans la jambe.'],
+  },
+  side_lunge_full: {
+    setup: 'Debout, pieds joints, de la place sur les côtés.',
+    steps: ['Fais un grand pas de côté et plie cette jambe en reculant les hanches.', 'L’autre jambe reste tendue, pied à plat.', 'Pousse dans le pied pour revenir debout.'],
+    breathing: 'Inspire en descendant, souffle en revenant.',
+    mistakes: ['Pas trop court.', 'Genou qui rentre vers l’intérieur.', 'Dos qui s’arrondit.'],
+  },
+  assisted_cossack_squat: {
+    setup: 'Pieds très écartés, les deux mains sur un support stable devant toi.',
+    steps: ['Descends aussi bas que confortable sur une jambe, talon au sol.', 'L’autre jambe reste tendue, orteils vers le haut.', 'Remonte en poussant dans le pied, en t’aidant le moins possible des bras.'],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Talon qui décolle.', 'Forcer l’étirement de la jambe tendue.', 'Se laisser tomber en bas.'],
+    safety: 'Arrête la descente avant toute douleur au genou ou à l’aine.',
+  },
+  cossack_squat: {
+    setup: 'Pieds très écartés, bras devant toi pour l’équilibre.',
+    steps: ['Descends lentement sur une jambe, talon au sol, buste aussi droit que possible.', 'L’autre jambe reste tendue, orteils vers le haut.', 'Pousse dans le pied pour remonter.'],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Talon qui décolle.', 'Rebondir en bas.', 'Genou qui rentre vers l’intérieur.'],
+    safety: 'Arrête la descente avant toute douleur au genou ou à l’aine.',
+  },
+  clamshell: {
+    setup: 'Allongé sur le côté, genoux pliés, pieds l’un sur l’autre, tête posée sur le bras.',
+    steps: ['Garde les pieds collés et ouvre le genou du dessus.', 'Tiens 1 seconde en haut, redescends lentement.', 'Fais toutes les répétitions, puis change de côté.'],
+    mistakes: ['Bassin qui roule vers l’arrière.', 'Aller vite.'],
+  },
+  side_lying_leg_raise: {
+    setup: 'Allongé sur le côté, jambe du dessous pliée, jambe du dessus tendue dans l’axe du corps.',
+    steps: ['Monte la jambe du dessus, talon en premier, orteils vers l’avant.', 'Tiens 1 seconde, redescends sans la poser.'],
+    mistakes: ['Jambe qui part vers l’avant.', 'Orteils tournés vers le plafond.', 'Monter trop haut en basculant le bassin.'],
+  },
+  knee_side_plank_leg_raise: {
+    setup: 'Sur le côté, avant-bras au sol sous l’épaule, genou du dessous plié au sol, jambe du dessus tendue.',
+    steps: ['Monte le bassin : épaule, hanche et genou alignés.', 'Sans le laisser redescendre, lève et baisse la jambe du dessus.', 'Fais toutes les répétitions, puis change de côté.'],
+    breathing: 'Continue à respirer, sans bloquer.',
+    mistakes: ['Bassin qui descend.', 'Épaule tassée vers l’oreille.', 'Buste qui tourne vers le sol.'],
+  },
+  side_plank_leg_raise: {
+    setup: 'En planche latérale, avant-bras au sol sous l’épaule, jambes tendues, pieds l’un sur l’autre.',
+    steps: ['Corps aligné de la tête aux pieds, bassin haut.', 'Lève et baisse la jambe du dessus sans bouger le reste.', 'Fais toutes les répétitions, puis change de côté.'],
+    breathing: 'Continue à respirer, sans bloquer.',
+    mistakes: ['Bassin qui descend.', 'Épaule tassée vers l’oreille.', 'Donner de l’élan à la jambe.'],
+  },
+  floor_calf_raise: {
+    setup: 'Debout face à un mur, une main posée dessus, pieds largeur de bassin.',
+    steps: ['Monte le plus haut possible sur la pointe des pieds.', 'Tiens 1 seconde, redescends en 2 secondes.'],
+    mistakes: ['Rebondir en bas.', 'Chevilles qui partent vers l’extérieur.'],
+  },
+  step_calf_raise: {
+    setup: 'Avant des pieds sur une marche, talons dans le vide, une main sur la rampe ou le mur.',
+    steps: ['Descends les talons plus bas que la marche, sans forcer.', 'Monte le plus haut possible, tiens 1 seconde.'],
+    mistakes: ['Rebondir en bas.', 'Raccourcir le mouvement.'],
+    safety: 'Marche fixe et sèche, une main toujours sur un appui. Choisis la première marche de l’escalier.',
+  },
+  single_leg_floor_calf_raise: {
+    setup: 'Debout sur une jambe face à un mur, une main posée dessus.',
+    steps: ['Monte le plus haut possible sur la pointe du pied.', 'Tiens 1 seconde, redescends en 2 secondes.', 'Fais toutes les répétitions, puis change de jambe.'],
+    mistakes: ['S’aider du bras.', 'Cheville qui part vers l’extérieur.'],
+  },
+  single_leg_step_calf_raise: {
+    setup: 'Avant d’un pied sur une marche, talon dans le vide, l’autre pied décollé, une main sur la rampe ou le mur.',
+    steps: ['Descends le talon plus bas que la marche, sans forcer.', 'Monte le plus haut possible, tiens 1 seconde.', 'Fais toutes les répétitions, puis change de jambe.'],
+    mistakes: ['Rebondir en bas.', 'Raccourcir le mouvement quand ça devient dur.'],
+    safety: 'Marche fixe et sèche, une main toujours sur un appui. Choisis la première marche de l’escalier.',
+  },
   one_leg_balance: {
     setup: 'Debout à côté d’un mur ou d’une chaise stable, une main juste au-dessus de l’appui.',
     steps: ['Décolle un pied de quelques centimètres et regarde un point fixe.', 'Tiens 20 à 30 secondes, puis change de pied.'],

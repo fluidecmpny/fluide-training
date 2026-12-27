@@ -331,15 +331,16 @@ describe('optional accessories (D-29)', () => {
   });
 });
 
-describe('upper body without equipment (D-49)', () => {
-  const NEW = ['back_floor', 'triceps_bodyweight', 'shoulder_taps'];
+describe('exercises added where time is left (D-49, D-58)', () => {
+  const NEW = ['back_floor', 'triceps_bodyweight', 'shoulder_taps', 'side_lunge', 'hip_side', 'calves'];
   const GOALS = ['strength', 'hypertrophy', 'endurance', 'skills', 'toning'] as const;
   const KITS: Equipment[][] = [[], ['pullup_bar'], ['pullup_bar', 'dumbbells'], ['kettlebell', 'swiss_ball', 'ab_wheel', 'rings', 'jump_rope']];
 
   it('fills the long sessions of a user without equipment', () => {
     const p = ok(assessment({ sessionMinutes: 60 }));
-    expect(p.templates[0]!.exercises.slice(-2)).toEqual(['back_floor', 'triceps_bodyweight']);
-    expect(p.templates[1]!.exercises.slice(-2)).toEqual(['back_floor', 'shoulder_taps']);
+    // Upper body first, then legs: only what fits in 60 min.
+    expect(p.templates[0]!.exercises.slice(-3)).toEqual(['back_floor', 'triceps_bodyweight', 'side_lunge']);
+    expect(p.templates[1]!.exercises.slice(-3)).toEqual(['back_floor', 'shoulder_taps', 'calves']);
     for (const id of ['A', 'B']) {
       expect(estimatedMinutes(p, id)).toBeGreaterThanOrEqual(54); // 46 and 47 min before
       expect(estimatedMinutes(p, id)).toBeLessThanOrEqual(60);

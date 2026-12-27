@@ -299,6 +299,41 @@ export const PROGRESSIONS: Progression[] = [
       { id: 'elevated_shoulder_tap', name: 'Touches d’épaules pieds surélevés', metric: 'reps', perSide: true, cue: 'Reps par côté. Pieds sur une chaise stable, corps aligné.' },
     ],
   },
+  // --- Added in S18 (D-58): legs without equipment, sideways and at the ankle -------
+  // Order of the rungs not sourced, to be reviewed by a coach.
+  {
+    id: 'side_lunge',
+    family: 'legs',
+    name: 'Fentes latérales',
+    steps: [
+      { id: 'assisted_half_side_lunge', name: 'Demi-fente latérale avec appui', metric: 'reps', perSide: true, cue: 'Reps par jambe. Tenir un support, descendre à mi-hauteur sur une jambe, l’autre tendue.' },
+      { id: 'side_lunge_full', name: 'Fente latérale', metric: 'reps', perSide: true, cue: 'Reps par jambe. Grand pas de côté, hanches vers l’arrière, l’autre jambe tendue.' },
+      { id: 'assisted_cossack_squat', name: 'Squat cosaque avec appui', metric: 'reps', perSide: true, cue: 'Reps par jambe. Tenir un support, descendre bas sur une jambe, talon au sol.' },
+      { id: 'cossack_squat', name: 'Squat cosaque', metric: 'reps', perSide: true, cue: 'Reps par jambe. Descendre bas sur une jambe, talon au sol, l’autre jambe tendue.' },
+    ],
+  },
+  {
+    id: 'hip_side',
+    family: 'legs',
+    name: 'Côté de hanche',
+    steps: [
+      { id: 'clamshell', name: 'Coquillage', metric: 'reps', perSide: true, cue: 'Reps par côté. Allongé sur le côté, genoux pliés, ouvrir le genou sans rouler le bassin.' },
+      { id: 'side_lying_leg_raise', name: 'Levée de jambe allongé', metric: 'reps', perSide: true, cue: 'Reps par côté. Jambe du dessus tendue, monter le talon, orteils vers l’avant.' },
+      { id: 'knee_side_plank_leg_raise', name: 'Planche latérale sur le genou, jambe levée', metric: 'reps', perSide: true, cue: 'Reps par côté. Appui avant-bras et genou, bassin haut, lever la jambe du dessus.' },
+      { id: 'side_plank_leg_raise', name: 'Planche latérale, jambe levée', metric: 'reps', perSide: true, cue: 'Reps par côté. Appui avant-bras et pied, corps aligné, lever la jambe du dessus.' },
+    ],
+  },
+  {
+    id: 'calves',
+    family: 'legs',
+    name: 'Mollets',
+    steps: [
+      { id: 'floor_calf_raise', name: 'Mollets au sol', metric: 'reps', cue: 'Une main au mur, monter sur la pointe des pieds, tenir 1 s, redescendre lentement.' },
+      { id: 'step_calf_raise', name: 'Mollets sur une marche', metric: 'reps', cue: 'Avant du pied sur la marche, une main sur la rampe, talons plus bas que la marche.' },
+      { id: 'single_leg_floor_calf_raise', name: 'Mollets au sol, une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une main au mur, monter haut, redescendre lentement.' },
+      { id: 'single_leg_step_calf_raise', name: 'Mollets sur une marche, une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une main sur la rampe, talon plus bas que la marche.' },
+    ],
+  },
 ];
 
 export const LOADED_EXERCISES: LoadedExercise[] = [

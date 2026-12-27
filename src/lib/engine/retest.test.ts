@@ -97,15 +97,13 @@ describe('recalibration rule (D-44)', () => {
     expect(pushAfter(working(0, 4), 0)).toEqual([0, 1]);
   });
 
-  it('never lowers anything when the max is at least the target, whatever the numbers', () => {
-    for (const conservative of [false, true]) {
-      for (let step = 0; step < STEP_IDS.length; step++) {
-        for (let target = 1; target <= 12; target++) {
-          for (let max = target; max <= 40; max++) {
-            const [s, t] = pushAfter(working(step, target, conservative), max);
-            expect(s > step || (s === step && t >= target), `${step}/${target}/${max}`).toBe(true);
-          }
-        }
+  // One case per rung and mode: every number at once rebuilds the sessions thousands of times.
+  const CASES = [false, true].flatMap((conservative) => STEP_IDS.map((id, step) => ({ id, step, conservative })));
+  it.each(CASES)('never lowers anything when the max is at least the target ($id, conservative: $conservative)', ({ step, conservative }) => {
+    for (let target = 1; target <= 12; target++) {
+      for (let max = target; max <= 40; max++) {
+        const [s, t] = pushAfter(working(step, target, conservative), max);
+        expect(s > step || (s === step && t >= target), `${step}/${target}/${max}`).toBe(true);
       }
     }
   });

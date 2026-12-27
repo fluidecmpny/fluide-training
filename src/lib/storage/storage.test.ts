@@ -407,11 +407,19 @@ describe('migration v8 → v9 (D-47)', () => {
 });
 
 describe('migration v9 → v10 (D-57)', () => {
-  const v9 = () => ({ ...fullData(), version: 9 });
+  const NEW = ['side_lunge', 'hip_side', 'calves'];
+
+  /** A document as v9 wrote it: the programme knows nothing of the leg ladders of D-58. */
+  function v9() {
+    const data = fullData();
+    const programme = data.programme!;
+    const states = Object.fromEntries(Object.entries(programme.states).filter(([id]) => !NEW.includes(id)));
+    return { ...data, version: 9, programme: { ...programme, states } };
+  }
 
   it('keeps every stored field, and makes up neither an age nor an accent', () => {
     const data = migrate(v9());
-    expect(data).toEqual(fullData());
+    expect(data).toEqual({ ...v9(), version: CURRENT_VERSION });
     for (const part of [data.assessment!, data.programme!]) {
       expect(part).not.toHaveProperty('ageBracket');
       expect(part).not.toHaveProperty('accent');
@@ -425,6 +433,12 @@ describe('migration v9 → v10 (D-57)', () => {
     const data: StoredData = { ...fullData(), assessment: a, programme: r.programme };
     expect(importJson(exportJson(data))).toEqual(data);
     expect(data.programme).toMatchObject({ ageBracket: 'senior', accent: 'legs' });
+  });
+
+  it('keeps a session composed with the new exercises through export and import', () => {
+    const data = fullData();
+    const composed: StoredData = { ...data, programme: { ...data.programme!, customSessions: { A: { exercises: NEW, mainCount: 3 } } } };
+    expect(importJson(exportJson(composed))).toEqual(composed);
   });
 
   it('copies a v9 save before migrating it', () => {

@@ -404,8 +404,10 @@
 - **Retenue** : `ageBracket` et `accent` facultatifs. Absents : adulte et équilibré, comme avant ; la migration n'invente rien et ne change que le numéro.
 - **Écartée nommée** : écrire « adulte » à la migration, qui affirmerait un âge jamais demandé.
 
-## D-58 — Plafond de séries dans la zone de l'accent
-- **Date** : 2026-12-27 · **Statut** : proposée
+## D-58 — Accent sans effet : exercices de jambes sans matériel, plafond de séries inchangé
+- **Date** : 2026-12-27 · **Statut** : validée fluideadmin (27/12) — « j'irai plutôt vers (c) », puis « ok validé! » sur le plan des trois échelles
 - **Contexte** : une fois les plafonds atteints (4 séries en principal, 3 en complémentaire), l'accent n'ajoute rien. Mesuré en prise de muscle : jambes sans effet sans matériel dès 45 min, ni à 75 min avec barre et haltères.
 - **Options** : (a) en rester là, l'écran le dit · (b) une série de plus par exercice de la zone · (c) ajouter des exercices de jambes au catalogue
 - **Recommandation de Claude** : (b), sauf pour les moins de 18 ans et le mode prudent. Jambes à 45 min : 14 → 18 séries sur le cycle A + B sans matériel. Chiffre non sourcé, à faire relire par un coach.
+- **Retenue** : (c), meilleure que (b) à la mesure (14 → 19). Trois échelles de quatre barreaux : fentes latérales, côté de hanche, mollets ; en fin de A, B, Bas 1 et Bas 2, s'il reste du temps. Elles rejoignent le schéma v10, pas encore poussé (D-39). Ordre des barreaux non sourcé, à relire par un coach.
+- **Écartée nommée** : (b), qui aurait changé le volume par exercice sans source.

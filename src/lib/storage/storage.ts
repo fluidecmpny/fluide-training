@@ -100,7 +100,8 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     return { ...data, version: 9, rhythm: known ? [{ from, sessionsPerWeek }] : [] };
   },
   // v9 → v10 (D-57): assessment and programme may carry `ageBracket` and `accent`; absent = adult and
-  // balanced, as before. Nothing to transform: an age never asked is not made up.
+  // balanced, as before. Exercises may also be side_lunge, hip_side or calves (D-58, D-39).
+  // Nothing to transform: an age never asked is not made up, and syncProgramme creates the states.
   9: (data) => ({ ...data, version: 10 }),
 };
 

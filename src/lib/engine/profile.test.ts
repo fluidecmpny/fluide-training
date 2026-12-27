@@ -158,6 +158,14 @@ describe('accent (D-56)', () => {
     });
   });
 
+  it('gives more leg work without any equipment, from 45 min (D-58)', () => {
+    for (const sessionMinutes of [45, 60] as const) {
+      const balanced = ok(assessment({ sessionMinutes }));
+      const legs = ok(assessment({ sessionMinutes, accent: 'legs' }));
+      expect(setsIn(legs, 'legs'), `${sessionMinutes} min`).toBeGreaterThanOrEqual(setsIn(balanced, 'legs') + 4);
+    }
+  });
+
   it('can be changed and removed later, progress and composed sessions kept', () => {
     const p = keepSession(ok(assessment({ tests: [PUSHUPS] })), 'A', { exercises: ['push', 'legs'], mainCount: 2 });
     const legs = changeAccent(p, 'legs');
