@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { exerciseGuide, getProgression, howTo, ladderNeighbours, stepIndexOf } from './catalogQueries';
+import { exerciseGuide, getProgression, howTo, ladderNeighbours, ladderRungs, stepIndexOf } from './catalogQueries';
+import type { Equipment } from './types';
 import { generateProgramme } from './generate';
 import { assessment } from './testFixtures';
 
@@ -49,5 +50,42 @@ describe('exerciseGuide (D-28)', () => {
     const result = generateProgramme(assessment());
     if (result.status !== 'ok') throw new Error('programme expected');
     expect(exerciseGuide(result.programme, 'no_such_exercise')).toBeNull();
+  });
+});
+
+describe('ladderRungs (D-62)', () => {
+  const programme = (equipment: Equipment[]) => {
+    const result = generateProgramme(assessment({ equipment, ...(equipment.includes('dumbbells') ? { maxDumbbellKg: 10 } : {}), tests: [{ progressionId: 'pull_bar', stepId: 'negative_pullup', max: 5 }] }));
+    if (result.status !== 'ok') throw new Error('expected a programme');
+    return result.programme;
+  };
+
+  it('lists the whole ladder in order, around the current rung', () => {
+    const p = programme(['pullup_bar']);
+    const state = p.states.pull_bar!;
+    const at = state.kind === 'ladder' ? state.stepIndex : -1;
+    const rungs = ladderRungs(p, 'pull_bar');
+    expect(rungs.map((r) => r.stepId)).toEqual(getProgression('pull_bar').steps.map((s) => s.id));
+    expect(at).toBeGreaterThan(0);
+    rungs.forEach((r, i) => expect(r.position).toBe(i < at ? 'passed' : i === at ? 'current' : 'ahead'));
+  });
+
+  it('keeps a rung without its equipment, and says what is missing', () => {
+    const band = (equipment: Equipment[]) => ladderRungs(programme(equipment), 'pull_bar').find((r) => r.stepId === 'band_pullup')!;
+    expect(band(['pullup_bar']).missing).toEqual(['bands']);
+    expect(band(['pullup_bar', 'bands']).missing).toEqual([]);
+  });
+
+  it('gives each rung its own sheet, the current one being the exercise sheet', () => {
+    const p = programme(['pullup_bar']);
+    const rungs = ladderRungs(p, 'pull_bar');
+    for (const r of rungs) expect(r.guide?.name).toBe(r.name);
+    expect(rungs.find((r) => r.position === 'current')!.guide).toEqual(exerciseGuide(p, 'pull_bar'));
+  });
+
+  it('is empty for a dumbbell exercise and an unknown one', () => {
+    const p = programme(['dumbbells']);
+    expect(ladderRungs(p, 'floor_press')).toEqual([]);
+    expect(ladderRungs(p, 'no_such_exercise')).toEqual([]);
   });
 });

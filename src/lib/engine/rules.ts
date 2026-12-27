@@ -2,7 +2,7 @@
 // so that a coach can review them in one place.
 // TODO: have these values reviewed by a qualified coach (MANDAT, garde-fous).
 
-import type { Accent, AgeBracket, Family, Goal, Metric, Programme, SecondaryGoal, SessionMinutes } from './types';
+import type { Accent, AgeBracket, Equipment, Family, Goal, Metric, Programme, SecondaryGoal, SessionMinutes } from './types';
 
 export type Range = readonly [min: number, max: number];
 
@@ -60,6 +60,19 @@ export function secondaryGoalsFor(goal: Goal): SecondaryGoal[] {
 export function goalsFor(ageBracket?: AgeBracket): Goal[] {
   return (Object.keys(GOAL_PARAMS) as Goal[]).filter((g) => !(ageBracket === 'minor' && g === 'strength'));
 }
+
+/** Equipment inside a sentence. */
+export const EQUIPMENT_NAMES: Record<Equipment, string> = {
+  pullup_bar: 'barre de traction',
+  dumbbells: 'haltères',
+  bands: 'élastiques',
+  kettlebell: 'kettlebell',
+  swiss_ball: 'swiss ball',
+  ab_wheel: 'roue abdominale',
+  rings: 'anneaux',
+  jump_rope: 'corde à sauter',
+  rower: 'rameur',
+};
 
 export const AGE_LABELS: Record<AgeBracket, string> = { minor: 'Moins de 18 ans', adult: '18 à 64 ans', senior: '65 ans et plus' };
 

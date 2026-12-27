@@ -236,6 +236,14 @@ async function scenario(page) {
   await click('L-sit');
   await see('Dernier test max');
   await page.shot('progress-sheet');
+  // The whole ladder, a rung ahead opens its sheet, for reading only (D-62).
+  await see("L'échelle");
+  await see('Tu es ici');
+  await page.evaluate(`document.querySelector('.ladder .ahead button').click()`);
+  await see('Erreurs fréquentes');
+  await page.evaluate(`[...document.querySelectorAll('[role=dialog]')].at(-1).querySelector('.btn-primary').click()`);
+  await hidden('Erreurs fréquentes');
+  await see('Tu es ici');
   await click('Fermer');
 
   step('re-test offered next to A and B once six weeks have passed');

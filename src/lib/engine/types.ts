@@ -107,6 +107,17 @@ export interface ExerciseGuide {
   harder?: string;
 }
 
+/** One rung of a ladder as shown in the progress sheet (D-62): for reading only. */
+export interface LadderRung {
+  stepId: string;
+  name: string;
+  /** Against the user's current rung. `passed` includes the rungs the bilan skipped. */
+  position: 'passed' | 'current' | 'ahead';
+  /** Equipment this rung needs and the user does not have: skipped by the progression. */
+  missing: Equipment[];
+  guide: ExerciseGuide | null;
+}
+
 /** Role of an exercise in a session (D-18). Order of execution: skill, main, accessory. */
 export type Block = 'skill' | 'main' | 'accessory';
 

@@ -5,7 +5,7 @@
   import EquipmentPicker from '../components/EquipmentPicker.svelte';
   import ImportBackup from '../components/ImportBackup.svelte';
   import RhythmPicker from '../components/RhythmPicker.svelte';
-  import { ACCENT_LABELS, AGE_LABELS, goalsLabel, losesCustomSessions, retestTests, type Accent, type Equipment, type SessionMinutes } from '../lib/engine';
+  import { ACCENT_LABELS, AGE_LABELS, EQUIPMENT_NAMES, goalsLabel, losesCustomSessions, retestTests, type Accent, type Equipment, type SessionMinutes } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { exportBackup } from '../lib/backup';
   import { localToday } from '../lib/platform';
@@ -36,17 +36,6 @@
   let equipmentSaved = $state(false);
   /** Composed sessions that did not take the equipment just added: they stay as the user made them (D-41). */
   let untouchedSessions = $state<string[]>([]);
-  const EQUIPMENT_NAMES: Record<Equipment, string> = {
-    pullup_bar: 'barre de traction',
-    dumbbells: 'haltères',
-    bands: 'élastiques',
-    kettlebell: 'kettlebell',
-    swiss_ball: 'swiss ball',
-    ab_wheel: 'roue abdominale',
-    rings: 'anneaux',
-    jump_rope: 'corde à sauter',
-    rower: 'rameur',
-  };
   const equipmentSummary = $derived.by(() => {
     if (!programme || programme.equipment.length === 0) return 'Poids du corps seulement';
     const text = programme.equipment

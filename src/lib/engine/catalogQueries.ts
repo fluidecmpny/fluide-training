@@ -2,7 +2,7 @@
 
 import { LOADED_EXERCISES, PROGRESSIONS } from '../catalog/catalog';
 import { HOW_TO } from '../catalog/howto';
-import type { Equipment, ExerciseGuide, HowTo, LoadedExercise, Progression, Programme, Step } from './types';
+import type { Equipment, ExerciseGuide, HowTo, LadderRung, LoadedExercise, Progression, Programme, Step } from './types';
 
 function hasAll(owned: readonly Equipment[], required: readonly Equipment[] | undefined): boolean {
   return (required ?? []).every((item) => owned.includes(item));
@@ -90,17 +90,35 @@ export function ladderNeighbours(
   };
 }
 
+/** « Comment faire » sheet of one rung, wherever the user stands on the ladder. */
+function stepGuide(progression: Progression, index: number, equipment: readonly Equipment[]): ExerciseGuide | null {
+  const step = getStep(progression, index);
+  const sheet = howTo(step.id);
+  return sheet ? { name: step.name, cue: step.cue, howTo: sheet, ...ladderNeighbours(progression, index, equipment) } : null;
+}
+
+/**
+ * Every rung of an exercise's ladder, easiest first (D-62); empty for a dumbbell exercise.
+ * Rungs needing missing equipment are listed too: they are part of the ladder, and say what they need.
+ */
+export function ladderRungs(programme: Programme, exerciseId: string): LadderRung[] {
+  const state = programme.states[exerciseId];
+  if (state?.kind !== 'ladder') return [];
+  const progression = getProgression(exerciseId);
+  return progression.steps.map((step, index) => ({
+    stepId: step.id,
+    name: step.name,
+    position: index < state.stepIndex ? 'passed' : index === state.stepIndex ? 'current' : 'ahead',
+    missing: (step.requires ?? []).filter((item) => !programme.equipment.includes(item)),
+    guide: stepGuide(progression, index, programme.equipment),
+  }));
+}
+
 /** What the « Comment faire » sheet shows for an exercise of the programme, or `null` without a sheet. */
 export function exerciseGuide(programme: Programme, exerciseId: string): ExerciseGuide | null {
   const state = programme.states[exerciseId];
   if (!state) return null;
-  if (state.kind === 'ladder') {
-    const progression = getProgression(exerciseId);
-    const step = getStep(progression, state.stepIndex);
-    const sheet = howTo(step.id);
-    if (!sheet) return null;
-    return { name: step.name, cue: step.cue, howTo: sheet, ...ladderNeighbours(progression, state.stepIndex, programme.equipment) };
-  }
+  if (state.kind === 'ladder') return stepGuide(getProgression(exerciseId), state.stepIndex, programme.equipment);
   const exercise = getLoadedExercise(exerciseId);
   const sheet = howTo(exercise.id);
   return sheet ? { name: exercise.name, cue: exercise.cue, howTo: sheet } : null;

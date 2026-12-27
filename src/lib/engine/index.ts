@@ -34,7 +34,7 @@ export {
 } from './compose';
 export { cooldownFor, warmupFor } from './warmup';
 export { removeFromDay } from './layout';
-export { exerciseGuide, howTo } from './catalogQueries';
+export { exerciseGuide, howTo, ladderRungs } from './catalogQueries';
 export { applyResult, type ProgressOutcome } from './progress';
 export { applyRetest, daysBetween, getStepName, isRetestDue, maxTests, retestMinutes, retestTests, type MaxTest, type RetestTest } from './retest';
 export {
@@ -47,7 +47,7 @@ export {
   type RecordedSession,
   type VariantRecord,
 } from './records';
-export { ACCENT_LABELS, AGE_LABELS, EFFORT_CUES, GOAL_PARAMS, goalsFor, goalsLabel, PROFILE_ACCENTS, rangeFor, RETEST_REST_SECONDS, SECONDARY_GOAL_LABELS, secondaryGoalsFor, SESSION_MINUTES, SPLIT_FROM_SESSIONS, UNFILLED_MINUTES, type GoalParams } from './rules';
+export { ACCENT_LABELS, AGE_LABELS, EFFORT_CUES, EQUIPMENT_NAMES, GOAL_PARAMS, goalsFor, goalsLabel, PROFILE_ACCENTS, rangeFor, RETEST_REST_SECONDS, SECONDARY_GOAL_LABELS, secondaryGoalsFor, SESSION_MINUTES, SPLIT_FROM_SESSIONS, UNFILLED_MINUTES, type GoalParams } from './rules';
 export {
   weekSummary,
   monthCalendar,

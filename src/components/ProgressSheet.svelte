@@ -1,11 +1,11 @@
 <script lang="ts">
   // Progress sheet of one exercise (D-35), opened from the Progrès tab: the record on the
-  // current variant, the curve, the records left on easier variants, and « Comment faire ».
+  // current variant, the curve, the whole ladder with the records left on easier rungs (D-62), and « Comment faire ».
   // Full screen like the « Comment faire » sheet, which opens on top of it.
   import { onDestroy, onMount } from 'svelte';
   import HowToSheet from './HowToSheet.svelte';
   import ProgressChart from './ProgressChart.svelte';
-  import { exerciseGuide, exerciseRecords, progressSeries, type ExerciseGuide, type ExerciseOverview, type MaxTest, type Programme, type RecordedSession } from '../lib/engine';
+  import { EQUIPMENT_NAMES, exerciseGuide, exerciseRecords, ladderRungs, progressSeries, type ExerciseGuide, type ExerciseOverview, type LadderRung, type MaxTest, type Programme, type RecordedSession } from '../lib/engine';
 
   interface Props {
     programme: Programme;
@@ -26,7 +26,19 @@
   const current = $derived(
     records.variants.find((v) => v.name === row.name && v.metric === row.metric && v.loadKg === row.loadKg),
   );
-  const earlier = $derived(row.kind === 'ladder' ? records.variants.filter((v) => v.name !== row.name) : []);
+  // Hardest rung on top: one climbs. For reading only: touching a rung opens its sheet, never moves the user.
+  const ladder = $derived(ladderRungs(programme, row.exerciseId).reverse());
+  const canClimb = $derived(ladder.some((r) => r.position === 'ahead' && r.missing.length === 0));
+  function rungNote(r: LadderRung): string {
+    if (r.position === 'current') {
+      if (canClimb) return `Tu es ici. Tiens ${row.rangeTop}${row.metric === 'seconds' ? ' s' : ''} à chaque série pour monter`;
+      return ladder[0] === r ? "Tu es ici, au sommet de l'échelle" : 'Tu es ici, au dernier niveau possible avec ton matériel';
+    }
+    const best = records.variants.find((v) => v.name === r.name);
+    const record = best ? `Record : ${best.best} ${unit(best.metric)}` : '';
+    const needs = r.missing.length > 0 ? `Matériel : ${r.missing.map((e) => EQUIPMENT_NAMES[e]).join(', ')}` : '';
+    return [record, needs].filter(Boolean).join(' · ');
+  }
   // One axis: only the sessions in the current unit. Some ladders change unit on the way
   // (a hold in seconds, then reps): the curve restarts with the reps.
   const points = $derived(progressSeries(history, row.exerciseId).filter((p) => p.metric === row.metric).slice(-CURVE_SESSIONS));
@@ -82,14 +94,26 @@
       {/if}
     </section>
 
-    {#if earlier.length > 0}
+    {#if ladder.length > 0}
       <section>
-        <h3>Variantes précédentes</h3>
-        <ul class="earlier">
-          {#each earlier as v (v.name)}
-            <li><span>{v.name}</span><span class="muted">{v.best} {unit(v.metric)}</span></li>
+        <h3>L'échelle</h3>
+        <p class="muted small">Du plus dur au plus facile. Touche un niveau pour voir comment le faire.</p>
+        <ol class="ladder" reversed>
+          {#each ladder as r (r.stepId)}
+            {@const note = rungNote(r)}
+            <li class={r.position} class:missing={r.missing.length > 0}>
+              <button class="line" disabled={!r.guide} aria-current={r.position === 'current' ? 'step' : undefined} onclick={() => (openGuide = r.guide)}>
+                <span class="mark" aria-hidden="true">
+                  {#if r.position === 'passed' && r.missing.length === 0}<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>{/if}
+                </span>
+                <span class="grow">
+                  {r.name}{#if r.position === 'passed' && r.missing.length === 0}<span class="sr-only">, passé</span>{/if}
+                  {#if note}<span class="note small">{note}</span>{/if}
+                </span>
+              </button>
+            </li>
           {/each}
-        </ul>
+        </ol>
       </section>
     {/if}
 
@@ -132,20 +156,54 @@
     font-size: 3.4rem;
     line-height: 1.1;
   }
-  .earlier {
+  .ladder {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .earlier li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.45rem 0;
-    border-bottom: 1px solid var(--border);
-    font-variant-numeric: tabular-nums;
+  .ladder li + li {
+    border-top: 1px solid var(--border);
   }
-  .earlier li:last-child {
-    border-bottom: none;
+  .note {
+    display: block;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  /* Orange = done or here; the rest of the climb stays quiet (CHARTE.md). */
+  .ahead .grow,
+  .missing .grow {
+    color: var(--muted);
+  }
+  .current .grow {
+    font-weight: 700;
+  }
+  .mark {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+  }
+  .passed:not(.missing) .mark {
+    border: none;
+    background: var(--accent);
+  }
+  .current .mark {
+    border: 7px solid var(--accent);
+  }
+  .mark svg {
+    display: block;
+    fill: none;
+    stroke: var(--accent-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 </style>
