@@ -448,3 +448,11 @@
 - **Options** : (a) bibliothèque, audit sportif, vocabulaire · (b) audit sportif et vocabulaire, puis bibliothèque guidée par l'audit
 - **Retenue** : (b). S20 : audit sportif et vocabulaire. La bibliothèque suit, puis les règles du jeu. Dans les textes affichés, « accent » devient « priorité » (à faire en S20).
 - **Pourquoi** : une échelle en ligne ne s'allonge qu'en fin (D-19) : un barreau mal placé avant l'audit ne se corrige plus simplement. L'audit dit aussi quels muscles manquent, donc quoi ajouter.
+
+## D-64 — Suites de l'audit sportif : P1 à P4, vocabulaire
+- **Date** : 2026-12-28 · **Statut** : validée fluideadmin (28/12) — « ok P1 à P4 validés, on applique toutes les lignes du tableau »
+- **Contexte** : `AUDITS/SPORT-01.md` : aucun vrai tirage pour un débutant sans haltères, échelle `hinge` qui mélange fessiers et ischios, échelle non testée au bilan.
+- **Options** : propositions P1 à P9 du rapport
+- **Retenue** : P1 (tirage débutant sans table), P2 (élastiques ou anneaux en direct), P3 (ischios sans matériel, échelle à part), P4 (niveau de charnière demandé au bilan), à faire à la prochaine session. Vocabulaire, fait en S20 : « niveau », « nouveau test », « exercices complémentaires », « répétitions », « fessiers et ischios », priorité « Aucune », « soulevé de terre roumain » (P5).
+- **Conséquence** : P1 et P3 créent des échelles, donc un schéma v11. Un exercice haltères se compare désormais par sa charge seule, plus par son nom : le renommer ne coupe pas ses records.
+- **En attente** : P6 à P9, sans réponse à ce jour.
