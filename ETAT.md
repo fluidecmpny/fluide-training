@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-28 (S21, ouverture) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 7/5
+> **Dernière mise à jour** : 2026-12-28 (S21) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 8/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
@@ -13,6 +13,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 27/12, en ligne, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), trois échelles de jambes sans matériel (D-58), schéma v10 (D-57). K16.
 - **Poussé le 27/12, en ligne, vu seulement dans Chrome** : refonte visuelle de tous les écrans (D-61), échelle complète dans la fiche de progrès (D-62), deux séries par exercice avant 18 ans (D-60). K17 : lisibilité à un mètre, soleil du repos, police hors ligne sur l'iPhone.
 - **Poussé le 28/12, en ligne (13d39f7, déclaration de fluideadmin), vu seulement dans Chrome** : vocabulaire de l'écran (D-63, D-64) ; un exercice haltères renommé garde ses records.
+- **Commité le 28/12, pas encore poussé à la clôture de S21, vu seulement dans Chrome** : tirage au sac à dos, ischios sans matériel, bibliothèque, niveau de fessiers et ischios au bilan, schéma v11 (D-66). K18.
 - **Alertes GitHub `glob` et `minimatch`** (relevé le 28/12, S21) : outils de build seulement, 0 faille en production (`npm audit --omit=dev`). Aucun correctif en amont : `vite-plugin-pwa` 2.0.0 et `workbox-build` 7.4.1 sont déjà les dernières versions. Ne pas lancer `npm audit fix --force`, qui rétrograderait `vite-plugin-pwa` en 1.1.0. À revérifier à chaque ouverture.
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
@@ -27,9 +28,9 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | AUDITS/SPORT-01.md | Audit du contenu sportif (D-63) : séries par muscle, ordre des échelles, alternance, propositions P1 à P9 | SPORT-01.md · « Débutant sans haltères : aucun tirage » |
 | CHARTE.md | Règles visuelles (D-61) : couleur, lettres, formes, écran | CHARTE.md · « L'orange veut dire deux choses » |
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
-| src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29), trois du haut du corps (D-49) et trois des jambes (D-58) sans matériel ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
+| src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29), trois du haut du corps (D-49) et trois des jambes (D-58) sans matériel, six de S21 dont le tirage au sac à dos (D-66) ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |
 | src/lib/catalog/howto.ts | Fiches « Comment faire » par barreau, exercice haltères ou exercice d'échauffement (données, D-28) ; complétude gardée par catalog.test.ts | howto.ts · « Looked up at display time, never stored » |
-| src/lib/catalog/sessions.ts | Recettes des séances A/B et du cycle Haut / Bas (D-47), exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31), cases « s'il reste du temps » en fin de séance (D-49) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
+| src/lib/catalog/sessions.ts | Recettes des séances A/B et du cycle Haut / Bas (D-47), exercices d'échauffement et de retour au calme (données, D-18) ; cases et échauffements des accessoires (D-29), charnière kettlebell en tête de case en séance A (D-31), cases « s'il reste du temps » en fin de séance (D-49), choix sans haltères et gainage servi d'abord (D-66, D-67) | sessions.ts · « Session recipes and warm-up / cool-down drills » |
 | src/lib/engine/rules.ts | Tous les paramètres chiffrés du moteur | rules.ts · « Every number that shapes a programme lives here » |
 | src/lib/engine/types.ts | Types du domaine | types.ts · « Core domain types shared by the catalog » |
 | src/lib/engine/screening.ts | Dépistage santé : clear / caution / refer | screening.ts · « Not a medical device » |
@@ -49,7 +50,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/lib/session/finish.ts | Clôture de séance : passe les résultats au moteur, crée l'entrée d'historique | finish.ts · « feeds every exercise result to the engine » |
 | src/lib/session/retest.ts | Déroulé du re-test : max ou test passé, repos, résultats avant/après (D-46) | session/retest.ts · « one max set per test, a rest in between » |
 | src/lib/session/types.ts | Types séance en cours et historique | types.ts · « Types for an in-progress or finished training session » |
-| src/lib/storage/storage.ts | Seul accès au stockage : schéma v10 (re-tests à part, D-46 ; nouveaux exercices, D-49 ; objectifs de semaine datés, D-47 ; tranche d'âge et accent, D-57), migrations v1 → v10, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
+| src/lib/storage/storage.ts | Seul accès au stockage : schéma v11 (re-tests à part, D-46 ; nouveaux exercices, D-49 ; objectifs de semaine datés, D-47 ; tranche d'âge et accent, D-57 ; exercices de S21 et niveau sans test max, D-66), migrations v1 → v11, copie du texte stocké avant migration, export/import JSON, règle du rappel d'export | storage.ts · « v2 → v3 (D-24): settings gain the date » |
 | src/lib/theme.ts | Choisit la palette (Auto suit le téléphone) et l'applique à la page ; testé par theme.test.ts | theme.ts · « Auto follows the phone; anything else » |
 | src/lib/app.svelte.ts | État réactif de l'app, sauvegardé après chaque changement ; met à jour un ancien programme au lancement, jamais pendant une séance | app.svelte.ts · « Never during a session » |
 | src/lib/app.test.ts | Tests du chemin de mise à jour des données déjà stockées sur un téléphone | app.test.ts · « the upgrade path of a phone » |
@@ -77,4 +78,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Essayer la refonte visuelle (K17). S20 : audit sportif et vocabulaire faits (D-63, D-64). S21 : P1 à P4 et bibliothèque d'exercices, dans un seul schéma v11 (D-65). Ensuite règles du jeu sans code (MANDAT, lot 4), puis audit A03 et code du jeu (D-59). Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Essayer la refonte visuelle (K17). S20 : audit sportif et vocabulaire faits (D-63, D-64). S21 : P1 à P4 et bibliothèque faits (D-65, D-66) ; à essayer sur iPhone (K18). Ensuite règles du jeu sans code (MANDAT, lot 4), puis audit A03 et code du jeu (D-59). Reporté sans date : trop facile / trop dur.

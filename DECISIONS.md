@@ -470,3 +470,10 @@
 - **Options** : serviette dans une porte · sac à dos lesté
 - **Retenue** : le sac. Six échelles (tirage au sac, ischios sans matériel, bas du dos, biceps au sac, biceps élastique, épaules aux bouteilles d'eau) et six exercices haltères. Le Superman n'est plus un tirage : il garde sa place dans l'échelle (D-19), et un remplaçant tient la case jusqu'au rowing sous table. Niveau de fessiers et ischios demandé au bilan, sans test max. Ordre des niveaux non sourcé, sauf en partie les ischios.
 - **Écartée nommée** : la serviette dans une porte (D-49 tient toujours) ; curl aux anneaux et élévation latérale à l'élastique, déjà couverts.
+
+## D-67 — À 30 min, le gainage passe avant la charnière en séance A
+- **Date** : 2026-12-28 · **Statut** : proposée · **⏳ 0 session sans réponse**
+- **Contexte** : le rowing à un bras (D-66) prend le double de temps. En prise de muscle à 30 min, il faisait disparaître tout gainage de la semaine (12 cas sur 900 mesurés).
+- **Options** : gainage servi en premier parmi les complémentaires · rowing à deux mains en premier niveau · laisser ainsi
+- **Retenue** : la première, déjà dans le code (`servedFirst`) ; l'ordre d'exécution ne change pas et la séance B garde sa charnière. Effet de bord : à 30 min, certaines séances A avec haltères échangent leur charnière contre du gainage.
+- **Écartée nommée** : deux mains en premier niveau, plus dur pour le dos d'un débutant.
