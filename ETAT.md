@@ -22,7 +22,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | DECISIONS.md | Registre des décisions structurantes | DECISIONS.md · « Registre append-only des décisions structurantes » |
 | PASSATIONS/ | Passations datées, une par session | PASSATIONS/S01.md · « PASSATION — S01 → S02 » |
 | AUDITS/ | Audits à mandat inversé, un fichier par audit (skill audit-de-projet) | AUDITS/A01.md · « Ce qui a avancé sur le produit » |
-| AUDITS/SPORT-01.md | Audit du contenu sportif (D-63) : séries par muscle, ordre des échelles, alternance, propositions P1 à P9 | SPORT-01.md · « Débutant sans barre : aucun tirage » |
+| AUDITS/SPORT-01.md | Audit du contenu sportif (D-63) : séries par muscle, ordre des échelles, alternance, propositions P1 à P9 | SPORT-01.md · « Débutant sans haltères : aucun tirage » |
 | CHARTE.md | Règles visuelles (D-61) : couleur, lettres, formes, écran | CHARTE.md · « L'orange veut dire deux choses » |
 | package.json | Scripts et dépendances (D-03, TypeScript en 6.x) | package.json · « "typescript": "^6.0.3" » |
 | src/lib/catalog/catalog.ts | Échelles de progression et exercices haltères (données), dont sept échelles d'accessoires facultatifs (D-29), trois du haut du corps (D-49) et trois des jambes (D-58) sans matériel ; échelles existantes allongées en fin seulement (D-19) | catalog.ts · « existing ladders only grow at the end » |

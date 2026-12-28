@@ -5,9 +5,9 @@
 
 ## En bref
 
-L'image : le menu est varié et les portions sont bonnes, mais l'assiette du débutant sans matériel arrive sans l'un des quatre plats principaux, le tirage.
+L'image : le menu est varié et les portions sont bonnes, mais l'assiette du débutant arrive sans l'un des quatre plats principaux, le tirage.
 
-1. **À corriger** : un débutant sans barre, sans haltères et sans anneaux utilisés ne tire jamais. Son exercice de « tirage » est le Superman, qui fait travailler le bas du dos (constat 1).
+1. **À corriger** : un débutant sans haltères ne tire pas, même avec une barre, des élastiques ou une kettlebell. Son exercice de « tirage » est le Superman, qui fait travailler le bas du dos, ou la suspension à la barre (constat 1).
 2. **À corriger** : l'échelle « Charnière de hanche » mélange deux muscles. Sans matériel, les ischio-jambiers attendent le quatrième niveau (constat 2).
 3. **À décider** : un pratiquant avancé recommence en bas des échelles que le bilan ne teste pas (constat 3).
 4. **Ce qui tient** : volume, séries, réserve de deux répétitions, logique des échelles, alternance.
@@ -34,7 +34,7 @@ L'image : le menu est varié et les portions sont bonnes, mais l'assiette du dé
 
 ## Constats
 
-### 1. Débutant sans barre : aucun tirage — à corriger
+### 1. Débutant sans haltères : aucun tirage — à corriger
 Séries par semaine de vrai tirage du haut du corps, prise de muscle, 45 min, 3 séances :
 
 | Niveau | Rien | Élastiques | Barre | Haltères | Kettlebell |
@@ -44,6 +44,7 @@ Séries par semaine de vrai tirage du haut du corps, prise de muscle, 45 min, 3 
 
 - **Cause** : le premier niveau de « Tirage horizontal » est le Superman (catalog.ts · « Allongé sur le ventre, lever bras et jambes »). Il muscle le bas du dos et les fessiers : rien n'y est tiré. L'app l'annonce pourtant comme tirage, en premier exercice, jumelé aux pompes.
 - **Avec des élastiques**, le tirage élastique n'arrive qu'au niveau suivant. **Avec des anneaux**, le rowing aux anneaux n'est qu'un accessoire tardif, alors que son premier niveau convient à un débutant. **Avec une barre**, le début est la suspension : utile pour la prise, mais le compte reste à zéro.
+- **Haltères** : le tirage vient du rowing, un accessoire qui disparaît à 30 min (0 série). **Anneaux seuls** : non mesuré.
 - **Durée** : en suivant l'objectif affiché (+1 répétition par séance), il faut environ 5 séances pour quitter le Superman en prise de muscle, 11 en endurance. C'est donc temporaire, sauf pour qui n'a pas de table solide.
 - **Preuve** : solide. Une des quatre zones de l'ACSM manque, avec les deux cartes. Le rowing inversé, lui, sollicite fortement dorsaux, biceps et trapèzes (Youdas 2016, PMID 26422610).
 
