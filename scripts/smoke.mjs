@@ -85,7 +85,7 @@ async function scenario(page) {
   await hidden('Force');
   await click('Prise de muscle');
   await click('Suivant');
-  await see('Ton accent');
+  await see('Ta priorité');
   await click('Suivant');
   await click('Suivant');
   await click('Suivant');
@@ -115,7 +115,7 @@ async function scenario(page) {
   await see('Figures');
   await hidden('Circuit final');
   await click('Suivant');
-  await see("Proposé d'après ta réponse");
+  await see("Proposée d'après ta réponse");
   const pressed = (text) => page.evaluate(`[...document.querySelectorAll('button[aria-pressed=true]')].some((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))`);
   if (!(await pressed('Jambes et fessiers'))) throw new Error('The profile did not preselect its accent');
   await page.shot('bilan-accent');
@@ -290,11 +290,11 @@ async function scenario(page) {
 
   step('accent from the settings (D-56)');
   await click('Réglages');
-  await click('Accent');
+  await click('Priorité');
   await click('Haut du corps');
   await page.shot('settings-accent');
-  await click('Enregistrer mon accent');
-  await see('Accent mis à jour');
+  await click('Enregistrer ma priorité');
+  await see('Priorité mise à jour');
   await page.reload();
   const stored = await page.evaluate(`localStorage.getItem('fluide:data')`);
   const { version, assessment, programme } = JSON.parse(stored);

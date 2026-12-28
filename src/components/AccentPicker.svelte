@@ -29,6 +29,6 @@
   </button>
 {/each}
 <p class="muted small">
-  Tout le corps reste entraîné. Selon ta durée de séance et ton matériel, l'accent change peu de choses, ou rien : tes séances contiennent parfois
+  Tout le corps reste entraîné. Selon ta durée de séance et ton matériel, la priorité change peu de choses, ou rien : tes séances contiennent parfois
   déjà tout ce qui est possible pour cette zone.
 </p>

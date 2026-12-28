@@ -211,7 +211,7 @@
         </p>
       {/if}
       <h2 class="second">Tu es (facultatif)</h2>
-      <p class="muted small">Ta réponse sert seulement à te proposer un accent, que tu pourras changer. Elle n'est pas enregistrée.</p>
+      <p class="muted small">Ta réponse sert seulement à te proposer une priorité, que tu pourras changer. Elle n'est pas enregistrée.</p>
       <div class="stack">
         {#each PROFILES as p (p.label)}
           <button class="choice" aria-pressed={profile === p.key} onclick={() => chooseProfile(p.key)}>{p.label}</button>
@@ -256,10 +256,10 @@
         </p>
       {/if}
     {:else if step === 'accent'}
-      <h1>Ton accent</h1>
+      <h1>Ta priorité</h1>
       <p class="muted">
         {#if profile && !accentChosen}
-          Proposé d'après ta réponse, sur une préférence moyenne : change-le s'il ne te correspond pas.
+          Proposée d'après ta réponse, sur une préférence moyenne : change-la si elle ne te correspond pas.
         {:else}
           Une zone à travailler davantage ?
         {/if}

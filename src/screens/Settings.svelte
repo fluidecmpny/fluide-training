@@ -128,15 +128,15 @@
         {:else if rhythmSaved}<p class="muted small saved" role="status">Rythme mis à jour.</p>{/if}
 
         <button class="line" aria-expanded={editingAccent} onclick={() => (editingAccent ? (editingAccent = false) : startAccent())}>
-          <span class="grow">Accent</span><span class="value">{programme.accent ? ACCENT_LABELS[programme.accent] : 'Équilibré'}</span>
+          <span class="grow">Priorité</span><span class="value">{programme.accent ? ACCENT_LABELS[programme.accent] : 'Équilibré'}</span>
         </button>
         {#if editingAccent}
           <div class="stack editor">
             <p class="muted small hint">Tes progrès sont gardés.{#if programme.customSessions}{' '}Les séances que tu as modifiées gardent leurs exercices.{/if}</p>
             <AccentPicker bind:accent={draftAccent} />
-            <button class="btn btn-primary" onclick={saveAccent}>Enregistrer mon accent</button>
+            <button class="btn btn-primary" onclick={saveAccent}>Enregistrer ma priorité</button>
           </div>
-        {:else if accentSaved}<p class="muted small saved" role="status">Accent mis à jour.</p>{/if}
+        {:else if accentSaved}<p class="muted small saved" role="status">Priorité mise à jour.</p>{/if}
 
         <button class="line" aria-expanded={editingEquipment} onclick={() => (editingEquipment ? (editingEquipment = false) : startEquipment())}>
           <span class="grow equipment">Matériel</span><span class="value">{equipmentSummary}</span>
