@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-28 (S20) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 7/5
+> **Dernière mise à jour** : 2026-12-28 (S21, ouverture) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 7/5
 
 ## Phase en cours
 Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
@@ -12,7 +12,8 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 26/12, en ligne, vu seulement dans Chrome** : rythme des séances (D-47, D-51), schéma v9 : cycle Haut / Bas à 5 ou 6 séances, 75 min, rythme modifiable dans Réglages (K15).
 - **Poussé le 27/12, en ligne, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), trois échelles de jambes sans matériel (D-58), schéma v10 (D-57). K16.
 - **Poussé le 27/12, en ligne, vu seulement dans Chrome** : refonte visuelle de tous les écrans (D-61), échelle complète dans la fiche de progrès (D-62), deux séries par exercice avant 18 ans (D-60). K17 : lisibilité à un mètre, soleil du repos, police hors ligne sur l'iPhone.
-- **Commité le 28/12, pas encore poussé à la clôture de S20, vu seulement dans Chrome** : vocabulaire de l'écran (D-63, D-64) ; un exercice haltères renommé garde ses records.
+- **Poussé le 28/12, en ligne (13d39f7, déclaration de fluideadmin), vu seulement dans Chrome** : vocabulaire de l'écran (D-63, D-64) ; un exercice haltères renommé garde ses records.
+- **Alertes GitHub `glob` et `minimatch`** (relevé le 28/12, S21) : outils de build seulement, 0 faille en production (`npm audit --omit=dev`). Aucun correctif en amont : `vite-plugin-pwa` 2.0.0 et `workbox-build` 7.4.1 sont déjà les dernières versions. Ne pas lancer `npm audit fix --force`, qui rétrograderait `vite-plugin-pwa` en 1.1.0. À revérifier à chaque ouverture.
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
