@@ -1032,7 +1032,7 @@ export const HOW_TO: Record<string, HowTo> = {
       'Pour finir, laisse-la ralentir et repose-la devant toi, dos plat.',
     ],
     breathing: 'Souffle fort et court quand les hanches avancent, inspire quand la kettlebell redescend.',
-    mistakes: ['Faire un squat au lieu d’une charnière : genoux qui avancent, hanches qui descendent.', 'Lever la kettlebell avec les bras ou les épaules.', 'Se cambrer en arrière en haut du mouvement.', 'Kettlebell qui passe sous les genoux au lieu de rester haute entre les cuisses.'],
+    mistakes: ['Faire un squat au lieu d’envoyer les hanches vers l’arrière : genoux qui avancent, hanches qui descendent.', 'Lever la kettlebell avec les bras ou les épaules.', 'Se cambrer en arrière en haut du mouvement.', 'Kettlebell qui passe sous les genoux au lieu de rester haute entre les cuisses.'],
     safety: 'Mouvement technique : la première séance, reste léger et arrête à la moindre gêne dans le bas du dos. Ne lâche jamais la poignée, et garde de l’espace libre autour de toi.',
   },
   kb_one_hand_swing: {
@@ -1343,7 +1343,7 @@ export const HOW_TO: Record<string, HowTo> = {
     ],
     breathing: 'Souffle en poussant, inspire en redescendant.',
     mistakes: ['Un coude qui part avant l’autre.', 'Fesses en l’air pour alléger le mouvement.', 'Se laisser tomber sur les coudes.'],
-    safety: 'Une douleur au coude ou au poignet arrête l’exercice : reviens à la variante sur table.',
+    safety: 'Une douleur au coude ou au poignet arrête l’exercice : reviens aux extensions sur table.',
   },
   floor_triceps_extension: {
     setup: 'En planche sur les avant-bras, mains à plat, coudes un peu en avant des épaules, jambes tendues.',

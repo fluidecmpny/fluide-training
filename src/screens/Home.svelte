@@ -144,7 +144,7 @@
 
   // The next session shown the way it will run (D-18): blocks in order, supersets side by side.
   // The circuit runs round by round whatever the blocks: shown as one list, last (D-25).
-  const BLOCK_LABELS: Record<Block, string> = { skill: 'Figures', main: 'Bloc principal', accessory: 'Accessoires' };
+  const BLOCK_LABELS: Record<Block, string> = { skill: 'Figures', main: 'Bloc principal', accessory: 'Exercices complémentaires' };
   const circuitTitle = $derived(params.format === 'circuit' ? 'Circuit' : 'Circuit final');
   const hasCircuit = $derived(session.some((rx) => rx.circuit && rx.sets > 0));
   // `index` = position in today's list, used by the edits. Removed exercises (0 sets) only
@@ -233,13 +233,13 @@
     <div class="hero next">
       <div class="sun"><SunFigure /></div>
       {#if programme.templates.length > 1 || tests.length > 0}
-        <button class="pill change" aria-expanded={choosing} onclick={() => (choosing = !choosing)}>{tests.length > 0 ? 'Changer ou re-test' : 'Changer'}</button>
+        <button class="pill change" aria-expanded={choosing} onclick={() => (choosing = !choosing)}>{tests.length > 0 ? 'Changer ou tester' : 'Changer'}</button>
       {/if}
       <div class="next-text">
-        <h2 class="wide">{showRetest ? 'Re-test' : programme.templates.find((t) => t.id === nextId)?.name}</h2>
+        <h2 class="wide">{showRetest ? 'Nouveau test' : programme.templates.find((t) => t.id === nextId)?.name}</h2>
         {#if showRetest}
           <p class="muted">Environ {retestMinutes(tests)} min, {tests.length} test{tests.length > 1 ? 's' : ''}</p>
-          <button class="btn btn-primary" onclick={() => app.startRetest(localToday())}>Commencer le re-test</button>
+          <button class="btn btn-primary" onclick={() => app.startRetest(localToday())}>Commencer le test</button>
         {:else}
           <p class="muted">Environ {minutes} min, {keptCount} exercice{keptCount > 1 ? 's' : ''}{#if isCustom(nextId)}, modifiée{/if}</p>
           <!-- An active session always takes over the screen (App.svelte), so there is no "resume" here. -->
@@ -258,7 +258,7 @@
         </button>
       {/each}
       {#if tests.length > 0}
-        <button role="radio" aria-checked={showRetest} class:active={showRetest} onclick={chooseRetest}>Re-test<span class="small muted">6 semaines passées</span></button>
+        <button role="radio" aria-checked={showRetest} class:active={showRetest} onclick={chooseRetest}>Nouveau test<span class="small muted">6 semaines passées</span></button>
       {/if}
     </div>
   {/if}
@@ -313,7 +313,7 @@
       {/each}
       {#if !editing && accessoryCount > 0 && accessoryCount < keptCount}
         <button class="line fold muted" aria-expanded={showAll} onclick={() => (showAll = !showAll)}>
-          <span class="grow">{showAll ? 'Replier les accessoires' : `Et ${accessoryCount} accessoire${accessoryCount > 1 ? 's' : ''}`}</span>
+          <span class="grow">{showAll ? 'Replier les exercices complémentaires' : `Et ${accessoryCount} exercice${accessoryCount > 1 ? 's' : ''} complémentaire${accessoryCount > 1 ? 's' : ''}`}</span>
         </button>
       {/if}
     </div>

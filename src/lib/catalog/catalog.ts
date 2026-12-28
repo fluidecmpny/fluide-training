@@ -59,10 +59,10 @@ export const PROGRESSIONS: Progression[] = [
     steps: [
       { id: 'assisted_squat', name: 'Squat assisté', metric: 'reps', cue: 'Tenir un support, descendre en contrôlant.' },
       { id: 'squat', name: 'Squat', metric: 'reps', cue: 'Talons au sol, genoux dans l’axe des pieds.' },
-      { id: 'lunge', perSide: true, name: 'Fentes alternées', metric: 'reps', cue: 'Reps par jambe. Genou arrière qui frôle le sol.' },
-      { id: 'bulgarian_split_squat', perSide: true, name: 'Squat bulgare', metric: 'reps', cue: 'Reps par jambe. Pied arrière sur une chaise.' },
-      { id: 'assisted_pistol', perSide: true, name: 'Pistol squat assisté', metric: 'reps', cue: 'Reps par jambe. Tenir un support, jambe libre tendue.' },
-      { id: 'pistol_squat', perSide: true, name: 'Pistol squat', metric: 'reps', cue: 'Reps par jambe. Sur une jambe, descente contrôlée.' },
+      { id: 'lunge', perSide: true, name: 'Fentes alternées', metric: 'reps', cue: 'Répétitions par jambe. Genou arrière qui frôle le sol.' },
+      { id: 'bulgarian_split_squat', perSide: true, name: 'Squat bulgare', metric: 'reps', cue: 'Répétitions par jambe. Pied arrière sur une chaise.' },
+      { id: 'assisted_pistol', perSide: true, name: 'Pistol squat assisté', metric: 'reps', cue: 'Répétitions par jambe. Tenir un support, jambe libre tendue.' },
+      { id: 'pistol_squat', perSide: true, name: 'Pistol squat', metric: 'reps', cue: 'Répétitions par jambe. Sur une jambe, descente contrôlée.' },
     ],
   },
   {
@@ -104,13 +104,13 @@ export const PROGRESSIONS: Progression[] = [
   {
     id: 'hinge',
     family: 'legs',
-    name: 'Charnière de hanche',
+    name: 'Fessiers et ischios',
     steps: [
       { id: 'glute_bridge', name: 'Pont fessier', metric: 'reps', cue: 'Sur le dos, pieds à plat, monter le bassin en serrant les fessiers.' },
-      { id: 'single_leg_glute_bridge', name: 'Pont fessier une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une jambe tendue en l’air, bassin de niveau.' },
-      { id: 'single_leg_hip_thrust', name: 'Hip thrust une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Haut du dos sur un canapé, monter jusqu’à l’alignement épaule-genou.' },
+      { id: 'single_leg_glute_bridge', name: 'Pont fessier une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Une jambe tendue en l’air, bassin de niveau.' },
+      { id: 'single_leg_hip_thrust', name: 'Hip thrust une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Haut du dos sur un canapé, monter jusqu’à l’alignement épaule-genou.' },
       { id: 'sliding_leg_curl', name: 'Leg curl glissé', metric: 'reps', cue: 'Talons sur une serviette, sol lisse. Bassin haut, ramener les talons vers les fesses.' },
-      { id: 'single_leg_sliding_leg_curl', name: 'Leg curl glissé une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Bassin haut tout du long.' },
+      { id: 'single_leg_sliding_leg_curl', name: 'Leg curl glissé une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Bassin haut tout du long.' },
       { id: 'nordic_negative', name: 'Nordic négatif', metric: 'reps', cue: 'Pieds calés sous un meuble lourd. Descendre le buste le plus lentement possible, mains prêtes à amortir.' },
     ],
   },
@@ -141,7 +141,7 @@ export const PROGRESSIONS: Progression[] = [
     family: 'core',
     name: 'Gainage dynamique',
     steps: [
-      { id: 'dead_bug', name: 'Dead bug', metric: 'reps', perSide: true, cue: 'Reps par côté. Bas du dos plaqué, bras et jambe opposés s’allongent lentement.' },
+      { id: 'dead_bug', name: 'Dead bug', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Bas du dos plaqué, bras et jambe opposés s’allongent lentement.' },
       { id: 'lying_leg_raise', name: 'Relevés de jambes au sol', metric: 'reps', cue: 'Bas du dos plaqué, jambes tendues qui descendent lentement.' },
       { id: 'hanging_knee_raise', name: 'Relevés de genoux suspendu', metric: 'reps', cue: 'Suspendu à la barre, genoux vers la poitrine sans balancer.', requires: ['pullup_bar'] },
       { id: 'hanging_leg_raise', name: 'Relevés de jambes suspendu', metric: 'reps', cue: 'Jambes tendues jusqu’à l’horizontale, descente contrôlée.', requires: ['pullup_bar'] },
@@ -188,12 +188,12 @@ export const PROGRESSIONS: Progression[] = [
   {
     id: 'kb_hinge',
     family: 'legs',
-    name: 'Charnière kettlebell',
+    name: 'Fessiers et ischios, kettlebell',
     requires: ['kettlebell'],
     steps: [
       { id: 'kb_deadlift', name: 'Soulevé de terre kettlebell', metric: 'reps', cue: 'Kettlebell entre les pieds, hanches vers l’arrière, dos plat.' },
       { id: 'kb_two_hand_swing', name: 'Swing à deux mains', metric: 'reps', cue: 'Les hanches propulsent, les bras ne font que tenir. Jusqu’à hauteur de poitrine.' },
-      { id: 'kb_one_hand_swing', name: 'Swing à une main', metric: 'reps', perSide: true, cue: 'Reps par bras. Épaule basse, buste qui ne tourne pas.' },
+      { id: 'kb_one_hand_swing', name: 'Swing à une main', metric: 'reps', perSide: true, cue: 'Répétitions par bras. Épaule basse, buste qui ne tourne pas.' },
     ],
   },
   {
@@ -204,7 +204,7 @@ export const PROGRESSIONS: Progression[] = [
     steps: [
       { id: 'kb_goblet_squat', name: 'Squat gobelet kettlebell', metric: 'reps', cue: 'Kettlebell tenue par les cornes contre la poitrine, buste droit.' },
       { id: 'kb_pause_goblet_squat', name: 'Squat gobelet pause', metric: 'reps', cue: 'Tenir 3 s en bas, sans s’affaisser, puis remonter.' },
-      { id: 'kb_goblet_lunge', name: 'Fentes arrière gobelet', metric: 'reps', perSide: true, cue: 'Reps par jambe. Kettlebell contre la poitrine, grand pas en arrière.' },
+      { id: 'kb_goblet_lunge', name: 'Fentes arrière gobelet', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Kettlebell contre la poitrine, grand pas en arrière.' },
     ],
   },
   {
@@ -215,7 +215,7 @@ export const PROGRESSIONS: Progression[] = [
     steps: [
       { id: 'ball_plank', name: 'Planche avant-bras sur ballon', metric: 'seconds', cue: 'Avant-bras sur le ballon, corps aligné, le ballon ne bouge pas.' },
       { id: 'ball_rollout', name: 'Rollout sur ballon', metric: 'reps', cue: 'À genoux, rouler le ballon devant soi sans creuser le dos.' },
-      { id: 'ball_stir_the_pot', name: 'Touiller la marmite', metric: 'reps', perSide: true, cue: 'Reps par sens. En planche sur le ballon, petits cercles avec les avant-bras.' },
+      { id: 'ball_stir_the_pot', name: 'Touiller la marmite', metric: 'reps', perSide: true, cue: 'Répétitions par sens. En planche sur le ballon, petits cercles avec les avant-bras.' },
     ],
   },
   {
@@ -226,7 +226,7 @@ export const PROGRESSIONS: Progression[] = [
     steps: [
       { id: 'ball_bridge', name: 'Pont pieds sur ballon', metric: 'reps', cue: 'Sur le dos, talons sur le ballon, monter le bassin et tenir 2 s.' },
       { id: 'ball_leg_curl', name: 'Leg curl sur ballon', metric: 'reps', cue: 'Bassin haut, ramener le ballon vers les fesses avec les talons.' },
-      { id: 'ball_single_leg_curl', name: 'Leg curl sur ballon une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une jambe en l’air, bassin de niveau.' },
+      { id: 'ball_single_leg_curl', name: 'Leg curl sur ballon une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Une jambe en l’air, bassin de niveau.' },
     ],
   },
   {
@@ -249,7 +249,7 @@ export const PROGRESSIONS: Progression[] = [
       { id: 'ring_row_incline', name: 'Rowing anneaux, buste haut', metric: 'reps', cue: 'Pieds proches de l’ancrage, corps incliné, tirer la poitrine aux mains.' },
       { id: 'ring_row_horizontal', name: 'Rowing anneaux, corps horizontal', metric: 'reps', cue: 'Anneaux bas, corps gainé comme une planche.' },
       { id: 'ring_row_elevated', name: 'Rowing anneaux, pieds surélevés', metric: 'reps', cue: 'Pieds sur une chaise, corps horizontal, coudes près du corps.' },
-      { id: 'ring_archer_row', name: 'Rowing archer aux anneaux', metric: 'reps', perSide: true, cue: 'Reps par bras. On tire vers une main, l’autre bras reste tendu.' },
+      { id: 'ring_archer_row', name: 'Rowing archer aux anneaux', metric: 'reps', perSide: true, cue: 'Répétitions par bras. On tire vers une main, l’autre bras reste tendu.' },
     ],
   },
   // Rope skipping in timed intervals: same unit as a hold, no new metric (D-29).
@@ -294,9 +294,9 @@ export const PROGRESSIONS: Progression[] = [
     name: 'Touches d’épaules',
     // No wall handstand rung (D-50): progress would lead there without checking the balance it needs.
     steps: [
-      { id: 'bear_shoulder_tap', name: 'Touches d’épaules à quatre pattes', metric: 'reps', perSide: true, cue: 'Reps par côté. Genoux décollés de quelques centimètres, bassin immobile.' },
-      { id: 'plank_shoulder_tap', name: 'Touches d’épaules en planche', metric: 'reps', perSide: true, cue: 'Reps par côté. Bras tendus, pieds écartés, bassin immobile.' },
-      { id: 'elevated_shoulder_tap', name: 'Touches d’épaules pieds surélevés', metric: 'reps', perSide: true, cue: 'Reps par côté. Pieds sur une chaise stable, corps aligné.' },
+      { id: 'bear_shoulder_tap', name: 'Touches d’épaules à quatre pattes', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Genoux décollés de quelques centimètres, bassin immobile.' },
+      { id: 'plank_shoulder_tap', name: 'Touches d’épaules en planche', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Bras tendus, pieds écartés, bassin immobile.' },
+      { id: 'elevated_shoulder_tap', name: 'Touches d’épaules pieds surélevés', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Pieds sur une chaise stable, corps aligné.' },
     ],
   },
   // --- Added in S18 (D-58): legs without equipment, sideways and at the ankle -------
@@ -306,10 +306,10 @@ export const PROGRESSIONS: Progression[] = [
     family: 'legs',
     name: 'Fentes latérales',
     steps: [
-      { id: 'assisted_half_side_lunge', name: 'Demi-fente latérale avec appui', metric: 'reps', perSide: true, cue: 'Reps par jambe. Tenir un support, descendre à mi-hauteur sur une jambe, l’autre tendue.' },
-      { id: 'side_lunge_full', name: 'Fente latérale', metric: 'reps', perSide: true, cue: 'Reps par jambe. Grand pas de côté, hanches vers l’arrière, l’autre jambe tendue.' },
-      { id: 'assisted_cossack_squat', name: 'Squat cosaque avec appui', metric: 'reps', perSide: true, cue: 'Reps par jambe. Tenir un support, descendre bas sur une jambe, talon au sol.' },
-      { id: 'cossack_squat', name: 'Squat cosaque', metric: 'reps', perSide: true, cue: 'Reps par jambe. Descendre bas sur une jambe, talon au sol, l’autre jambe tendue.' },
+      { id: 'assisted_half_side_lunge', name: 'Demi-fente latérale avec appui', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Tenir un support, descendre à mi-hauteur sur une jambe, l’autre tendue.' },
+      { id: 'side_lunge_full', name: 'Fente latérale', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Grand pas de côté, hanches vers l’arrière, l’autre jambe tendue.' },
+      { id: 'assisted_cossack_squat', name: 'Squat cosaque avec appui', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Tenir un support, descendre bas sur une jambe, talon au sol.' },
+      { id: 'cossack_squat', name: 'Squat cosaque', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Descendre bas sur une jambe, talon au sol, l’autre jambe tendue.' },
     ],
   },
   {
@@ -317,10 +317,10 @@ export const PROGRESSIONS: Progression[] = [
     family: 'legs',
     name: 'Côté de hanche',
     steps: [
-      { id: 'clamshell', name: 'Coquillage', metric: 'reps', perSide: true, cue: 'Reps par côté. Allongé sur le côté, genoux pliés, ouvrir le genou sans rouler le bassin.' },
-      { id: 'side_lying_leg_raise', name: 'Levée de jambe allongé', metric: 'reps', perSide: true, cue: 'Reps par côté. Jambe du dessus tendue, monter le talon, orteils vers l’avant.' },
-      { id: 'knee_side_plank_leg_raise', name: 'Planche latérale sur le genou, jambe levée', metric: 'reps', perSide: true, cue: 'Reps par côté. Appui avant-bras et genou, bassin haut, lever la jambe du dessus.' },
-      { id: 'side_plank_leg_raise', name: 'Planche latérale, jambe levée', metric: 'reps', perSide: true, cue: 'Reps par côté. Appui avant-bras et pied, corps aligné, lever la jambe du dessus.' },
+      { id: 'clamshell', name: 'Coquillage', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Allongé sur le côté, genoux pliés, ouvrir le genou sans rouler le bassin.' },
+      { id: 'side_lying_leg_raise', name: 'Levée de jambe allongé', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Jambe du dessus tendue, monter le talon, orteils vers l’avant.' },
+      { id: 'knee_side_plank_leg_raise', name: 'Planche latérale sur le genou, jambe levée', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Appui avant-bras et genou, bassin haut, lever la jambe du dessus.' },
+      { id: 'side_plank_leg_raise', name: 'Planche latérale, jambe levée', metric: 'reps', perSide: true, cue: 'Répétitions par côté. Appui avant-bras et pied, corps aligné, lever la jambe du dessus.' },
     ],
   },
   {
@@ -330,20 +330,20 @@ export const PROGRESSIONS: Progression[] = [
     steps: [
       { id: 'floor_calf_raise', name: 'Mollets au sol', metric: 'reps', cue: 'Une main au mur, monter sur la pointe des pieds, tenir 1 s, redescendre lentement.' },
       { id: 'step_calf_raise', name: 'Mollets sur une marche', metric: 'reps', cue: 'Avant du pied sur la marche, une main sur la rampe, talons plus bas que la marche.' },
-      { id: 'single_leg_floor_calf_raise', name: 'Mollets au sol, une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une main au mur, monter haut, redescendre lentement.' },
-      { id: 'single_leg_step_calf_raise', name: 'Mollets sur une marche, une jambe', metric: 'reps', perSide: true, cue: 'Reps par jambe. Une main sur la rampe, talon plus bas que la marche.' },
+      { id: 'single_leg_floor_calf_raise', name: 'Mollets au sol, une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Une main au mur, monter haut, redescendre lentement.' },
+      { id: 'single_leg_step_calf_raise', name: 'Mollets sur une marche, une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Une main sur la rampe, talon plus bas que la marche.' },
     ],
   },
 ];
 
 export const LOADED_EXERCISES: LoadedExercise[] = [
   { id: 'overhead_press', family: 'push', name: 'Développé militaire', cue: 'Gainé, pousser les haltères au-dessus de la tête.', requires: ['dumbbells'] },
-  { id: 'dumbbell_row', family: 'pull', name: 'Rowing haltère un bras', cue: 'Reps par bras. Appui sur un banc, coude vers la hanche.', requires: ['dumbbells'], perSide: true },
+  { id: 'dumbbell_row', family: 'pull', name: 'Rowing haltère un bras', cue: 'Répétitions par bras. Appui sur un banc, coude vers la hanche.', requires: ['dumbbells'], perSide: true },
   { id: 'goblet_squat', family: 'legs', name: 'Squat gobelet', cue: 'Haltère contre la poitrine, buste droit.', requires: ['dumbbells'] },
-  { id: 'dumbbell_rdl', family: 'legs', name: 'Soulevé de terre jambes tendues', cue: 'Dos plat, hanches vers l’arrière.', requires: ['dumbbells'] },
+  { id: 'dumbbell_rdl', family: 'legs', name: 'Soulevé de terre roumain', cue: 'Dos plat, hanches vers l’arrière.', requires: ['dumbbells'] },
   // --- Added in S05 (D-19) ---
   { id: 'floor_press', family: 'push', name: 'Développé au sol', cue: 'Sur le dos, coudes à 45°, ils touchent le sol en bas.', requires: ['dumbbells'] },
-  { id: 'reverse_lunge', family: 'legs', name: 'Fentes arrière haltères', cue: 'Reps par jambe. Grand pas en arrière, buste droit.', requires: ['dumbbells'], perSide: true },
+  { id: 'reverse_lunge', family: 'legs', name: 'Fentes arrière haltères', cue: 'Répétitions par jambe. Grand pas en arrière, buste droit.', requires: ['dumbbells'], perSide: true },
   { id: 'biceps_curl', family: 'pull', name: 'Curl haltères', cue: 'Coudes collés au corps, descente lente.', requires: ['dumbbells'] },
   { id: 'lateral_raise', family: 'push', name: 'Élévations latérales', cue: 'Bras presque tendus, monter jusqu’aux épaules, pas plus.', requires: ['dumbbells'] },
   { id: 'triceps_extension', family: 'push', name: 'Extension triceps au-dessus de la tête', cue: 'Un haltère à deux mains, coudes pointés vers le haut.', requires: ['dumbbells'] },

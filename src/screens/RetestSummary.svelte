@@ -11,7 +11,7 @@
   }
   let { record, assessment, retests, onClose }: Props = $props();
 
-  const unit = (r: RetestResult) => (r.metric === 'seconds' ? 's' : 'reps');
+  const unit = (r: RetestResult) => (r.metric === 'seconds' ? 's' : 'rép.');
   /** Last max on the same variant: another variant would compare nothing. */
   function previousMax(r: RetestResult): number | undefined {
     return maxTests(assessment, retests.slice(0, -1), r.progressionId)
@@ -23,7 +23,7 @@
       const name = getStepName(r.progressionId, r.after.stepId);
       // A max reaching the target never costs a rung (D-44).
       return r.max >= r.before.target
-        ? { text: `Variante suivante : ${name}`, up: true }
+        ? { text: `Niveau suivant : ${name}`, up: true }
         : { text: `Retour à ${name} pour consolider`, up: false };
     }
     if (r.after.target === r.before.target) return { text: `Objectif inchangé : ${r.after.target} ${unit(r)} par série`, up: false };
@@ -42,7 +42,7 @@
       <p class:positive={c.up}>{c.text}</p>
     </div>
   {/each}
-  <p class="muted small">Ton programme est à jour. Prochain re-test dans 6 semaines.</p>
+  <p class="muted small">Ton programme est à jour. Prochain test dans 6 semaines.</p>
   <div class="spacer"></div>
   <button class="btn btn-primary" onclick={onClose}>Retour au programme</button>
 </section>

@@ -23,7 +23,7 @@
   const y = (v: number) => PAD.top + plotH - (v / yMax) * plotH;
 
   // Same variant (and same load) = one segment of line.
-  const keyOf = (p: ProgressPoint) => `${p.name}|${p.loadKg ?? ''}`;
+  const keyOf = (p: ProgressPoint) => (p.loadKg !== undefined ? `${p.loadKg} kg` : p.name);
   const segments = $derived.by(() => {
     const out: { from: number; to: number }[] = [];
     points.forEach((p, i) => {
@@ -43,7 +43,7 @@
   let selected = $state<number | null>(null);
   const shown = $derived(points[selected ?? points.length - 1]!);
 
-  const unit = (p: ProgressPoint) => (p.metric === 'seconds' ? 's' : 'reps');
+  const unit = (p: ProgressPoint) => (p.metric === 'seconds' ? 's' : 'rép.');
   const fmt = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 </script>
 
@@ -96,7 +96,7 @@
     {/each}
   </svg>
   {#if segments.length > 1}
-    <figcaption class="muted small">Un trait vertical marque un changement de {points[0]!.loadKg !== undefined ? 'charge' : 'variante'} : les chiffres repartent de plus bas, c'est normal.</figcaption>
+    <figcaption class="muted small">Un trait vertical marque un changement de {points[0]!.loadKg !== undefined ? 'charge' : 'niveau'} : les chiffres repartent de plus bas, c'est normal.</figcaption>
   {/if}
 </figure>
 

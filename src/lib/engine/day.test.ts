@@ -47,6 +47,6 @@ describe('exerciseName', () => {
   it('names a ladder by its current rung, a loaded exercise by itself', () => {
     const p = ok(assessment({ equipment: ['dumbbells'], maxDumbbellKg: 20 }));
     expect(exerciseName(p, 'hinge')).toBe(prescribe(p, 'A').find((rx) => rx.exerciseId === 'hinge')!.name);
-    expect(exerciseName(p, 'dumbbell_rdl')).toBe('Soulevé de terre jambes tendues');
+    expect(exerciseName(p, 'dumbbell_rdl')).toBe('Soulevé de terre roumain');
   });
 });

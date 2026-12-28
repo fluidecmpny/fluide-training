@@ -76,6 +76,12 @@ describe('newRecords', () => {
     expect(newRecords(history, s('2026-12-03', curl(10, [8])))).toEqual([{ exerciseId: 'curl', kind: 'load', loadKg: 10, previous: 8 }]);
   });
 
+  it('keeps the records of a dumbbell exercise renamed since', () => {
+    const renamed = { ...curl(8, [20]), name: 'Curl haltères' };
+    const before = exerciseRecords(history, 'curl').variants.find((v) => v.loadKg === 8)!.best;
+    expect(newRecords(history, s('2026-12-03', renamed))).toEqual([{ exerciseId: 'curl', kind: 'set', best: 20, previous: before }]);
+  });
+
   it('sets nothing on the very first session of an exercise', () => {
     expect(newRecords([], s('2026-12-01', push('Pompes', [10]), curl(8, [12])))).toEqual([]);
   });

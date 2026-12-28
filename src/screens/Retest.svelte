@@ -113,7 +113,7 @@
 <section class="retest">
   {#if notStarted && health === 'ask'}
     <div class="phase stack">
-      <p class="label">Re-test</p>
+      <p class="label">Nouveau test</p>
       <h1 class="name">Avant de commencer</h1>
       <p>Depuis ton dernier bilan, as-tu eu une douleur, une blessure, un malaise ou un changement de santé ?</p>
       <p class="muted">Un test au maximum demande plus qu'une séance normale.</p>
@@ -124,7 +124,7 @@
     <button class="btn btn-ghost" onclick={() => app.discardRetest()}>Pas maintenant</button>
   {:else if notStarted && health === 'stop'}
     <div class="phase stack">
-      <p class="label">Re-test</p>
+      <p class="label">Nouveau test</p>
       <h1 class="name">Pas de test maximal aujourd'hui</h1>
       <p>Demande d'abord l'avis d'un professionnel de santé (médecin, kinésithérapeute). fluide.training n'est pas un dispositif médical.</p>
       <p>Refaire le bilan adapte ton programme à ta situation.</p>
@@ -140,16 +140,16 @@
     {/if}
   {:else}
     <header class="top">
-      <div class="bar" aria-label="Progression du re-test">
+      <div class="bar" aria-label="Progression du test">
         <span style:width={`${(index / Math.max(1, retest.tests.length)) * 100}%`}></span>
       </div>
-      <button class="menu-btn" onclick={() => (menuOpen ? closeMenu() : (menuOpen = true))} aria-expanded={menuOpen} aria-label="Options du re-test">⋯</button>
+      <button class="menu-btn" onclick={() => (menuOpen ? closeMenu() : (menuOpen = true))} aria-expanded={menuOpen} aria-label="Options du test">⋯</button>
     </header>
 
     {#if menuOpen}
       <div class="card stack">
         {#if confirmDiscard}
-          <p>Les résultats de ce re-test seront perdus, et ton programme ne bougera pas.</p>
+          <p>Les résultats de ce test seront perdus, et ton programme ne bougera pas.</p>
           <button class="btn btn-danger" onclick={() => app.discardRetest()}>Oui, tout abandonner</button>
           <button class="btn btn-ghost" onclick={() => (confirmDiscard = false)}>Non, revenir</button>
         {:else}
@@ -157,13 +157,13 @@
             <button class="btn" onclick={() => { closeMenu(); app.stopRetestEarly(); }}>Terminer maintenant (garder ce qui est fait)</button>
           {/if}
           <button class="btn btn-danger" onclick={() => (confirmDiscard = true)}>Abandonner sans enregistrer</button>
-          <button class="btn btn-ghost" onclick={closeMenu}>Continuer le re-test</button>
+          <button class="btn btn-ghost" onclick={closeMenu}>Continuer le test</button>
         {/if}
       </div>
     {/if}
 
     {#if !wakeLockSupported}
-      <p class="notice small">Ton téléphone ne permet pas de garder l'écran allumé automatiquement : désactive le verrouillage auto le temps du re-test.</p>
+      <p class="notice small">Ton téléphone ne permet pas de garder l'écran allumé automatiquement : désactive le verrouillage auto le temps du test.</p>
     {/if}
 
     {#if notStarted && !warmupDone && warmup.length > 0}
@@ -180,7 +180,7 @@
       <button class="btn btn-primary big" onclick={() => (warmupDone = true)}>Je suis chaud·e</button>
     {:else if finished}
       <div class="phase stack">
-        <p class="label">Re-test terminé</p>
+        <p class="label">Test terminé</p>
         <h1 class="name">{doneCount > 0 ? 'Retour au calme' : 'Aucun test fait'}</h1>
         {#if doneCount > 0}
           <ol class="drills">
@@ -213,7 +213,7 @@
         <p>
           <strong>Une seule série, au maximum.</strong> Arrête-toi dès que le mouvement n'est plus propre.{#if test.perSide}{' '}Note ton côté le plus faible.{/if}
         </p>
-        <p class="muted">En séance : {test.target} {test.metric === 'seconds' ? 's' : 'reps'} par série</p>
+        <p class="muted">En séance : {test.target} {test.metric === 'seconds' ? 's' : 'répétitions'} par série</p>
         {#if guide}<button class="pill" onclick={() => (showGuide = true)}>Comment faire</button>{/if}
       </div>
       {#if test.metric === 'seconds'}

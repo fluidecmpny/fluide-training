@@ -24,7 +24,7 @@
 
   const records = $derived(exerciseRecords(history, row.exerciseId));
   const current = $derived(
-    records.variants.find((v) => v.name === row.name && v.metric === row.metric && v.loadKg === row.loadKg),
+    records.variants.find((v) => (row.loadKg !== undefined || v.name === row.name) && v.metric === row.metric && v.loadKg === row.loadKg),
   );
   // Hardest rung on top: one climbs. For reading only: touching a rung opens its sheet, never moves the user.
   const ladder = $derived(ladderRungs(programme, row.exerciseId).reverse());
@@ -45,7 +45,7 @@
   const guide = $derived(exerciseGuide(programme, row.exerciseId));
   let openGuide = $state<ExerciseGuide | null>(null);
 
-  const unit = (metric: 'reps' | 'seconds') => (metric === 'seconds' ? 's' : 'reps');
+  const unit = (metric: 'reps' | 'seconds') => (metric === 'seconds' ? 's' : 'rép.');
   const fmt = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
   let previousOverflow = '';
@@ -66,7 +66,7 @@
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="progress-title">
   <div class="sheet-inner stack">
     <header>
-      <p class="label">{row.ladderName ?? 'Haltères'}{#if row.rung !== undefined}{' · '}variante {row.rung}/{row.rungCount}{/if}</p>
+      <p class="label">{row.ladderName ?? 'Haltères'}{#if row.rung !== undefined}{' · '}niveau {row.rung}/{row.rungCount}{/if}</p>
       <h2 id="progress-title" class="wide">{row.name}</h2>
     </header>
 
@@ -75,7 +75,7 @@
       {#if current}
         <p class="best"><strong class="wide">{current.best}</strong> {unit(current.metric)}<span class="muted small">{' · '}le {fmt(current.date)}</span></p>
       {:else}
-        <p class="muted">Pas encore de série sur {row.loadKg !== undefined ? 'cette charge' : 'cette variante'}.</p>
+        <p class="muted">Pas encore de série sur {row.loadKg !== undefined ? 'cette charge' : 'ce niveau'}.</p>
       {/if}
       {#if records.maxLoadKg !== undefined}
         <p class="muted small">Charge la plus lourde faite : {records.maxLoadKg} kg</p>

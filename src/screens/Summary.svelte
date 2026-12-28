@@ -23,11 +23,11 @@
 
   const EVENT_TEXT: Record<ProgressEvent, string> = {
     target_up: 'Objectif relevé pour la prochaine fois',
-    step_up: 'Variante suivante débloquée !',
+    step_up: 'Niveau suivant débloqué !',
     load_up: 'Charge augmentée la prochaine fois',
     hold: 'Même objectif la prochaine fois',
     deload: 'Objectif allégé pour repartir',
-    step_down: 'Retour à la variante précédente pour consolider',
+    step_down: 'Retour au niveau précédent pour consolider',
     maxed: 'Sommet de l’échelle atteint',
   };
   const positive = (e: ProgressEvent) => e === 'target_up' || e === 'step_up' || e === 'load_up' || e === 'maxed';

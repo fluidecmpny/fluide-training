@@ -55,9 +55,12 @@ export interface ProgressPoint {
   best: number;
 }
 
-/** Same variant, same metric, same load: only these are compared. */
+/**
+ * Same variant, same metric, same load: only these are compared. A dumbbell exercise is told by
+ * its load alone (entries are already of one exercise), so renaming it keeps its records.
+ */
 function keyOf(e: { name: string; metric: Metric; loadKg?: number }): string {
-  return `${e.name}|${e.metric}|${e.loadKg ?? ''}`;
+  return e.loadKg !== undefined ? `${e.metric}|${e.loadKg} kg` : `${e.name}|${e.metric}`;
 }
 
 /** Oldest first; sessions on the same date keep their order. */

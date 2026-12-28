@@ -33,7 +33,7 @@
 {#snippet mark(row: ExerciseOverview)}
   {#if row.rung !== undefined && row.rungCount !== undefined}
     <!-- The ladder as stairs, filled up to the current rung (CHARTE.md). -->
-    <span class="stairs" role="img" aria-label="Variante {row.rung} sur {row.rungCount}">
+    <span class="stairs" role="img" aria-label="Niveau {row.rung} sur {row.rungCount}">
       {#each Array.from({ length: row.rungCount }, (_, i) => i) as i (i)}
         <span class:done={i < row.rung} style:height={`${25 + (75 * i) / Math.max(1, row.rungCount - 1)}%`}></span>
       {/each}
@@ -66,7 +66,7 @@
     {#if others.length > 0}
       <div>
         <h2>En cours</h2>
-        <p class="muted small rule">En haut de la fourchette à chaque série, tu passes à la suite : variante plus dure ou charge plus lourde.</p>
+        <p class="muted small rule">En haut de la fourchette à chaque série, tu passes à la suite : niveau plus dur ou charge plus lourde.</p>
         <div class="list">
           {#each others as row (row.exerciseId)}
             <button class="line" onclick={() => (openRow = row)}>

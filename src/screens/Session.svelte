@@ -210,7 +210,7 @@
 
     <Stepper bind:value step={rx.metric === 'seconds' ? 5 : 1} {unit} size="large" label="Résultat de la série" />
     <p class="muted target">
-      Objectif {rx.target}{#if last}. Dernière fois : {last.values.join(', ')}{#if last.metric !== rx.metric}{' '}{last.metric === 'seconds' ? 's' : 'reps'}{/if}{#if last.loadKg !== undefined && last.loadKg !== rx.loadKg}{' '}à {last.loadKg} kg{/if}{#if last.name !== rx.name}{' '}({last.name}){/if}{/if}
+      Objectif {rx.target}{#if last}. Dernière fois : {last.values.join(', ')}{#if last.metric !== rx.metric}{' '}{last.metric === 'seconds' ? 's' : 'répétitions'}{/if}{#if last.loadKg !== undefined && last.loadKg !== rx.loadKg}{' '}à {last.loadKg} kg{/if}{#if last.name !== rx.name}{' '}({last.name}){/if}{/if}
     </p>
     <button class="btn btn-primary big" onclick={validateSet}>Valider la série</button>
   {/if}

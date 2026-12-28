@@ -119,7 +119,7 @@ async function scenario(page) {
   const pressed = (text) => page.evaluate(`[...document.querySelectorAll('button[aria-pressed=true]')].some((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))`);
   if (!(await pressed('Jambes et fessiers'))) throw new Error('The profile did not preselect its accent');
   await page.shot('bilan-accent');
-  await click('Équilibré');
+  await click('Aucune');
   await click('Suivant');
   await see('Ton rythme');
   await page.shot('bilan-rhythm');
@@ -191,7 +191,7 @@ async function scenario(page) {
   await see('1 séance sur 3');
 
   step('re-test from the settings: health question, skip, reload during the rest, results (D-45)');
-  await hidden('Re-test');
+  await hidden('Nouveau test');
   await click('Réglages');
   await click('Refaire mes tests');
   await click('Oui');
@@ -254,10 +254,10 @@ async function scenario(page) {
   })()`);
   await page.reload();
   await see('Au programme');
-  await click('Changer ou re-test');
-  await click('Re-test');
+  await click('Changer ou tester');
+  await click('Nouveau test');
   await page.shot('home-retest');
-  await click('Commencer le re-test');
+  await click('Commencer le test');
   await see('Avant de commencer');
   await click('Pas maintenant');
   await see('Au programme');

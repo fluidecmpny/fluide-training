@@ -49,7 +49,7 @@ describe('catalog integrity', () => {
     ];
     for (const e of counted) {
       if (e.metric === 'seconds') expect(e.cue, e.id).not.toMatch(/\breps?\b|répétition/i);
-      if (e.perSide) expect(e.cue, e.id).toMatch(e.metric === 'seconds' ? /^Secondes par / : /^Reps par /);
+      if (e.perSide) expect(e.cue, e.id).toMatch(e.metric === 'seconds' ? /^Secondes par / : /^Répétitions par /);
     }
     for (const s of counted.filter((x) => x.metric === 'seconds')) {
       const { setup, steps, mistakes } = HOW_TO[s.id]!;

@@ -128,7 +128,7 @@
         {:else if rhythmSaved}<p class="muted small saved" role="status">Rythme mis à jour.</p>{/if}
 
         <button class="line" aria-expanded={editingAccent} onclick={() => (editingAccent ? (editingAccent = false) : startAccent())}>
-          <span class="grow">Priorité</span><span class="value">{programme.accent ? ACCENT_LABELS[programme.accent] : 'Équilibré'}</span>
+          <span class="grow">Priorité</span><span class="value">{programme.accent ? ACCENT_LABELS[programme.accent] : 'Aucune'}</span>
         </button>
         {#if editingAccent}
           <div class="stack editor">

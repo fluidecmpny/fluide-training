@@ -11,9 +11,9 @@
   let { accent = $bindable(), onchoose }: Props = $props();
 
   const CHOICES: { key: Accent | undefined; label: string; hint: string }[] = [
-    { key: undefined, label: 'Équilibré', hint: 'Tout le corps, sans priorité.' },
+    { key: undefined, label: 'Aucune', hint: 'Tout le corps, sans priorité.' },
     { key: 'upper', label: ACCENT_LABELS.upper, hint: 'Priorité aux poussées et aux tirages.' },
-    { key: 'legs', label: ACCENT_LABELS.legs, hint: 'Priorité aux squats, fentes et charnières de hanche.' },
+    { key: 'legs', label: ACCENT_LABELS.legs, hint: 'Priorité aux squats, aux fentes, aux fessiers et aux ischios.' },
     { key: 'core', label: ACCENT_LABELS.core, hint: 'Priorité aux abdos et au dos gainé.' },
   ];
   function choose(key: Accent | undefined) {

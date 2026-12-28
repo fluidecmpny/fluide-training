@@ -84,7 +84,7 @@
 
   // --- Goal ---------------------------------------------------------------
   const GOAL_HINTS: Record<Goal, string> = {
-    strength: 'Peu de répétitions, des variantes difficiles, des repos longs.',
+    strength: 'Peu de répétitions, des exercices difficiles, des repos longs.',
     hypertrophy: 'Des séries de 8 à 12 répétitions pour construire du muscle.',
     endurance: 'Beaucoup de répétitions, des repos courts.',
     skills: 'Les bases de la callisthénie et des figures : équilibre, muscle-up.',
@@ -276,19 +276,19 @@
       <h1>{isMinor ? 'Ton niveau' : 'Tes tests'}</h1>
       {#if isMinor}
         <p class="muted">
-          Pour chaque mouvement, choisis avec l'adulte qui t'encadre la variante la plus difficile que tu fais proprement, sans chercher ton
+          Pour chaque mouvement, choisis avec l'adulte qui t'encadre le niveau le plus difficile que tu fais proprement, sans chercher ton
           maximum. Tu ne sais pas ? Laisse « Je débute ».
         </p>
       {:else}
       <p class="muted">
-        Pour chaque mouvement, choisis la variante la plus difficile que tu fais proprement, puis fais <strong>une série au maximum</strong>
+        Pour chaque mouvement, choisis le niveau le plus difficile que tu fais proprement, puis fais <strong>une série au maximum</strong>
         et note le résultat. Repose-toi 2 à 3 minutes entre deux tests. Tu ne sais pas ? Laisse « Je débute ».
       </p>
       {/if}
       {#each options as o (o.progressionId)}
         <div class="card stack">
           <strong>{o.name}</strong>
-          <select bind:value={chosenStep[o.progressionId]} aria-label={`Variante — ${o.name}`}>
+          <select bind:value={chosenStep[o.progressionId]} aria-label={`Niveau — ${o.name}`}>
             <option value="">Je débute / je ne sais pas</option>
             {#each o.steps as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
           </select>
@@ -297,7 +297,7 @@
             <Stepper
               bind:value={() => maxValue[o.progressionId] ?? 0, (v) => (maxValue[o.progressionId] = v)}
               step={seconds ? 5 : 1}
-              unit={seconds ? 's' : 'reps'}
+              unit={seconds ? 's' : 'rép.'}
               label={`Maximum — ${o.name}`}
             />
           {/if}
