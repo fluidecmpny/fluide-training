@@ -441,3 +441,9 @@
 - **Retenue** : la fiche liste tous les niveaux, du plus dur au plus facile : passés avec record, courant avec la condition pour monter, à venir, matériel manquant nommé. Toucher un niveau ouvre « Comment faire ». Remplace la section « Variantes précédentes » (D-34).
 - **Écartée nommée** : changer de niveau à la main, qui touche à la progression et rejoint « trop facile / trop dur » (reporté).
 - **Limite** : les échelles verrouillées (muscle-up, front lever) restent hors de Progrès ; à revoir avec le jeu.
+
+## D-63 — Contenu et cohérence sportive avant le jeu
+- **Date** : 2026-12-28 · **Statut** : proposée
+- **Contexte** : fluideadmin demande, « avant d'attaquer les règles du jeu », d'étoffer la bibliothèque, puis un audit sportif, puis une revue du vocabulaire (« accent » est peu employé ; il propose « axe principal »). Décale S20 et S21 de D-59.
+- **Options** : (a) bibliothèque, audit sportif, vocabulaire · (b) audit sportif et vocabulaire, puis bibliothèque guidée par l'audit
+- **Recommandation de Claude** : (b). Une échelle en ligne ne s'allonge qu'en fin (D-19) : un barreau mal placé avant l'audit ne se corrige plus simplement. L'audit dit aussi quels muscles manquent, donc quoi ajouter.
