@@ -44,8 +44,11 @@ export const PROGRESSIONS: Progression[] = [
     id: 'pull_row',
     family: 'pull',
     name: 'Tirage horizontal',
+    // The Superman pulls nothing (SPORT-01, D-66). Without elastics the next rung is a table row,
+    // too hard for a beginner: rings, a dumbbell or a loaded backpack take the place meanwhile.
+    waiting: { from: 'table_row_bent', standIns: ['ring_row', 'dumbbell_row', 'pull_bag'], opensAfter: ['pull_bag', 'dumbbell_row'] },
     steps: [
-      { id: 'superman', name: 'Superman', metric: 'reps', cue: 'Allongé sur le ventre, lever bras et jambes, tenir 2 s.' },
+      { id: 'superman', name: 'Superman', metric: 'reps', cue: 'Allongé sur le ventre, lever bras et jambes, tenir 2 s.', retired: true },
       { id: 'band_row', name: 'Tirage élastique', metric: 'reps', cue: 'Élastique ancré à hauteur de poitrine, serrer les omoplates.', requires: ['bands'] },
       { id: 'table_row_bent', name: 'Rowing sous table, jambes fléchies', metric: 'reps', cue: 'Table solide et stable uniquement. Poitrine vers le bord.' },
       { id: 'table_row', name: 'Rowing sous table, jambes tendues', metric: 'reps', cue: 'Corps gainé comme une planche, tirer la poitrine au bord.' },
@@ -332,6 +335,33 @@ export const PROGRESSIONS: Progression[] = [
       { id: 'step_calf_raise', name: 'Mollets sur une marche', metric: 'reps', cue: 'Avant du pied sur la marche, une main sur la rampe, talons plus bas que la marche.' },
       { id: 'single_leg_floor_calf_raise', name: 'Mollets au sol, une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Une main au mur, monter haut, redescendre lentement.' },
       { id: 'single_leg_step_calf_raise', name: 'Mollets sur une marche, une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Une main sur la rampe, talon plus bas que la marche.' },
+    ],
+  },
+  // --- Added in S21 (D-66) ------------------------------------------------------
+  // Backpack ladders progress by movement: like the kettlebell, the load is not stored, the sheets
+  // say how to fill the bag. Order of the rungs not sourced, to be reviewed by a coach.
+  {
+    id: 'pull_bag',
+    family: 'pull',
+    name: 'Tirage au sac à dos',
+    steps: [
+      { id: 'bag_row_one_arm', name: 'Rowing au sac à dos, un bras', metric: 'reps', perSide: true, cue: 'Répétitions par bras. L’autre main en appui sur une chaise stable, dos plat, coude vers la hanche.' },
+      { id: 'bag_row_two_hands', name: 'Rowing au sac à dos, deux mains', metric: 'reps', cue: 'Buste penché, dos plat, genoux fléchis. Tirer le sac vers le nombril.' },
+      { id: 'bag_row_pause', name: 'Rowing au sac à dos, pause en haut', metric: 'reps', cue: 'Comme à deux mains, tenir 2 s en haut, omoplates serrées.' },
+    ],
+  },
+  // Partly sourced: Tsaklis 2015 (PMC4492645) rates the bridge with the heels on a chair medium for
+  // the hamstrings and the sliding leg curl high. First and third rungs: judgement.
+  {
+    id: 'hamstring_floor',
+    family: 'legs',
+    name: 'Ischios sans matériel',
+    startsAt: { progression: 'hinge', step: 'sliding_leg_curl', at: 'eccentric_sliding_leg_curl' },
+    steps: [
+      { id: 'heels_far_bridge', name: 'Pont talons éloignés', metric: 'reps', cue: 'Sur le dos, talons loin des fesses, orteils levés. Monter le bassin, tenir 2 s.' },
+      { id: 'chair_heel_bridge', name: 'Pont talons sur une chaise', metric: 'reps', cue: 'Talons sur une chaise calée contre un mur. Monter le bassin en tirant les talons vers soi.' },
+      { id: 'single_leg_chair_heel_bridge', name: 'Pont talon sur une chaise, une jambe', metric: 'reps', perSide: true, cue: 'Répétitions par jambe. Un talon sur la chaise calée, l’autre jambe levée, bassin de niveau.' },
+      { id: 'eccentric_sliding_leg_curl', name: 'Leg curl glissé, descente seule', metric: 'reps', cue: 'Talons sur une serviette, sol lisse. Bassin haut, éloigner les talons en 4 s, puis poser le bassin.' },
     ],
   },
 ];

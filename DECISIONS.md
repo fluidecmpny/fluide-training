@@ -463,3 +463,10 @@
 - **Options** : tout en S21 · P1 à P4 d'abord, bibliothèque dans une session et un schéma de plus
 - **Retenue** : tout en S21. Pistes, une vingtaine de mouvements : tirage à la serviette ; ischios sans matériel ; bas du dos (bird dog, Superman, extensions au sol) ; biceps (élastique, anneaux, serviette) ; épaule latérale (élastique, bouteille d'eau) ; haltères (oiseau, curl marteau, hip thrust, squat bulgare, mollets, pull-over). La liste exacte est à valider avant tout code. Si la session déborde : P1 à P3, puis bibliothèque, puis P4.
 - **Écartée nommée** : deux sessions et deux schémas pour le même chantier.
+
+## D-66 — Liste de S21 : 22 mouvements, sac à dos plutôt que serviette dans une porte
+- **Date** : 2026-12-28 · **Statut** : validée fluideadmin (28/12) — « ok parfait, tu peux dérouler », sur la liste, les changements du moteur et le schéma v11
+- **Contexte** : D-65 demandait une liste exacte avant tout code. P1 de SPORT-01 reprenait la serviette dans une porte, écartée par D-49 pour risque de chute, sans le signaler.
+- **Options** : serviette dans une porte · sac à dos lesté
+- **Retenue** : le sac. Six échelles (tirage au sac, ischios sans matériel, bas du dos, biceps au sac, biceps élastique, épaules aux bouteilles d'eau) et six exercices haltères. Le Superman n'est plus un tirage : il garde sa place dans l'échelle (D-19), et un remplaçant tient la case jusqu'au rowing sous table. Niveau de fessiers et ischios demandé au bilan, sans test max. Ordre des niveaux non sourcé, sauf en partie les ischios.
+- **Écartée nommée** : la serviette dans une porte (D-49 tient toujours) ; curl aux anneaux et élévation latérale à l'élastique, déjà couverts.

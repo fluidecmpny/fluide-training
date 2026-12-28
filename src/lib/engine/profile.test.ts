@@ -182,11 +182,13 @@ describe('accent (D-56)', () => {
   });
 
   it('gives more leg work without any equipment, from 45 min (D-58)', () => {
-    for (const sessionMinutes of [45, 60] as const) {
-      const balanced = ok(assessment({ sessionMinutes }));
-      const legs = ok(assessment({ sessionMinutes, accent: 'legs' }));
-      expect(setsIn(legs, 'legs'), `${sessionMinutes} min`).toBeGreaterThanOrEqual(setsIn(balanced, 'legs') + 4);
-    }
+    const TABLE = { progressionId: 'pull_row', stepId: 'table_row', max: 12 };
+    const gain = (sessionMinutes: 45 | 60, tests: Assessment['tests']) =>
+      setsIn(ok(assessment({ sessionMinutes, tests, accent: 'legs' })), 'legs') - setsIn(ok(assessment({ sessionMinutes, tests })), 'legs');
+    for (const minutes of [45, 60] as const) expect(gain(minutes, [TABLE]), `${minutes} min`).toBeGreaterThanOrEqual(4);
+    // A beginner rows one arm at a time (D-66), which leaves less time for the rest at 45 min.
+    expect(gain(45, [])).toBeGreaterThanOrEqual(2);
+    expect(gain(60, [])).toBeGreaterThanOrEqual(4);
   });
 
   it('can be changed and removed later, progress and composed sessions kept', () => {

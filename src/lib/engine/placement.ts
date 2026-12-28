@@ -6,9 +6,11 @@ import {
   getProgression,
   getStep,
   isStepAvailable,
+  isWaiting,
   nextAvailableStep,
   previousAvailableStep,
   stepIndexOf,
+  waitingIndex,
 } from './catalogQueries';
 import {
   rangeFor,
@@ -42,7 +44,7 @@ function ladderState(progressionId: string, stepIndex: number, target: number): 
 /**
  * Rules, in order:
  * 1. max below the range bottom → one rung down (sets in range must be doable).
- *    No rung below → stay, target = the max itself (at least 1).
+ *    No rung below → the ladder waits if it can (D-66), else stay, target = the max itself (at least 1).
  * 2. max ≥ STEP_UP_MAX_MULTIPLIER × range top → one rung up, at the range bottom.
  * 3. otherwise → stay, target = WORKING_SHARE_OF_MAX × max, clamped to the range.
  * Then, in conservative mode, one more rung down, at the range bottom.
@@ -59,7 +61,7 @@ export function placeFromTest(test: TestResult, ctx: PlacementContext): Exercise
   let target: number;
 
   if (test.max < min) {
-    const lower = previousAvailableStep(progression, index, ctx.equipment);
+    const lower = previousAvailableStep(progression, index, ctx.equipment) ?? waitingIndex(progression, index);
     if (lower === null) {
       target = Math.max(1, Math.round(test.max));
     } else {
@@ -79,7 +81,7 @@ export function placeFromTest(test: TestResult, ctx: PlacementContext): Exercise
   }
 
   if (ctx.conservative) {
-    const lower = previousAvailableStep(progression, index, ctx.equipment);
+    const lower = previousAvailableStep(progression, index, ctx.equipment) ?? waitingIndex(progression, index);
     if (lower !== null) index = lower;
     target = Math.min(target, rangeBottom(progression.id, index, ctx.goal));
   }
@@ -96,10 +98,11 @@ export function placeOnRung(test: TestResult, ctx: PlacementContext): ExerciseSt
   return placeFromTest({ ...test, max: rangeBottom(test.progressionId, index, ctx.goal) }, ctx);
 }
 
-/** Untested ladder: first doable rung, bottom of the range. */
+/** Untested ladder: first doable rung, bottom of the range; a ladder too hard to start with waits (D-66). */
 export function defaultLadderState(progressionId: string, goal: Goal, equipment: readonly Equipment[]): ExerciseState {
   const progression = getProgression(progressionId);
-  const index = firstAvailableStep(progression, equipment);
+  const first = firstAvailableStep(progression, equipment);
+  const index = waitingIndex(progression, first) ?? first;
   return ladderState(progressionId, index, rangeBottom(progressionId, index, goal));
 }
 
@@ -111,9 +114,11 @@ export function defaultLadderState(progressionId: string, goal: Goal, equipment:
  */
 export function fitLadderToEquipment(state: ExerciseState, goal: Goal, equipment: readonly Equipment[]): ExerciseState {
   const progression = getProgression(state.exerciseId);
+  if (isWaiting(state)) return state;
   if (isStepAvailable(getStep(progression, state.stepIndex), equipment)) return state;
+  const above = nextAvailableStep(progression, state.stepIndex, equipment);
   const index =
-    previousAvailableStep(progression, state.stepIndex, equipment) ?? nextAvailableStep(progression, state.stepIndex, equipment);
+    previousAvailableStep(progression, state.stepIndex, equipment) ?? (above === null ? null : (waitingIndex(progression, above) ?? above));
   if (index === null) return state;
   return ladderState(progression.id, index, rangeBottom(progression.id, index, goal));
 }

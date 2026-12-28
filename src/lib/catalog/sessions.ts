@@ -25,8 +25,15 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'main', choices: ['push'] },
       { block: 'main', choices: ['legs'] },
       // Kettlebell hinge first when owned (D-31): it takes this slot instead of adding a second hinge.
-      { block: 'accessory', choices: ['kb_hinge', 'hinge', 'dumbbell_rdl'] },
-      { block: 'accessory', choices: ['core'] },
+      // Without dumbbells the hinge of B is the glute ladder: A trains the hamstrings (D-66).
+      {
+        block: 'accessory',
+        choices: ['kb_hinge', 'hinge', 'dumbbell_rdl'],
+        without: { equipment: 'dumbbells', choices: ['kb_hinge', 'ball_hamstring', 'hamstring_floor'] },
+      },
+      // Served before the hinge when time is short: B has a hinge among its main exercises, but no
+      // core left at 30 min. A one-arm row takes twice the time and pushed it out of the week.
+      { block: 'accessory', choices: ['core'], servedFirst: true },
       { block: 'accessory', choices: ['pull_row', 'dumbbell_row', 'shoulder_health'] },
       { block: 'accessory', choices: ['floor_press'] },
       // Equipment ladders first (D-29, option b): they take the dynamic core slot, never a third one.
@@ -120,7 +127,7 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'main', choices: ['kb_hinge', 'dumbbell_rdl', 'hinge'] },
       { block: 'main', choices: ['core_side'] },
       { block: 'accessory', choices: ['goblet_squat', 'kb_squat'] },
-      { block: 'accessory', choices: ['ball_hamstring', 'hinge'] },
+      { block: 'accessory', choices: ['ball_hamstring', 'hinge', 'hamstring_floor'] },
       { block: 'accessory', choices: ['wheel_rollout', 'ball_core', 'core_dynamic'] },
       { block: 'accessory', choices: ['reverse_lunge'] },
       { block: 'accessory', choices: ['jump_rope'] },
@@ -160,7 +167,7 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'main', choices: ['legs'] },
       { block: 'main', choices: ['core_side'] },
       { block: 'accessory', choices: ['reverse_lunge', 'kb_squat'] },
-      { block: 'accessory', choices: ['dumbbell_rdl', 'kb_hinge', 'ball_hamstring'] },
+      { block: 'accessory', choices: ['dumbbell_rdl', 'kb_hinge', 'ball_hamstring', 'hamstring_floor'] },
       { block: 'accessory', choices: ['ball_core', 'wheel_rollout', 'core_dynamic'] },
       { block: 'accessory', choices: ['goblet_squat'] },
       { block: 'accessory', choices: ['jump_rope'] },

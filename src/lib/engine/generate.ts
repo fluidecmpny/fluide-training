@@ -9,6 +9,7 @@ import {
   isLadder,
   isLoadedAvailable,
   isProgressionAvailable,
+  isWaiting,
   stepIndexOf,
 } from './catalogQueries';
 import { baseLayout, budgetSeconds, estimateSeconds, layoutSession, MAIN_EXERCISES, type LayoutContext } from './layout';
@@ -18,6 +19,7 @@ import { screen } from './screening';
 import type {
   Accent,
   Assessment,
+  BlueprintSlot,
   Equipment,
   ExerciseState,
   Family,
@@ -91,7 +93,20 @@ function trainsFigures(goals: Pick<Programme, 'goal' | 'secondaryGoal'>): boolea
 
 /** Can this exercise be done with the programme's equipment and progress (available, unlocked, with a state)? */
 export function isPickable(ctx: SelectionContext, id: string): boolean {
-  return id in ctx.states && isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states));
+  const state = ctx.states[id];
+  if (!state || isWaiting(state)) return false;
+  return isAvailable(id, ctx.equipment) && (!isLadder(id) || isUnlocked(id, ctx.states));
+}
+
+/** The exercise itself, or the one that takes its place while its ladder is waiting (D-66). */
+export function standInFor(ctx: SelectionContext, id: string): string {
+  const state = ctx.states[id];
+  if (!state || !isWaiting(state)) return id;
+  return getProgression(id).waiting?.standIns.find((other) => isPickable(ctx, other)) ?? id;
+}
+
+function choicesOf(slot: BlueprintSlot, equipment: readonly Equipment[]): readonly string[] {
+  return slot.without && !equipment.includes(slot.without.equipment) ? slot.without.choices : slot.choices;
 }
 
 /**
@@ -116,7 +131,9 @@ function fillSlots(
     const slot = blueprint.slots[index]!;
     if (slot.block === 'skill' && !trainsFigures(ctx)) continue;
     const chosen = [...filled.values()];
-    const pick = slot.choices.find((id) => !chosen.includes(id) && isPickable(ctx, id));
+    const pick = choicesOf(slot, ctx.equipment)
+      .map((id) => standInFor(ctx, id))
+      .find((id) => !chosen.includes(id) && isPickable(ctx, id));
     if (!pick) continue;
     const next = new Map([...filled, [index, pick] as const].sort(([a], [b]) => a - b));
     const longer = [...next.values()];
@@ -154,8 +171,10 @@ function accentSets(ctx: SelectionContext, ids: readonly string[]): number {
  */
 function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): string[] {
   const { slots } = blueprint;
-  const balanced = fillSlots(ctx, blueprint, slots.map((_, i) => i));
-  const { accent } = ctx;
+  const { accent, ...withoutAccent } = ctx;
+  const served = (index: number): number => (slots[index]!.block !== 'accessory' ? 0 : slots[index]!.servedFirst ? 1 : 2);
+  // Really without the accent: it also moves the extra sets, hence which `onlyIfRoom` slots enter.
+  const balanced = fillSlots(withoutAccent, blueprint, slots.map((_, i) => i).sort((a, b) => served(a) - served(b) || a - b));
   if (accent === undefined) return [...balanced.values()];
 
   const covered = new Set<Family>();
@@ -168,7 +187,7 @@ function selectExercises(ctx: SelectionContext, blueprint: SessionBlueprint): st
     const slot = slots[index]!;
     if (slot.block !== 'accessory') return 0;
     if (reserved.has(index)) return 1;
-    const accented = slot.choices.some((id) => ACCENT_FAMILIES[accent].includes(familyOf(id)));
+    const accented = choicesOf(slot, ctx.equipment).some((id) => ACCENT_FAMILIES[accent].includes(familyOf(id)));
     return (accented ? 2 : 4) + (slot.onlyIfRoom ? 1 : 0);
   };
   const order = slots.map((_, i) => i).sort((a, b) => priority(a) - priority(b) || a - b);
@@ -217,7 +236,8 @@ function buildTemplates(ctx: SelectionContext): SessionTemplate[] {
   return blueprints.map((bp) => {
     const custom = ctx.customSessions?.[bp.id];
     if (custom) {
-      const doable = filterList(custom, (id) => isPickable(ctx, id));
+      const today = custom.exercises.map((id) => standInFor(ctx, id));
+      const doable = filterList({ ...custom, exercises: today }, (id, i) => isPickable(ctx, id) && today.indexOf(id) === i);
       if (doable.exercises.length > 0) return toTemplate(bp, doable);
     }
     return { id: bp.id, name: bp.name, exercises: selectExercises(ctx, bp) };
@@ -242,13 +262,29 @@ export function nextTemplateId(programme: Programme, lastTemplateId: string | un
   return templates[(last + 1) % templates.length]!.id;
 }
 
-function initialState(id: string, assessment: Assessment, conservative: boolean): ExerciseState {
+/** Untested ladder: its usual start, or further up for whoever is already past the bottom (D-66). */
+function untestedState(id: string, goal: Goal, equipment: readonly Equipment[], states: Record<string, ExerciseState>): ExerciseState {
+  const state = defaultLadderState(id, goal, equipment);
+  const progression = getProgression(id);
+  const { startsAt } = progression;
+  const level = startsAt && states[startsAt.progression];
+  if (!startsAt || !level || level.stepIndex < stepIndexOf(getProgression(startsAt.progression), startsAt.step)) return state;
+  const index = stepIndexOf(progression, startsAt.at);
+  return { ...state, stepIndex: index, target: rangeFor(goal, progression.family, getStep(progression, index).metric)[0] };
+}
+
+function initialState(
+  id: string,
+  assessment: Assessment,
+  conservative: boolean,
+  states: Record<string, ExerciseState>,
+): ExerciseState {
   const { goal, equipment, maxDumbbellKg, ageBracket } = assessment;
   if (!isLadder(id)) return defaultLoadedState(id, goal, maxDumbbellKg ?? 0);
   const test = assessment.tests.find((t) => t.progressionId === id);
   // No max under 18 (D-55): the rung chosen, at the bottom of its range.
   if (test) return (ageBracket === 'minor' ? placeOnRung : placeFromTest)(test, { goal, equipment, conservative });
-  return defaultLadderState(id, goal, equipment);
+  return untestedState(id, goal, equipment, states);
 }
 
 /** Every exercise that could appear for this equipment, whether or not it fits the session today. */
@@ -268,7 +304,7 @@ export function generateProgramme(assessment: Assessment): GenerationResult {
   // later (e.g. muscle-up once unlocked) already has a starting point.
   const states: Record<string, ExerciseState> = {};
   for (const id of allCandidates(assessment.equipment)) {
-    states[id] = initialState(id, assessment, conservative);
+    states[id] = initialState(id, assessment, conservative, states);
   }
 
   const templates = buildTemplates({
@@ -310,16 +346,18 @@ export function refreshTemplates(programme: Programme): Programme {
 
 /**
  * Brings a programme made by an earlier version of the engine up to date, without changing
- * the stored shape: states for exercises added to the catalog since (bottom rung, or the
- * default load), templates rebuilt (A/B), week plan alternated. Progress already made is kept.
+ * the stored shape: states for exercises added to the catalog since (their starting rung, or the
+ * default load), levels off the retired rungs (D-66), templates rebuilt (A/B), week plan alternated. Progress already made is kept.
  * Must not run during a session: the session queue is indexed on the templates.
  */
 export function syncProgramme(programme: Programme): Programme {
   const states = { ...programme.states };
   for (const id of allCandidates(programme.equipment)) {
-    if (states[id]) continue;
+    const known = states[id];
+    // A waiting ladder is looked at again: elastics bought since let it start (D-66).
+    if (known && !isWaiting(known)) continue;
     states[id] = isLadder(id)
-      ? defaultLadderState(id, programme.goal, programme.equipment)
+      ? untestedState(id, programme.goal, programme.equipment, states)
       : defaultLoadedState(id, programme.goal, programme.maxDumbbellKg ?? 0);
   }
   const templates = buildTemplates({ ...programme, states });

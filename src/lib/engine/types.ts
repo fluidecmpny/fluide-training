@@ -56,6 +56,8 @@ export interface Step {
   perSide?: boolean;
   /** Equipment needed for this rung. Missing equipment = rung skipped. */
   requires?: Equipment[];
+  /** No longer offered (D-66). It keeps its place because the user's level is stored as an index (D-19). */
+  retired?: boolean;
 }
 
 /** A progression ladder (« échelle de progression »): easiest rung first. */
@@ -67,6 +69,14 @@ export interface Progression {
   requires?: Equipment[];
   /** Ladder only offered once the user reached `step` on `progression`. */
   unlockAt?: { progression: string; step: string };
+  /**
+   * Too hard for a beginner from the rung `from` on (D-66). Until the user gets there, their state
+   * waits on the retired rung, and the first doable of `standIns` takes the ladder's place in the
+   * sessions. A max test, or the top of one of `opensAfter`, starts the ladder.
+   */
+  waiting?: { from: string; standIns: string[]; opensAfter: string[] };
+  /** Whoever reached `step` on `progression` starts this ladder at `at`, not at the bottom (D-66). */
+  startsAt?: { progression: string; step: string; at: string };
   steps: Step[];
 }
 
@@ -128,6 +138,10 @@ export interface BlueprintSlot {
   choices: string[];
   /** Accessory that enters only if no other exercise loses a set to it (D-49). */
   onlyIfRoom?: boolean;
+  /** Accessory served before the others when time is short; the order of execution does not change (D-66). */
+  servedFirst?: boolean;
+  /** Choices used instead when this equipment is not owned (D-66). */
+  without?: { equipment: Equipment; choices: string[] };
 }
 
 /** Recipe for one session template (A, B...), as data (D-18). */
@@ -181,6 +195,8 @@ export interface TestResult {
   stepId: string;
   /** Max clean reps, or max hold in seconds, depending on the rung metric. */
   max: number;
+  /** Added in v11 (D-66): the user only chose a rung, `max` means nothing. */
+  noMax?: true;
 }
 
 // ---------------------------------------------------------------------------

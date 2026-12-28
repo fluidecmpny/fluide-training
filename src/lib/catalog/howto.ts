@@ -1390,6 +1390,87 @@ export const HOW_TO: Record<string, HowTo> = {
     safety: 'Cale la chaise contre un mur pour qu’elle ne recule pas.',
   },
 
+  // --- Added in S21 (D-66) ------------------------------------------------------
+  bag_row_one_arm: {
+    setup: 'Remplis le sac de livres ou de bouteilles d’eau, bien serrés, et ferme-le. Une bouteille d’un litre pèse 1 kg. Une main en appui sur une chaise calée contre un mur, buste penché, dos plat. L’autre main tient la poignée du haut, bras tendu.',
+    steps: [
+      'Tire le sac vers la hanche, coude près du corps.',
+      'Serre l’omoplate en haut, sans tourner le buste.',
+      'Redescends en contrôle jusqu’au bras tendu.',
+      'Fais toutes les répétitions d’un côté, puis change.',
+    ],
+    breathing: 'Souffle en tirant, inspire en redescendant.',
+    mistakes: ['Dos rond.', 'Tourner le buste pour monter le sac.', 'Sac trop léger : ajoute du poids quand tu finis tes séries sans effort.'],
+    safety: 'Vérifie les coutures et la poignée avant de charger. Commence léger, 3 à 5 kg.',
+  },
+  bag_row_two_hands: {
+    setup: 'Remplis le sac de livres ou de bouteilles d’eau, bien serrés, et ferme-le. Une bouteille d’un litre pèse 1 kg. Debout, pieds largeur de bassin, genoux fléchis. Penche le buste en reculant les hanches, dos plat. Tiens le sac à deux mains, bras tendus.',
+    steps: [
+      'Tire le sac vers le nombril, coudes près du corps.',
+      'Serre les omoplates en haut.',
+      'Redescends en contrôle, sans bouger le buste.',
+    ],
+    breathing: 'Souffle en tirant, inspire en redescendant.',
+    mistakes: ['Dos rond.', 'Se redresser à chaque répétition.', 'Tirer avec les épaules vers les oreilles.'],
+    safety: 'Dos qui s’arrondit ou qui tire ? Allège le sac, ou reviens à la version à un bras, main en appui.',
+  },
+  bag_row_pause: {
+    setup: 'Même position que le rowing à deux mains : buste penché, dos plat, genoux fléchis, sac tenu à deux mains.',
+    steps: [
+      'Tire le sac vers le nombril.',
+      'Tiens 2 secondes en haut, omoplates serrées.',
+      'Redescends lentement jusqu’aux bras tendus.',
+    ],
+    breathing: 'Souffle en tirant, respire normalement pendant la pause.',
+    mistakes: ['Raccourcir la pause au fil de la série.', 'Dos rond.'],
+    safety: 'Dos qui s’arrondit ou qui tire ? Allège le sac.',
+  },
+  heels_far_bridge: {
+    setup: 'Allongé sur le dos, talons au sol nettement plus loin que pour un pont fessier, genoux peu pliés, orteils levés.',
+    steps: [
+      'Appuie dans les talons, comme pour les ramener vers toi.',
+      'Monte le bassin jusqu’à l’alignement épaules, hanches, genoux.',
+      'Tiens 2 secondes, puis redescends lentement.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Talons trop près : ce sont surtout les fessiers qui travaillent.', 'Creuser le bas du dos en haut.'],
+    safety: 'Crampe derrière la cuisse ? Arrête, étire doucement, et rapproche un peu les talons.',
+  },
+  chair_heel_bridge: {
+    setup: 'Cale une chaise solide contre un mur. Allongé sur le dos, talons sur l’assise, genoux pliés, bras au sol.',
+    steps: [
+      'Appuie dans les talons et tire-les vers toi.',
+      'Monte le bassin jusqu’à l’alignement épaules, hanches, genoux.',
+      'Redescends lentement, sans te reposer au sol.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Pousser avec la nuque.', 'Creuser le bas du dos en haut.'],
+    safety: 'La chaise doit toucher le mur : elle ne doit ni glisser ni basculer.',
+  },
+  single_leg_chair_heel_bridge: {
+    setup: 'Même position que le pont talons sur une chaise, un seul talon sur l’assise, l’autre jambe levée.',
+    steps: [
+      'Appuie dans le talon posé et monte le bassin.',
+      'Garde le bassin de niveau, sans qu’un côté tombe.',
+      'Redescends lentement.',
+      'Fais toutes les répétitions d’une jambe, puis change.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Bassin qui tourne.', 'Prendre de l’élan avec la jambe libre.'],
+    safety: 'La chaise doit toucher le mur : elle ne doit ni glisser ni basculer.',
+  },
+  eccentric_sliding_leg_curl: {
+    setup: 'Sur un sol lisse, allongé sur le dos, talons sur une serviette, genoux pliés, bassin haut.',
+    steps: [
+      'Éloigne lentement les talons, en 4 secondes, bassin haut.',
+      'Quand les jambes sont presque tendues, pose le bassin.',
+      'Ramène les talons bassin au sol, puis remonte le bassin et recommence.',
+    ],
+    breathing: 'Souffle pendant la descente, inspire en revenant.',
+    mistakes: ['Bassin qui tombe dès le départ.', 'Descente trop rapide.'],
+    safety: 'Crampe derrière la cuisse ? Arrête, étire doucement, et raccourcis la glissade.',
+  },
+
   // Warm-up drills needing equipment (they replace march_jacks)
   rower_warmup: {
     setup: 'Assis sur le rameur, pieds sanglés, résistance basse.',

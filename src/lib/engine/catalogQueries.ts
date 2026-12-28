@@ -2,7 +2,7 @@
 
 import { LOADED_EXERCISES, PROGRESSIONS } from '../catalog/catalog';
 import { HOW_TO } from '../catalog/howto';
-import type { Equipment, ExerciseGuide, HowTo, LadderRung, LoadedExercise, Progression, Programme, Step } from './types';
+import type { Equipment, ExerciseGuide, ExerciseState, HowTo, LadderRung, LoadedExercise, Progression, Programme, Step } from './types';
 
 function hasAll(owned: readonly Equipment[], required: readonly Equipment[] | undefined): boolean {
   return (required ?? []).every((item) => owned.includes(item));
@@ -37,7 +37,19 @@ export function stepIndexOf(progression: Progression, stepId: string): number {
 }
 
 export function isStepAvailable(step: Step, equipment: readonly Equipment[]): boolean {
-  return hasAll(equipment, step.requires);
+  return !step.retired && hasAll(equipment, step.requires);
+}
+
+/** Is this ladder waiting on its retired rung for the user to be ready (D-66)? */
+export function isWaiting(state: ExerciseState): boolean {
+  return state.kind === 'ladder' && getStep(getProgression(state.exerciseId), state.stepIndex).retired === true;
+}
+
+/** The retired rung to wait on when `index` is too hard to start with or to fall back from, else `null` (D-66). */
+export function waitingIndex(progression: Progression, index: number): number | null {
+  if (!progression.waiting || index < stepIndexOf(progression, progression.waiting.from)) return null;
+  const retired = progression.steps.findIndex((s) => s.retired);
+  return retired < 0 ? null : retired;
 }
 
 /** A ladder is offered if its own equipment is owned and at least one rung is doable. */
@@ -105,7 +117,8 @@ export function ladderRungs(programme: Programme, exerciseId: string): LadderRun
   const state = programme.states[exerciseId];
   if (state?.kind !== 'ladder') return [];
   const progression = getProgression(exerciseId);
-  return progression.steps.map((step, index) => ({
+  const rungs = progression.steps.map((step, index) => ({ step, index })).filter(({ step }) => !step.retired);
+  return rungs.map(({ step, index }) => ({
     stepId: step.id,
     name: step.name,
     position: index < state.stepIndex ? 'passed' : index === state.stepIndex ? 'current' : 'ahead',

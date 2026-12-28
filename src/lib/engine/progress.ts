@@ -1,6 +1,7 @@
 // Double progression: what happens to an exercise after a session.
 
-import { getProgression, getStep, getLoadedExercise, nextAvailableStep, previousAvailableStep } from './catalogQueries';
+import { PROGRESSIONS } from '../catalog/catalog';
+import { getProgression, getStep, getLoadedExercise, isWaiting, nextAvailableStep, previousAvailableStep, waitingIndex } from './catalogQueries';
 import { refreshTemplates } from './generate';
 import {
   DELOAD_INCREMENTS,
@@ -61,7 +62,8 @@ function ladderOutcome(programme: Programme, state: ExerciseState, values: reado
   if (state.target > range[0]) {
     return [{ ...state, target: deloadedTarget(state.target, metric, range), misses: 0 }, 'deload'];
   }
-  const previous = previousAvailableStep(progression, state.stepIndex, programme.equipment);
+  const previous =
+    previousAvailableStep(progression, state.stepIndex, programme.equipment) ?? waitingIndex(progression, state.stepIndex);
   if (previous === null) return [{ ...state, misses: 0 }, 'hold'];
   return [{ ...state, stepIndex: previous, target: rangeBottomAt(previous), misses: 0 }, 'step_down'];
 }
@@ -92,6 +94,20 @@ function loadedOutcome(programme: Programme, state: ExerciseState, values: reado
   return [{ ...state, loadKg: lighter, misses: 0 }, 'deload'];
 }
 
+/** Starts the ladders that waited for the top of this exercise (D-66): first doable rung, range bottom. */
+function openWaiting(programme: Programme, exerciseId: string): Programme {
+  const states = { ...programme.states };
+  for (const p of PROGRESSIONS.filter((x) => x.waiting?.opensAfter.includes(exerciseId))) {
+    const state = states[p.id];
+    if (!state || !isWaiting(state)) continue;
+    const index = nextAvailableStep(p, state.stepIndex, programme.equipment);
+    if (index === null) continue;
+    const target = rangeFor(programme.goal, p.family, getStep(p, index).metric)[0];
+    states[p.id] = { ...state, stepIndex: index, target, misses: 0 };
+  }
+  return refreshTemplates({ ...programme, states });
+}
+
 /**
  * Applies one exercise's session result.
  * `values` = reps (or seconds) achieved on each set, in order. Fewer sets than
@@ -112,6 +128,7 @@ export function applyResult(
     state.kind === 'ladder' ? ladderOutcome(programme, state, values, sets) : loadedOutcome(programme, state, values, sets);
 
   const updated: Programme = { ...programme, states: { ...programme.states, [exerciseId]: nextState } };
+  if (event === 'maxed') return { programme: openWaiting(updated, exerciseId), event };
   // A rung change can unlock (or re-lock) a ladder, e.g. muscle-up after strict pull-ups.
   const rungChanged = event === 'step_up' || event === 'step_down';
   return { programme: rungChanged ? refreshTemplates(updated) : updated, event };

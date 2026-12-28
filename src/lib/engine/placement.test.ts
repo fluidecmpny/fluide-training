@@ -92,7 +92,7 @@ describe('placeFromTest', () => {
 
 describe('defaultLadderState', () => {
   it('starts on the first doable rung at the range bottom', () => {
-    const s = defaultLadderState('pull_row', 'strength', []);
+    const s = defaultLadderState('push', 'strength', []);
     expect(s.stepIndex).toBe(0);
     expect(s.target).toBe(4);
   });

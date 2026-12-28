@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'fluide:data';
 export const CORRUPTED_KEY = 'fluide:corrupted';
 /** Where the stored text is copied, untouched, before it is migrated to a newer version (D-25). */
 export const PRE_MIGRATION_KEY = 'fluide:pre-migration';
-export const CURRENT_VERSION = 10;
+export const CURRENT_VERSION = 11;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
 export type ThemePreference = 'dark' | 'light' | 'auto';
@@ -103,6 +103,10 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   // balanced, as before. Exercises may also be side_lunge, hip_side or calves (D-58, D-39).
   // Nothing to transform: an age never asked is not made up, and syncProgramme creates the states.
   9: (data) => ({ ...data, version: 10 }),
+  // v10 → v11 (D-65, D-66): new exercises, unknown to an older app, and an optional `noMax` on a test
+  // of the assessment (rung chosen without a max). Nothing to transform: syncProgramme creates the
+  // states and moves whoever pulled with the Superman to what replaces it.
+  10: (data) => ({ ...data, version: 11 }),
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

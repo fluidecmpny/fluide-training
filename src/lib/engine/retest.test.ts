@@ -119,7 +119,7 @@ describe('retestTests (D-45)', () => {
 
   it('tests one ladder per family, on the current rung', () => {
     const p = make({ tests: [{ progressionId: 'push', stepId: 'pushup', max: 10 }] });
-    expect(idsOf(p)).toEqual(['push', 'pull_row', 'legs', 'core']);
+    expect(idsOf(p)).toEqual(['push', 'pull_bag', 'legs', 'core']);
     expect(retestTests(p)[0]).toMatchObject({ stepId: 'pushup', name: 'Pompes', metric: 'reps', target: p.states.push!.target });
   });
 
@@ -133,7 +133,7 @@ describe('retestTests (D-45)', () => {
   });
 
   it('adds the figures trained, first', () => {
-    expect(idsOf(make({ goal: 'skills', sessionMinutes: 60 }))).toEqual(['handstand', 'l_sit', 'push', 'pull_row', 'legs', 'core']);
+    expect(idsOf(make({ goal: 'skills', sessionMinutes: 60 }))).toEqual(['handstand', 'l_sit', 'push', 'pull_bag', 'legs', 'core']);
   });
 
   it('follows composed sessions: another ladder of the family, or no test with dumbbells only', () => {

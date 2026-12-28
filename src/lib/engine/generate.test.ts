@@ -26,18 +26,19 @@ describe('generateProgramme', () => {
   it('opens A with pull + push + squat and B with pull + push + hip hinge', () => {
     const p = ok(assessment({ equipment: ['pullup_bar'] }));
     expect(p.templates[0]!.exercises.slice(0, 3)).toEqual(['pull_bar', 'push', 'legs']);
-    expect(p.templates[1]!.exercises.slice(0, 3)).toEqual(['pull_row', 'push', 'hinge']);
+    expect(p.templates[1]!.exercises.slice(0, 3)).toEqual(['pull_bag', 'push', 'hinge']);
   });
 
   it('keeps horizontal pulling in the week when a bar is owned', () => {
     const p = ok(assessment({ equipment: ['pullup_bar'] }));
-    expect(allExercises(p)).toContain('pull_row');
+    expect(allExercises(p)).toContain('pull_bag');
     expect(allExercises(p)).toContain('pull_bar');
   });
 
-  it('falls back to table rows when there is no bar', () => {
-    const p = ok(assessment());
+  it('falls back to table rows when there is no bar, to the backpack for a beginner (D-66)', () => {
+    const p = ok(assessment({ tests: [{ progressionId: 'pull_row', stepId: 'table_row', max: 12 }] }));
     expect(p.templates[0]!.exercises[0]).toBe('pull_row');
+    expect(ok(assessment()).templates[0]!.exercises[0]).toBe('pull_bag');
   });
 
   it('prefers the dumbbell hip hinge as a main exercise when dumbbells are owned', () => {
@@ -192,7 +193,7 @@ describe('estimated duration (D-18)', () => {
 
   it('reaches ACSM 2026 hypertrophy volume (≥ 10 sets a week) for pushing, pulling and legs at 3 × 45 min', () => {
     const p = ok(assessment({ goal: 'hypertrophy', sessionMinutes: 45, sessionsPerWeek: 3 }));
-    const family: Record<string, string> = { pull_row: 'pull', pull_bar: 'pull', push: 'push', legs: 'legs', hinge: 'legs' };
+    const family: Record<string, string> = { pull_bag: 'pull', push: 'push', legs: 'legs', hinge: 'legs', hamstring_floor: 'legs' };
     const weekly: Record<string, number> = {};
     for (const id of p.weekPlan) {
       for (const rx of prescribe(p, id)) {
@@ -340,7 +341,7 @@ describe('exercises added where time is left (D-49, D-58)', () => {
     const p = ok(assessment({ sessionMinutes: 60 }));
     // Upper body first, then legs: only what fits in 60 min.
     expect(p.templates[0]!.exercises.slice(-3)).toEqual(['back_floor', 'triceps_bodyweight', 'side_lunge']);
-    expect(p.templates[1]!.exercises.slice(-3)).toEqual(['back_floor', 'shoulder_taps', 'calves']);
+    expect(p.templates[1]!.exercises.slice(-2)).toEqual(['back_floor', 'shoulder_taps']);
     for (const id of ['A', 'B']) {
       expect(estimatedMinutes(p, id)).toBeGreaterThanOrEqual(54); // 46 and 47 min before
       expect(estimatedMinutes(p, id)).toBeLessThanOrEqual(60);

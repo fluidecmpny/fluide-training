@@ -172,7 +172,7 @@ describe('AppState — stopping early keeps the cool-down (S11)', () => {
 });
 
 describe('AppState — composed sessions (D-41)', () => {
-  const LIST = { exercises: ['pull_row', 'push', 'core'], mainCount: 2 };
+  const LIST = { exercises: ['pull_bag', 'push', 'core'], mainCount: 2 };
 
   it('keeps a composed session across a reload, and goes back to the proposed one', () => {
     const store = memoryStore();

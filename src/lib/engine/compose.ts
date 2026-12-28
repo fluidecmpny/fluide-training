@@ -2,7 +2,7 @@
 // exercises, for today or for good. Pure functions over ordered lists; sets, rests, supersets and
 // duration stay the layout's job (layout.ts), the rebuild of kept sessions is in generate.ts.
 
-import { familyOf, filterList, isFigure, isPickable, refreshTemplates } from './generate';
+import { familyOf, filterList, isFigure, isPickable, refreshTemplates, standInFor } from './generate';
 import { MAIN_EXERCISES } from './layout';
 import type { Family, Programme, SessionList } from './types';
 
@@ -89,7 +89,7 @@ export function resetSession(programme: Programme, templateId: string): Programm
 /** Exercises of a kept session left out today: their equipment is missing, or they are locked again. */
 export function hiddenExercises(programme: Programme, templateId: string): string[] {
   const shown = templateOf(programme, templateId).exercises;
-  return (programme.customSessions?.[templateId]?.exercises ?? []).filter((id) => !shown.includes(id));
+  return (programme.customSessions?.[templateId]?.exercises ?? []).filter((id) => !shown.includes(standInFor(programme, id)));
 }
 
 /** Push, pull, legs or core that none of these sessions trains. Counts presence, not balance. */

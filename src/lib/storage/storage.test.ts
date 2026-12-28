@@ -406,6 +406,40 @@ describe('migration v8 → v9 (D-47)', () => {
   });
 });
 
+describe('migration v10 → v11 (D-66)', () => {
+  const NEW = ['pull_bag', 'hamstring_floor'];
+
+  /** A document as v10 wrote it: none of the ladders of D-66, pulling with the Superman. */
+  function v10() {
+    const data = fullData();
+    const programme = data.programme!;
+    const states = Object.fromEntries(Object.entries(programme.states).filter(([id]) => !NEW.includes(id)));
+    return { ...data, version: 10, programme: { ...programme, states } };
+  }
+
+  it('keeps every stored field as it is', () => {
+    expect(migrate(v10())).toEqual({ ...v10(), version: CURRENT_VERSION });
+  });
+
+  it('keeps a test without a max, and a session composed with the new exercises, through export and import', () => {
+    const data = fullData();
+    const tests = [{ progressionId: 'hinge', stepId: 'glute_bridge', max: 0, noMax: true as const }];
+    const full: StoredData = {
+      ...data,
+      assessment: { ...data.assessment!, tests },
+      programme: { ...data.programme!, customSessions: { A: { exercises: NEW, mainCount: 2 } } },
+    };
+    expect(importJson(exportJson(full))).toEqual(full);
+  });
+
+  it('copies a v10 save before migrating it', () => {
+    const text = JSON.stringify(v10());
+    const store = memoryStore({ [STORAGE_KEY]: text });
+    expect(load(store).data.version).toBe(CURRENT_VERSION);
+    expect(store.items[PRE_MIGRATION_KEY]).toBe(text);
+  });
+});
+
 describe('migration v9 → v10 (D-57)', () => {
   const NEW = ['side_lunge', 'hip_side', 'calves'];
 

@@ -1,6 +1,6 @@
 // Periodic re-test: recalibrates the tested ladders against fresh max tests (D-44, D-45).
 
-import { getProgression, getStep, isLadder } from './catalogQueries';
+import { getProgression, getStep, isLadder, isWaiting } from './catalogQueries';
 import { refreshTemplates, testOptions } from './generate';
 import { placeFromTest } from './placement';
 import {
@@ -102,6 +102,8 @@ export function retestMinutes(tests: readonly RetestTest[]): number {
  */
 function recalibrate(state: ExerciseState, test: TestResult, programme: Programme): ExerciseState {
   const placed = placeFromTest(test, { goal: programme.goal, equipment: programme.equipment, conservative: false });
+  // A test never sends a ladder back to waiting (D-66): the missed sessions will, if it is too hard.
+  if (isWaiting(placed)) return { ...state, target: Math.max(1, Math.min(state.target, Math.round(test.max))), misses: 0 };
   if (test.max < state.target) return placed;
   if (placed.stepIndex > state.stepIndex) {
     if (!programme.conservative) return placed;
