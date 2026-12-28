@@ -333,7 +333,7 @@ describe('optional accessories (D-29)', () => {
 });
 
 describe('exercises added where time is left (D-49, D-58)', () => {
-  const NEW = ['back_floor', 'triceps_bodyweight', 'shoulder_taps', 'side_lunge', 'hip_side', 'calves'];
+  const NEW = ['back_floor', 'triceps_bodyweight', 'shoulder_taps', 'side_lunge', 'hip_side', 'calves', 'back_extension', 'bag_curl', 'bottle_raise', 'rear_delt_fly', 'hammer_curl', 'dumbbell_pullover'];
   const GOALS = ['strength', 'hypertrophy', 'endurance', 'skills', 'toning'] as const;
   const KITS: Equipment[][] = [[], ['pullup_bar'], ['pullup_bar', 'dumbbells'], ['kettlebell', 'swiss_ball', 'ab_wheel', 'rings', 'jump_rope']];
 
@@ -368,7 +368,7 @@ describe('exercises added where time is left (D-49, D-58)', () => {
     const p = ok(assessment({ sessionMinutes: 60 }));
     const old = { ...p, states: Object.fromEntries(Object.entries(p.states).filter(([id]) => !NEW.includes(id))) };
     const synced = syncProgramme(old);
-    for (const id of NEW) expect(synced.states[id], id).toMatchObject({ stepIndex: 0, misses: 0 });
+    for (const id of NEW.filter((x) => x in p.states)) expect(synced.states[id], id).toMatchObject({ stepIndex: 0, misses: 0 });
     for (const [id, state] of Object.entries(old.states)) expect(synced.states[id], id).toEqual(state);
   });
 });

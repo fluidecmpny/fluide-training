@@ -407,7 +407,7 @@ describe('migration v8 → v9 (D-47)', () => {
 });
 
 describe('migration v10 → v11 (D-66)', () => {
-  const NEW = ['pull_bag', 'hamstring_floor'];
+  const NEW = ['pull_bag', 'hamstring_floor', 'back_extension', 'bag_curl', 'bottle_raise'];
 
   /** A document as v10 wrote it: none of the ladders of D-66, pulling with the Superman. */
   function v10() {

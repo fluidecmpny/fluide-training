@@ -1470,6 +1470,168 @@ export const HOW_TO: Record<string, HowTo> = {
     mistakes: ['Bassin qui tombe dès le départ.', 'Descente trop rapide.'],
     safety: 'Crampe derrière la cuisse ? Arrête, étire doucement, et raccourcis la glissade.',
   },
+  bird_dog: {
+    setup: 'À quatre pattes, mains sous les épaules, genoux sous les hanches, dos plat.',
+    steps: [
+      'Tends un bras devant toi et la jambe opposée derrière toi, à l’horizontale.',
+      'Tiens 2 secondes, bassin immobile.',
+      'Reviens en contrôle, puis change de côté.',
+    ],
+    breathing: 'Souffle en tendant, inspire en revenant.',
+    mistakes: ['Bassin qui bascule d’un côté.', 'Lever la jambe trop haut, ce qui creuse le dos.'],
+  },
+  prone_back_extension: {
+    setup: 'Allongé sur le ventre, bras le long du corps, paumes vers le sol, front vers le sol.',
+    steps: [
+      'Décolle la poitrine de quelques centimètres en serrant les fessiers.',
+      'Tiens 2 secondes, regard vers le sol.',
+      'Redescends en douceur.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Lever la tête vers le plafond.', 'Monter trop haut ou par à-coups.'],
+    safety: 'Arrête si tu sens un pincement dans le bas du dos.',
+  },
+  superman_hold: {
+    setup: 'Allongé sur le ventre, bras tendus devant toi, jambes tendues, front vers le sol.',
+    steps: [
+      'Décolle en même temps bras, buste et jambes de quelques centimètres.',
+      'Serre les fessiers, tiens 2 secondes.',
+      'Redescends en douceur.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Lever la tête vers le plafond : le regard reste vers le sol.', 'Monter par à-coups, trop haut.'],
+    safety: 'Arrête si tu sens un pincement dans le bas du dos.',
+  },
+  bag_curl_two_hands: {
+    setup: 'Remplis le sac de livres ou de bouteilles d’eau, bien serrés, et ferme-le. Debout, sac tenu à deux mains par les bretelles ou la poignée, bras tendus.',
+    steps: [
+      'Plie les coudes pour monter le sac vers la poitrine.',
+      'Les coudes restent collés au corps et immobiles.',
+      'Redescends lentement jusqu’aux bras tendus.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Balancer le buste.', 'Coudes qui avancent.', 'Sac trop léger : ajoute du poids quand tu finis tes séries sans effort.'],
+    safety: 'Vérifie les coutures et les bretelles avant de charger.',
+  },
+  bag_curl_slow: {
+    setup: 'Même position que le curl au sac à dos.',
+    steps: [
+      'Monte le sac vers la poitrine, coudes collés au corps.',
+      'Redescends en comptant 4 secondes.',
+      'Tends les bras en bas avant de remonter.',
+    ],
+    breathing: 'Souffle en montant, inspire pendant la descente.',
+    mistakes: ['Descente qui accélère en fin de série.', 'Balancer le buste.'],
+    safety: 'Vérifie les coutures et les bretelles avant de charger.',
+  },
+  band_curl_two_arms: {
+    setup: 'Debout, les deux pieds sur l’élastique, une extrémité dans chaque main, bras tendus, paumes vers l’avant.',
+    steps: [
+      'Plie les coudes pour monter les mains vers les épaules.',
+      'Les coudes restent collés au corps.',
+      'Redescends lentement, en retenant l’élastique.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Balancer le buste.', 'Laisser l’élastique ramener les mains d’un coup.'],
+    safety: 'Vérifie que l’élastique n’est pas fendillé et qu’il est bien calé sous les pieds.',
+  },
+  band_curl_one_arm: {
+    setup: 'Debout, un pied sur l’élastique, les deux extrémités dans la même main, bras tendu, paume vers l’avant.',
+    steps: [
+      'Plie le coude pour monter la main vers l’épaule.',
+      'Le coude reste collé au corps.',
+      'Redescends lentement.',
+      'Fais toutes les répétitions d’un bras, puis change.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Pencher le buste pour aider.', 'Coude qui avance.'],
+    safety: 'Vérifie que l’élastique n’est pas fendillé et qu’il est bien calé sous le pied.',
+  },
+  bottle_lateral_raise: {
+    setup: 'Debout, une bouteille d’eau pleine et fermée dans chaque main (1 à 1,5 litre), coudes légèrement fléchis.',
+    steps: [
+      'Monte les bras sur les côtés jusqu’à hauteur d’épaules.',
+      'Garde les épaules basses, loin des oreilles.',
+      'Redescends lentement.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Monter plus haut que les épaules.', 'Prendre de l’élan avec le buste.', 'Hausser les épaules.'],
+  },
+  bottle_lateral_raise_pause: {
+    setup: 'Même position que les élévations latérales, une bouteille pleine dans chaque main.',
+    steps: [
+      'Monte les bras sur les côtés jusqu’à hauteur d’épaules.',
+      'Tiens 2 secondes en haut.',
+      'Redescends en 3 secondes.',
+    ],
+    breathing: 'Souffle en montant, respire normalement pendant la pause.',
+    mistakes: ['Raccourcir la pause au fil de la série.', 'Hausser les épaules.'],
+  },
+  rear_delt_fly: {
+    setup: 'Debout, genoux fléchis, buste penché, dos plat. Un haltère léger dans chaque main, bras vers le sol, coudes légèrement fléchis.',
+    steps: [
+      'Ouvre les bras sur les côtés jusqu’à hauteur d’épaules.',
+      'Serre les omoplates en haut.',
+      'Redescends lentement.',
+    ],
+    breathing: 'Souffle en ouvrant, inspire en redescendant.',
+    mistakes: ['Haltères trop lourds : le mouvement devient un rowing.', 'Dos rond.', 'Se redresser pour prendre de l’élan.'],
+    safety: 'Commence nettement plus léger que pour le rowing.',
+  },
+  hammer_curl: {
+    setup: 'Debout, un haltère dans chaque main, bras tendus, paumes face à face, coudes contre le corps.',
+    steps: [
+      'Plie les coudes pour monter les haltères, paumes toujours face à face.',
+      'Les coudes restent immobiles.',
+      'Redescends lentement jusqu’aux bras tendus.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Balancer le buste.', 'Tourner les poignets.'],
+  },
+  dumbbell_hip_thrust: {
+    setup: 'Haut du dos contre un canapé calé, pieds à plat largeur de bassin. Un haltère posé sur le pli des hanches, sur une serviette, tenu à deux mains.',
+    steps: [
+      'Pousse dans les talons et monte le bassin jusqu’à l’alignement épaules, hanches, genoux.',
+      'Serre les fessiers 1 seconde en haut.',
+      'Redescends en contrôle.',
+    ],
+    breathing: 'Souffle en montant, inspire en redescendant.',
+    mistakes: ['Creuser le bas du dos en haut.', 'Pieds trop loin ou trop près : tibias verticaux en haut.'],
+    safety: 'Le canapé ne doit pas reculer. Tiens l’haltère pendant tout le mouvement.',
+  },
+  dumbbell_split_squat: {
+    setup: 'Une chaise calée contre un mur derrière toi, le dessus du pied arrière posé dessus. Un haltère dans chaque main, bras le long du corps.',
+    steps: [
+      'Descends en pliant le genou avant, buste légèrement penché.',
+      'Arrête quand la cuisse avant est proche de l’horizontale.',
+      'Pousse dans le talon avant pour remonter.',
+      'Fais toutes les répétitions d’une jambe, puis change.',
+    ],
+    breathing: 'Inspire en descendant, souffle en montant.',
+    mistakes: ['Genou avant qui rentre vers l’intérieur.', 'Pousser sur le pied arrière.'],
+    safety: 'Maîtrise d’abord le squat bulgare sans charge. En cas de déséquilibre, lâche les haltères sur les côtés.',
+  },
+  dumbbell_calf_raise: {
+    setup: 'Debout, un haltère dans chaque main, pieds largeur de bassin, près d’un mur.',
+    steps: [
+      'Monte haut sur la pointe des pieds.',
+      'Tiens 1 seconde.',
+      'Redescends lentement, talons au sol.',
+    ],
+    breathing: 'Souffle en montant, inspire en descendant.',
+    mistakes: ['Rebondir en bas.', 'Rouler vers l’extérieur du pied.'],
+  },
+  dumbbell_pullover: {
+    setup: 'Allongé sur le dos au sol, genoux pliés. Un haltère tenu à deux mains au-dessus de la poitrine, bras presque tendus.',
+    steps: [
+      'Descends l’haltère derrière la tête, coudes à peine fléchis.',
+      'Arrête juste avant le sol, sans creuser le dos.',
+      'Ramène l’haltère au-dessus de la poitrine.',
+    ],
+    breathing: 'Inspire en descendant, souffle en remontant.',
+    mistakes: ['Creuser le bas du dos.', 'Plier les coudes : le mouvement passe dans les triceps.'],
+    safety: 'L’haltère passe au-dessus du visage : vérifie que les poids sont bien serrés, tiens-le fermement et commence léger.',
+  },
 
   // Warm-up drills needing equipment (they replace march_jacks)
   rower_warmup: {

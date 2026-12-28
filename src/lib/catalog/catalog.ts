@@ -364,6 +364,44 @@ export const PROGRESSIONS: Progression[] = [
       { id: 'eccentric_sliding_leg_curl', name: 'Leg curl glissé, descente seule', metric: 'reps', cue: 'Talons sur une serviette, sol lisse. Bassin haut, éloigner les talons en 4 s, puis poser le bassin.' },
     ],
   },
+  {
+    id: 'back_extension',
+    family: 'core',
+    name: 'Bas du dos',
+    steps: [
+      { id: 'bird_dog', name: 'Bird dog', metric: 'reps', perSide: true, cue: 'Répétitions par côté. À quatre pattes, tendre un bras et la jambe opposée, tenir 2 s, bassin immobile.' },
+      { id: 'prone_back_extension', name: 'Extension du buste au sol', metric: 'reps', cue: 'Sur le ventre, bras le long du corps, décoller la poitrine de quelques centimètres, tenir 2 s.' },
+      { id: 'superman_hold', name: 'Superman', metric: 'reps', cue: 'Sur le ventre, décoller bras et jambes, tenir 2 s.' },
+    ],
+  },
+  {
+    id: 'bag_curl',
+    family: 'pull',
+    name: 'Biceps au sac à dos',
+    steps: [
+      { id: 'bag_curl_two_hands', name: 'Curl au sac à dos', metric: 'reps', cue: 'Sac tenu à deux mains, coudes collés au corps, descente lente.' },
+      { id: 'bag_curl_slow', name: 'Curl au sac à dos, descente en 4 s', metric: 'reps', cue: 'Monter normalement, redescendre en comptant 4 s.' },
+    ],
+  },
+  {
+    id: 'band_curl',
+    family: 'pull',
+    name: 'Biceps élastique',
+    requires: ['bands'],
+    steps: [
+      { id: 'band_curl_two_arms', name: 'Curl élastique', metric: 'reps', cue: 'Élastique sous les pieds, coudes collés au corps, descente lente.' },
+      { id: 'band_curl_one_arm', name: 'Curl élastique, un bras', metric: 'reps', perSide: true, cue: 'Répétitions par bras. Élastique sous un pied, coude collé au corps.' },
+    ],
+  },
+  {
+    id: 'bottle_raise',
+    family: 'push',
+    name: 'Épaules, côté',
+    steps: [
+      { id: 'bottle_lateral_raise', name: 'Élévations latérales, bouteilles d’eau', metric: 'reps', cue: 'Une bouteille pleine par main, bras presque tendus, monter jusqu’aux épaules, pas plus.' },
+      { id: 'bottle_lateral_raise_pause', name: 'Élévations latérales, bouteilles, pause en haut', metric: 'reps', cue: 'Tenir 2 s à hauteur d’épaules, redescendre lentement.' },
+    ],
+  },
 ];
 
 export const LOADED_EXERCISES: LoadedExercise[] = [
@@ -377,4 +415,11 @@ export const LOADED_EXERCISES: LoadedExercise[] = [
   { id: 'biceps_curl', family: 'pull', name: 'Curl haltères', cue: 'Coudes collés au corps, descente lente.', requires: ['dumbbells'] },
   { id: 'lateral_raise', family: 'push', name: 'Élévations latérales', cue: 'Bras presque tendus, monter jusqu’aux épaules, pas plus.', requires: ['dumbbells'] },
   { id: 'triceps_extension', family: 'push', name: 'Extension triceps au-dessus de la tête', cue: 'Un haltère à deux mains, coudes pointés vers le haut.', requires: ['dumbbells'] },
+  // --- Added in S21 (D-66) ---
+  { id: 'rear_delt_fly', family: 'pull', name: 'Oiseau', cue: 'Buste penché, dos plat, ouvrir les bras sur les côtés. Léger.', requires: ['dumbbells'] },
+  { id: 'hammer_curl', family: 'pull', name: 'Curl marteau', cue: 'Paumes face à face, coudes collés au corps, descente lente.', requires: ['dumbbells'] },
+  { id: 'dumbbell_hip_thrust', family: 'legs', name: 'Hip thrust haltère', cue: 'Haut du dos sur un canapé, haltère sur les hanches, tenu à deux mains.', requires: ['dumbbells'] },
+  { id: 'dumbbell_split_squat', family: 'legs', name: 'Squat bulgare haltères', cue: 'Répétitions par jambe. Pied arrière sur une chaise calée, un haltère par main.', requires: ['dumbbells'], perSide: true },
+  { id: 'dumbbell_calf_raise', family: 'legs', name: 'Mollets haltères', cue: 'Monter sur la pointe des pieds, tenir 1 s, redescendre lentement.', requires: ['dumbbells'] },
+  { id: 'dumbbell_pullover', family: 'pull', name: 'Pull-over haltère', cue: 'Sur le dos, un haltère à deux mains, bras presque tendus, passer derrière la tête.', requires: ['dumbbells'] },
 ];

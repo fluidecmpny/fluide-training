@@ -56,6 +56,10 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       // Legs without equipment (D-58): same rule. The « legs » accent brings them in first.
       { block: 'accessory', choices: ['side_lunge'], onlyIfRoom: true },
       { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
+      // Library of S21 (D-66): last of all, only where time is left over.
+      { block: 'accessory', choices: ['hammer_curl'], without: { equipment: 'dumbbells', choices: ['band_curl', 'bag_curl'] }, onlyIfRoom: true },
+      { block: 'accessory', choices: ['back_extension'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['dumbbell_pullover'], onlyIfRoom: true },
     ],
   },
   {
@@ -85,6 +89,8 @@ export const SESSION_BLUEPRINTS: SessionBlueprint[] = [
       // Legs without equipment (D-58), see session A.
       { block: 'accessory', choices: ['hip_side'], onlyIfRoom: true },
       { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
+      // Library of S21 (D-66): last of all, only where time is left over.
+      { block: 'accessory', choices: ['rear_delt_fly'], without: { equipment: 'dumbbells', choices: ['bottle_raise'] }, onlyIfRoom: true },
     ],
   },
 ];
@@ -116,6 +122,9 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
       { block: 'accessory', choices: ['triceps_bodyweight'], onlyIfRoom: true },
       { block: 'accessory', choices: ['shoulder_taps'], onlyIfRoom: true },
+      // Library of S21 (D-66): last of all, only where time is left over.
+      { block: 'accessory', choices: ['hammer_curl'], without: { equipment: 'dumbbells', choices: ['band_curl', 'bag_curl'] }, onlyIfRoom: true },
+      { block: 'accessory', choices: ['dumbbell_pullover'], onlyIfRoom: true },
     ],
   },
   {
@@ -134,6 +143,9 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       // Legs without equipment (D-58), see session A.
       { block: 'accessory', choices: ['side_lunge'], onlyIfRoom: true },
       { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
+      // Library of S21 (D-66): last of all, only where time is left over.
+      { block: 'accessory', choices: ['dumbbell_hip_thrust'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['back_extension'], onlyIfRoom: true },
     ],
   },
   {
@@ -156,6 +168,8 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       { block: 'accessory', choices: ['back_floor'], onlyIfRoom: true },
       { block: 'accessory', choices: ['shoulder_taps'], onlyIfRoom: true },
       { block: 'accessory', choices: ['triceps_bodyweight'], onlyIfRoom: true },
+      // Library of S21 (D-66): last of all, only where time is left over.
+      { block: 'accessory', choices: ['rear_delt_fly'], without: { equipment: 'dumbbells', choices: ['bottle_raise'] }, onlyIfRoom: true },
     ],
   },
   {
@@ -174,6 +188,9 @@ export const SPLIT_BLUEPRINTS: SessionBlueprint[] = [
       // Legs without equipment (D-58), see session A.
       { block: 'accessory', choices: ['hip_side'], onlyIfRoom: true },
       { block: 'accessory', choices: ['calves'], onlyIfRoom: true },
+      // Library of S21 (D-66): last of all, only where time is left over.
+      { block: 'accessory', choices: ['dumbbell_split_squat'], onlyIfRoom: true },
+      { block: 'accessory', choices: ['dumbbell_calf_raise'], onlyIfRoom: true },
     ],
   },
 ];
