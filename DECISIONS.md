@@ -443,7 +443,8 @@
 - **Limite** : les échelles verrouillées (muscle-up, front lever) restent hors de Progrès ; à revoir avec le jeu.
 
 ## D-63 — Contenu et cohérence sportive avant le jeu
-- **Date** : 2026-12-28 · **Statut** : proposée
+- **Date** : 2026-12-28 · **Statut** : validée fluideadmin (28/12) — « ok pour l'audit sportif et le vocabulaire en S20. et "Priorité" c'est bien, ok. »
 - **Contexte** : fluideadmin demande, « avant d'attaquer les règles du jeu », d'étoffer la bibliothèque, puis un audit sportif, puis une revue du vocabulaire (« accent » est peu employé ; il propose « axe principal »). Décale S20 et S21 de D-59.
 - **Options** : (a) bibliothèque, audit sportif, vocabulaire · (b) audit sportif et vocabulaire, puis bibliothèque guidée par l'audit
-- **Recommandation de Claude** : (b). Une échelle en ligne ne s'allonge qu'en fin (D-19) : un barreau mal placé avant l'audit ne se corrige plus simplement. L'audit dit aussi quels muscles manquent, donc quoi ajouter.
+- **Retenue** : (b). S20 : audit sportif et vocabulaire. La bibliothèque suit, puis les règles du jeu. Dans les textes affichés, « accent » devient « priorité » (à faire en S20).
+- **Pourquoi** : une échelle en ligne ne s'allonge qu'en fin (D-19) : un barreau mal placé avant l'audit ne se corrige plus simplement. L'audit dit aussi quels muscles manquent, donc quoi ajouter.
