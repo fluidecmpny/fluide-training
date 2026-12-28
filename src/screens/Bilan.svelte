@@ -130,7 +130,12 @@
   function buildAssessment(): Assessment {
     const tests: TestResult[] = options
       .filter((o) => chosenStep[o.progressionId])
-      .map((o) => ({ progressionId: o.progressionId, stepId: chosenStep[o.progressionId]!, max: isMinor ? 0 : (maxValue[o.progressionId] ?? 0) }));
+      .map((o) => ({
+        progressionId: o.progressionId,
+        stepId: chosenStep[o.progressionId]!,
+        max: isMinor || o.noMax ? 0 : (maxValue[o.progressionId] ?? 0),
+        ...(o.noMax ? { noMax: true as const } : {}),
+      }));
     return {
       date: localToday(),
       goal: goal!,
@@ -288,11 +293,12 @@
       {#each options as o (o.progressionId)}
         <div class="card stack">
           <strong>{o.name}</strong>
+          {#if o.noMax && !isMinor}<p class="muted small asked">Choisis juste ton niveau, sans test au maximum.</p>{/if}
           <select bind:value={chosenStep[o.progressionId]} aria-label={`Niveau — ${o.name}`}>
             <option value="">Je débute / je ne sais pas</option>
             {#each o.steps as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
           </select>
-          {#if chosenStep[o.progressionId] && !isMinor}
+          {#if chosenStep[o.progressionId] && !isMinor && !o.noMax}
             {@const seconds = metricOf(o.progressionId) === 'seconds'}
             <Stepper
               bind:value={() => maxValue[o.progressionId] ?? 0, (v) => (maxValue[o.progressionId] = v)}
@@ -364,7 +370,8 @@
     flex: 0 0 auto;
     width: auto;
   }
-  .detail {
+  .detail,
+  .asked {
     margin: 0;
   }
 </style>

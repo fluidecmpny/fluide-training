@@ -127,6 +127,12 @@ async function scenario(page) {
   await see('Ton matériel');
   await click('Suivant');
   await see('Tes tests');
+  await see('Choisis juste ton niveau');
+  await page.evaluate(`(() => { const s = [...document.querySelectorAll('select')].at(-1); s.selectedIndex = 2; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await page.evaluate(`[...document.querySelectorAll('select')].at(-1).scrollIntoView({ block: 'center' })`);
+  await page.shot('bilan-hinge');
+  // A rung without a max: no stepper under it (D-66).
+  if (await page.evaluate(`document.querySelectorAll('[aria-label^="Maximum"]').length`)) throw new Error('A max is asked for the hinge ladder');
   await click('Créer mon programme');
 
   step('the three tabs');
@@ -298,7 +304,8 @@ async function scenario(page) {
   await page.reload();
   const stored = await page.evaluate(`localStorage.getItem('fluide:data')`);
   const { version, assessment, programme } = JSON.parse(stored);
-  if (version !== 10 || programme.accent !== 'upper' || assessment.ageBracket !== 'adult') throw new Error('Age or accent not stored as expected');
+  if (version !== 11 || programme.accent !== 'upper' || assessment.ageBracket !== 'adult') throw new Error('Age or accent not stored as expected');
+  if (!assessment.tests.some((t) => t.progressionId === 'hinge' && t.stepId === 'single_leg_glute_bridge' && t.noMax)) throw new Error('Hinge level not stored without a max');
   if (/female|"male"|"profile"/.test(stored)) throw new Error('The answer on sex must not be stored (D-56)');
 }
 

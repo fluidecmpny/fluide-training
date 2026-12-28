@@ -9,6 +9,7 @@ import {
   isLadder,
   isLoadedAvailable,
   isProgressionAvailable,
+  isStepAvailable,
   isWaiting,
   stepIndexOf,
 } from './catalogQueries';
@@ -282,8 +283,8 @@ function initialState(
   const { goal, equipment, maxDumbbellKg, ageBracket } = assessment;
   if (!isLadder(id)) return defaultLoadedState(id, goal, maxDumbbellKg ?? 0);
   const test = assessment.tests.find((t) => t.progressionId === id);
-  // No max under 18 (D-55): the rung chosen, at the bottom of its range.
-  if (test) return (ageBracket === 'minor' ? placeOnRung : placeFromTest)(test, { goal, equipment, conservative });
+  // No max under 18 (D-55), nor for a ladder only asked about (D-66): the rung chosen, at the bottom of its range.
+  if (test) return (ageBracket === 'minor' || test.noMax ? placeOnRung : placeFromTest)(test, { goal, equipment, conservative });
   return untestedState(id, goal, equipment, states);
 }
 
@@ -490,22 +491,29 @@ export interface TestOption {
   name: string;
   /** Rungs the user can pick from (doable with their equipment), easiest first. */
   steps: { id: string; name: string; metric: Prescription['metric'] }[];
+  /** Only the rung is asked, no max test (D-66). */
+  noMax?: true;
 }
 
-/** Ladders to test at the bilan: one per main family, plus figures when they are a goal, main or second (D-25). */
+/** Asked at the bilan without a max test: one more max would be too long, no question sent everyone to the bottom (D-66). */
+const ASKED_LADDERS: readonly string[] = ['hinge'];
+
+/**
+ * Ladders of the bilan: one to test per main family, plus figures when they are a goal, main or
+ * second (D-25), then those only asked about (D-66).
+ */
 export function testOptions(goal: Goal, equipment: readonly Equipment[], secondaryGoal?: SecondaryGoal): TestOption[] {
   const ids = [...mainLadders(equipment)];
   if (trainsFigures({ goal, ...(secondaryGoal ? { secondaryGoal } : {}) })) {
     ids.push(...PROGRESSIONS.filter((p) => p.family === 'skill' && !p.unlockAt && isProgressionAvailable(p, equipment)).map((p) => p.id));
   }
-  return ids.map((id) => {
+  return [...ids, ...ASKED_LADDERS].map((id) => {
     const p = getProgression(id);
     return {
       progressionId: id,
       name: p.name,
-      steps: p.steps
-        .filter((s) => (s.requires ?? []).every((e) => equipment.includes(e)))
-        .map((s) => ({ id: s.id, name: s.name, metric: s.metric })),
+      steps: p.steps.filter((s) => isStepAvailable(s, equipment)).map((s) => ({ id: s.id, name: s.name, metric: s.metric })),
+      ...(ASKED_LADDERS.includes(id) ? { noMax: true as const } : {}),
     };
   });
 }

@@ -261,7 +261,7 @@ describe('syncProgramme', () => {
 describe('testOptions', () => {
   it('offers one ladder per main family, without rungs needing missing equipment', () => {
     const options = testOptions('hypertrophy', ['pullup_bar']);
-    expect(options.map((o) => o.progressionId)).toEqual(['push', 'pull_bar', 'legs', 'core']);
+    expect(options.map((o) => o.progressionId)).toEqual(['push', 'pull_bar', 'legs', 'core', 'hinge']);
     const pull = options.find((o) => o.progressionId === 'pull_bar')!;
     expect(pull.steps.map((s) => s.id)).not.toContain('band_pullup');
   });

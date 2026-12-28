@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { PROGRESSIONS } from '../catalog/catalog';
 import { getProgression, isWaiting, ladderRungs, stepIndexOf } from './catalogQueries';
 import { hiddenExercises, keepSession, missingFamilies, sessionChoices } from './compose';
-import { changeEquipment, generateProgramme, refreshTemplates, syncProgramme } from './generate';
+import { changeEquipment, generateProgramme, refreshTemplates, syncProgramme, testOptions } from './generate';
 import { applyResult } from './progress';
-import { applyRetest } from './retest';
+import { applyRetest, maxTests, retestTests } from './retest';
 import { GOAL_PARAMS, SESSION_MINUTES } from './rules';
 import { exerciseOverview } from './stats';
 import { assessment } from './testFixtures';
@@ -171,5 +171,37 @@ describe('hamstrings (P3)', () => {
         expect(missingFamilies(p.templates.map((t) => t.exercises)), equipment.join()).toEqual([]);
       }
     }
+  });
+});
+
+describe('hinge level asked at the bilan (P4)', () => {
+  const asked = (stepId: string) => ({ progressionId: 'hinge', stepId, max: 0, noMax: true as const });
+
+  it('is asked to everyone, last, and is the only one without a max', () => {
+    const options = testOptions('hypertrophy', []);
+    expect(options.filter((o) => o.noMax).map((o) => o.progressionId)).toEqual(['hinge']);
+    expect(options.at(-1)!.steps).toHaveLength(getProgression('hinge').steps.length);
+  });
+
+  it('never offers the Superman as a level', () => {
+    expect(testOptions('hypertrophy', []).find((o) => o.progressionId === 'pull_row')!.steps.map((s) => s.id)).not.toContain('superman');
+  });
+
+  it('starts on the rung chosen, at the bottom of the range, one lower in conservative mode', () => {
+    const tests = [asked('single_leg_hip_thrust')];
+    expect(ok({ tests }).states.hinge).toMatchObject({ stepIndex: 2, target: 8 });
+    expect(ok({ tests, ageBracket: 'senior' }).states.hinge).toMatchObject({ stepIndex: 1, target: 8 });
+    expect(ok().states.hinge!.stepIndex).toBe(0);
+  });
+
+  it('starts the hamstring ladder further up for whoever does the sliding leg curl', () => {
+    expect(ok({ tests: [asked('sliding_leg_curl')] }).states.hamstring_floor!.stepIndex).toBe(3);
+    expect(ok({ tests: [asked('single_leg_hip_thrust')] }).states.hamstring_floor!.stepIndex).toBe(0);
+  });
+
+  it('is not shown as a past max, and does not take the legs test of the re-test', () => {
+    const a = assessment({ tests: [asked('glute_bridge')] });
+    expect(maxTests(a, [], 'hinge')).toEqual([]);
+    expect(retestTests(ok({ tests: a.tests })).map((t) => t.progressionId)).toEqual(['push', 'pull_bag', 'legs', 'core']);
   });
 });

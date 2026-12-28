@@ -59,7 +59,9 @@ export function retestTests(programme: Programme): RetestTest[] {
   if (programme.ageBracket === 'minor') return [];
   const trained = [...new Set(programme.templates.flatMap((t) => t.exercises))].filter(isLadder);
   const familyOf = (id: string) => getProgression(id).family;
-  const bilan = testOptions(programme.goal, programme.equipment, programme.secondaryGoal).map((o) => o.progressionId);
+  const bilan = testOptions(programme.goal, programme.equipment, programme.secondaryGoal)
+    .filter((o) => !o.noMax)
+    .map((o) => o.progressionId);
   const main = MAIN_FAMILIES.flatMap((family) => {
     const candidates = trained.filter((id) => familyOf(id) === family);
     const id = candidates.find((c) => bilan.includes(c)) ?? candidates[0];
@@ -152,7 +154,7 @@ export interface MaxTest {
 /** Max tests of one ladder, oldest first: the current bilan's (none under 18, D-55), then the re-tests'. */
 export function maxTests(assessment: Assessment | null, retests: readonly RetestRecord[], progressionId: string): MaxTest[] {
   const atBilan = (assessment && assessment.ageBracket !== 'minor' ? assessment.tests : []).flatMap((t): MaxTest[] => {
-    if (t.progressionId !== progressionId) return [];
+    if (t.progressionId !== progressionId || t.noMax) return [];
     const step = getProgression(progressionId).steps.find((s) => s.id === t.stepId);
     return step ? [{ date: assessment!.date, stepId: step.id, name: step.name, metric: step.metric, max: t.max }] : [];
   });
