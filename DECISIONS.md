@@ -456,3 +456,10 @@
 - **Retenue** : P1 (tirage débutant sans table), P2 (élastiques ou anneaux en direct), P3 (ischios sans matériel, échelle à part), P4 (niveau de charnière demandé au bilan), à faire à la prochaine session. Vocabulaire, fait en S20 : « niveau », « nouveau test », « exercices complémentaires », « répétitions », « fessiers et ischios », priorité « Aucune », « soulevé de terre roumain » (P5).
 - **Conséquence** : P1 et P3 créent des échelles, donc un schéma v11. Un exercice haltères se compare désormais par sa charge seule, plus par son nom : le renommer ne coupe pas ses records.
 - **En attente** : P6 à P9, sans réponse à ce jour.
+
+## D-65 — S21 : P1 à P4 et bibliothèque étoffée, dans un seul schéma v11
+- **Date** : 2026-12-28 · **Statut** : validée fluideadmin (28/12) — « ok parfait. on cloture alors », en réponse à la question « S21 réunit P1 à P4 et ces ajouts dans un seul schéma v11 ? »
+- **Contexte** : fluideadmin veut étoffer la bibliothèque ; P1 et P3 créent déjà des échelles, donc un nouveau schéma.
+- **Options** : tout en S21 · P1 à P4 d'abord, bibliothèque dans une session et un schéma de plus
+- **Retenue** : tout en S21. Pistes, une vingtaine de mouvements : tirage à la serviette ; ischios sans matériel ; bas du dos (bird dog, Superman, extensions au sol) ; biceps (élastique, anneaux, serviette) ; épaule latérale (élastique, bouteille d'eau) ; haltères (oiseau, curl marteau, hip thrust, squat bulgare, mollets, pull-over). La liste exacte est à valider avant tout code. Si la session déborde : P1 à P3, puis bibliothèque, puis P4.
+- **Écartée nommée** : deux sessions et deux schémas pour le même chantier.
