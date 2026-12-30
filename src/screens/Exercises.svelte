@@ -1,10 +1,11 @@
 <script lang="ts">
-  // Progrès tab (D-34): the path travelled. The month calendar, then where the user stands on
+  // Progrès tab (D-34): the path travelled. The month calendar, the medals (D-71), then where the user stands on
   // each exercise; a row opens its progress sheet (record, curve, « Comment faire », D-35).
   // The file keeps its name (no renaming without agreement); only the tab label changed.
+  import MedalShelf from '../components/MedalShelf.svelte';
   import MonthCalendar from '../components/MonthCalendar.svelte';
   import ProgressSheet from '../components/ProgressSheet.svelte';
-  import { exerciseOverview, maxTests, programmeExercises, type ExerciseOverview, type ExerciseStatus } from '../lib/engine';
+  import { exerciseOverview, maxTests, medals, programmeExercises, type ExerciseOverview, type ExerciseStatus } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
 
   interface Props {
@@ -47,6 +48,7 @@
   <section class="stack">
     <h1>Progrès</h1>
     <MonthCalendar history={app.trainingDays} />
+    <MedalShelf medals={medals(app.data)} />
 
     {#if ready.length > 0}
       <div class="hero ready">

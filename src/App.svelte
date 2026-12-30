@@ -57,9 +57,9 @@
 {/if}
 
 {#if screenName === 'summary' && app.lastSummary}
-  <Summary record={app.lastSummary} history={app.data.history} onClose={() => app.dismissSummary()} />
+  <Summary record={app.lastSummary} source={app.data} onClose={() => app.dismissSummary()} />
 {:else if screenName === 'retest-summary' && app.lastRetest}
-  <RetestSummary record={app.lastRetest} assessment={app.data.assessment} retests={app.data.retests} onClose={() => app.dismissRetest()} />
+  <RetestSummary record={app.lastRetest} assessment={app.data.assessment} source={app.data} onClose={() => app.dismissRetest()} />
 {:else if screenName === 'session'}
   <Session {app} />
 {:else if screenName === 'retest'}

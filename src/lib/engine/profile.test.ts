@@ -1,6 +1,6 @@
 // Age bracket (D-55) and accent (D-56).
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { getProgression } from './catalogQueries';
 import { keepSession } from './compose';
 import { changeAccent, estimatedMinutes, familyOf, generateProgramme, prescribe } from './generate';
@@ -135,10 +135,15 @@ describe('accent (D-56)', () => {
             }
           }
   }
+  // Generated once for the three checks below: it is the slow part, and a slow test blocks the deploy.
+  let all: { label: string; accent: Accent; balanced: Programme; accented: Programme }[] = [];
+  beforeAll(() => {
+    all = [...combinations()];
+  }, 30_000);
 
   it('never makes a family disappear from a session', () => {
     const lost: string[] = [];
-    for (const { label, balanced, accented } of combinations()) {
+    for (const { label, balanced, accented } of all) {
       balanced.templates.forEach((t, i) => {
         const families = new Set(accented.templates[i]!.exercises.map(familyOf));
         for (const f of new Set(t.exercises.map(familyOf))) if (!families.has(f)) lost.push(`${label} ${t.id}: ${f}`);
@@ -150,7 +155,7 @@ describe('accent (D-56)', () => {
   it('never trains the area less than the balanced programme', () => {
     const less: string[] = [];
     let more = 0;
-    for (const { label, accent, balanced, accented } of combinations()) {
+    for (const { label, accent, balanced, accented } of all) {
       const [before, after] = [setsIn(balanced, accent), setsIn(accented, accent)];
       if (after < before) less.push(`${label}: ${before} -> ${after}`);
       if (after > before) more++;
@@ -161,7 +166,7 @@ describe('accent (D-56)', () => {
 
   it('never makes a session longer than announced when the balanced one fits', () => {
     const long: string[] = [];
-    for (const { label, balanced, accented } of combinations()) {
+    for (const { label, balanced, accented } of all) {
       for (const t of accented.templates) {
         if (estimatedMinutes(balanced, t.id) <= balanced.sessionMinutes && estimatedMinutes(accented, t.id) > accented.sessionMinutes) long.push(`${label} ${t.id}`);
       }

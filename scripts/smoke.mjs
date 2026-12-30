@@ -194,6 +194,8 @@ async function scenario(page) {
   await click('Terminer maintenant');
   await click('Enregistrer la séance');
   await see('Séance enregistrée');
+  await see('Nouvelle médaillePremière séance');
+  await page.shot('summary');
   await click('Retour au programme');
   await see('1 séance sur 3');
 
@@ -235,10 +237,14 @@ async function scenario(page) {
   await click('Terminer maintenant');
   await click('Voir mes résultats');
   await see('Tes résultats');
+  await see('Premier nouveau test');
   await page.shot('retest-results');
   await click('Retour au programme');
   await see('2 séances sur 3');
   await click('Progrès');
+  await click('Médailles');
+  await see('0 sur 4');
+  await page.shot('medals');
   // The figure kept above is tested first: it is the max just entered.
   await click('L-sit');
   await see('Dernier test max');

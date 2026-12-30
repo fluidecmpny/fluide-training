@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The app's signature (D-61): the figure of the icon hanging in front of the sun. It keeps the
-  // place of the future avatar (D-26). Decorative: the text next to it says everything.
+  // The app's signature (D-61): the figure of the icon hanging in front of the sun.
+  // Decorative: the text next to it says everything.
 </script>
 
 <svg viewBox="0 0 512 512" aria-hidden="true">

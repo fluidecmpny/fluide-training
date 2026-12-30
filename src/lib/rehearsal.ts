@@ -11,11 +11,11 @@ import {
   exerciseRecords,
   GOAL_PARAMS,
   goalsLabel,
-  heldWeeksStreak,
   hiddenExercises,
   isRetestDue,
   lastPerformance,
   maxTests,
+  medals,
   newRecords,
   nextTemplateId,
   prescribeExercises,
@@ -98,7 +98,7 @@ export function rehearse(data: StoredData): void {
     checkDate(change.from);
     check(isAmount(change.sessionsPerWeek), 'weekly goal');
   }
-  heldWeeksStreak([...data.history, ...data.retests], data.history.at(-1)?.date ?? '2026-01-01', data.rhythm);
+  medals(data);
   const lastSession = data.history.at(-1);
   if (lastSession) newRecords(data.history.slice(0, -1), lastSession);
 

@@ -47,10 +47,12 @@ export {
   type RecordedSession,
   type VariantRecord,
 } from './records';
+export { medals, newMedals, type Medal, type MedalGroup, type MedalSource } from './medals';
 export { ACCENT_LABELS, AGE_LABELS, EFFORT_CUES, EFFORT_REMINDERS, EQUIPMENT_NAMES, GOAL_PARAMS, goalsFor, goalsLabel, PROFILE_ACCENTS, rangeFor, RETEST_REST_SECONDS, SECONDARY_GOAL_LABELS, secondaryGoalsFor, SESSION_MINUTES, SPLIT_FROM_SESSIONS, UNFILLED_MINUTES, type GoalParams } from './rules';
 export {
   weekSummary,
   monthCalendar,
+  heldWeekDates,
   heldWeeksStreak,
   recordRhythm,
   exerciseOverview,

@@ -133,6 +133,20 @@ export function heldWeeksStreak(history: readonly DatedSession[], today: IsoDate
   return streak;
 }
 
+/**
+ * Every held week since the start, in a row or not (D-71): the day each one reached its target,
+ * oldest first. Same judgement as heldWeeksStreak.
+ */
+export function heldWeekDates(history: readonly DatedSession[], rhythm: readonly RhythmChange[]): IsoDate[] {
+  if (rhythm.length === 0) return [];
+  const byWeek = new Map<IsoDate, IsoDate[]>();
+  for (const date of history.map((s) => s.date).sort()) {
+    const monday = weekStart(date);
+    byWeek.set(monday, [...(byWeek.get(monday) ?? []), date]);
+  }
+  return [...byWeek].flatMap(([monday, dates]) => dates[weekTarget(rhythm, monday) - 1] ?? []);
+}
+
 // ---------------------------------------------------------------------------
 // Exercise status and overview
 // ---------------------------------------------------------------------------

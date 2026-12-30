@@ -8,7 +8,7 @@
     estimatedDayMinutes,
     filterList,
     GOAL_PARAMS,
-    heldWeeksStreak,
+    heldWeekDates,
     hiddenExercises,
     isRetestDue,
     missingFamilies,
@@ -174,7 +174,8 @@
   const isPair = (group: Item[]) => group.filter((it) => it.rx.sets > 0).length > 1;
 
   const week = $derived(weekSummary(app.trainingDays, today, perWeek));
-  const streak = $derived(heldWeeksStreak(app.trainingDays, today, app.data.rhythm));
+  // In total, not in a row (D-71): one missed session must not wipe out months.
+  const held = $derived(heldWeekDates(app.trainingDays, app.data.rhythm).length);
   const backup = $derived(backupStatus(app.data, today));
 
   const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -204,7 +205,7 @@
       {/each}
     </ol>
     <p class="muted small count">
-      <strong>{week.done} séance{week.done > 1 ? 's' : ''} sur {week.target}</strong>{#if streak > 0}, {streak} semaine{streak > 1 ? 's' : ''} tenue{streak > 1 ? 's' : ''} d'affilée{/if}
+      <strong>{week.done} séance{week.done > 1 ? 's' : ''} sur {week.target}</strong>{#if held > 0}, {held} semaine{held > 1 ? 's' : ''} tenue{held > 1 ? 's' : ''} au total{/if}
     </p>
     {#if left <= 0}
       <p class="muted small count">Une séance de plus reste possible si tu te sens frais.</p>

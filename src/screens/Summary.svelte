@@ -1,20 +1,23 @@
 <script lang="ts">
   // After a session: what was done, and what changes in the programme.
+  import NewMedals from '../components/NewMedals.svelte';
   import SunFigure from '../components/SunFigure.svelte';
-  import { newRecords, type ProgressEvent } from '../lib/engine';
+  import { newMedals, newRecords, type ProgressEvent } from '../lib/engine';
   import type { SessionRecord } from '../lib/session/types';
+  import type { StoredData } from '../lib/storage/storage';
 
   interface Props {
     record: SessionRecord;
-    /** The whole history: it already ends with `record` when a set was logged (app.svelte.ts). */
-    history: readonly SessionRecord[];
+    /** What medals and records are read from. The history already ends with `record` when a set was logged (app.svelte.ts). */
+    source: Pick<StoredData, 'history' | 'retests' | 'rhythm'>;
     onClose: () => void;
   }
-  let { record, history, onClose }: Props = $props();
+  let { record, source, onClose }: Props = $props();
 
   // Records beaten today (D-35), against the sessions before this one.
-  const before = $derived(record.exercises.length > 0 ? history.slice(0, -1) : history);
+  const before = $derived(record.exercises.length > 0 ? source.history.slice(0, -1) : source.history);
   const beaten = $derived(newRecords(before, record));
+  const earned = $derived(newMedals({ ...source, history: before }, source));
   const recordText = (exerciseId: string) =>
     beaten
       .filter((r) => r.exerciseId === exerciseId)
@@ -43,6 +46,7 @@
       <h1>Séance enregistrée</h1>
       {#if beaten.length > 0}<p class="muted">{beaten.length} record{beaten.length > 1 ? 's' : ''} battu{beaten.length > 1 ? 's' : ''}</p>{/if}
     </div>
+    <NewMedals medals={earned} />
   {/if}
   <ul>
     {#each record.exercises as e (e.exerciseId)}

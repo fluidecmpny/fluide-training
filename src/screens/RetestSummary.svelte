@@ -1,20 +1,25 @@
 <script lang="ts">
   // After a re-test: each max, compared with the previous one, and what changes in the programme.
-  import { getStepName, maxTests, type Assessment, type RetestRecord, type RetestResult } from '../lib/engine';
+  import NewMedals from '../components/NewMedals.svelte';
+  import { getStepName, maxTests, newMedals, type Assessment, type RetestRecord, type RetestResult } from '../lib/engine';
+  import type { StoredData } from '../lib/storage/storage';
 
   interface Props {
     record: RetestRecord;
     assessment: Assessment | null;
-    /** Every re-test: it already ends with `record`. */
-    retests: readonly RetestRecord[];
+    /** What medals and past tests are read from. The re-tests already end with `record`. */
+    source: Pick<StoredData, 'history' | 'retests' | 'rhythm'>;
     onClose: () => void;
   }
-  let { record, assessment, retests, onClose }: Props = $props();
+  let { record, assessment, source, onClose }: Props = $props();
+
+  const before = $derived(source.retests.slice(0, -1));
+  const earned = $derived(newMedals({ ...source, retests: before }, source));
 
   const unit = (r: RetestResult) => (r.metric === 'seconds' ? 's' : 'rép.');
   /** Last max on the same variant: another variant would compare nothing. */
   function previousMax(r: RetestResult): number | undefined {
-    return maxTests(assessment, retests.slice(0, -1), r.progressionId)
+    return maxTests(assessment, before, r.progressionId)
       .filter((t) => t.stepId === r.stepId)
       .at(-1)?.max;
   }
@@ -33,6 +38,7 @@
 
 <section class="stack summary">
   <h1>Tes résultats</h1>
+  <NewMedals medals={earned} />
   {#each record.results as r (r.progressionId)}
     {@const previous = previousMax(r)}
     {@const c = change(r)}
