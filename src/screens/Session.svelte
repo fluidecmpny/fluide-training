@@ -4,7 +4,7 @@
   import HowToSheet from '../components/HowToSheet.svelte';
   import RestSun from '../components/RestSun.svelte';
   import Stepper from '../components/Stepper.svelte';
-  import { cooldownFor, EFFORT_CUES, exerciseGuide, lastPerformance, warmupFor } from '../lib/engine';
+  import { cooldownFor, EFFORT_CUES, EFFORT_REMINDERS, exerciseGuide, lastPerformance, warmupFor } from '../lib/engine';
   import type { AppState } from '../lib/app.svelte';
   import { currentSlot, isBeforeStart, isFinished, restRemaining, sessionPrescriptions } from '../lib/session/flow';
   import { keepScreenOn, signalRestOver, unlockAudio, type WakeLockHandle } from '../lib/platform';
@@ -211,6 +211,7 @@
     <Stepper bind:value step={rx.metric === 'seconds' ? 5 : 1} {unit} size="large" label="Résultat de la série" />
     <p class="muted target">
       Objectif {rx.target}{#if last}. Dernière fois : {last.values.join(', ')}{#if last.metric !== rx.metric}{' '}{last.metric === 'seconds' ? 's' : 'répétitions'}{/if}{#if last.loadKg !== undefined && last.loadKg !== rx.loadKg}{' '}à {last.loadKg} kg{/if}{#if last.name !== rx.name}{' '}({last.name}){/if}{/if}
+      <span class="reserve">{EFFORT_REMINDERS[rx.metric]}</span>
     </p>
     <button class="btn btn-primary big" onclick={validateSet}>Valider la série</button>
   {/if}
@@ -263,6 +264,10 @@
     margin: 0;
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+  .reserve {
+    display: block;
+    color: var(--text);
   }
   .rest {
     flex: 1;

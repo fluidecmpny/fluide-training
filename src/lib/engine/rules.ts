@@ -175,12 +175,16 @@ export const PROGRESS_LOOKBACK_SESSIONS = 3;
 // Session anatomy and duration model (D-18). Proposed by Claude in S05, not reviewed by a coach.
 
 /**
- * Shown on every set. Reps: ACSM 2026, « a target of 2–3 repetitions in reserve »; failure is not
+ * Said in full in the « Comment faire » sheet, in short on every set (D-70). Reps: ACSM 2026, « a target of 2–3 repetitions in reserve »; failure is not
  * needed. Timed sets have no repetition to keep: same idea in seconds, not sourced.
  */
 export const EFFORT_CUES: Record<Metric, string> = {
   reps: 'Arrête-toi quand il te reste 2 répétitions en réserve.',
   seconds: 'Arrête-toi avant que ta technique se dégrade, avec quelques secondes en réserve.',
+};
+export const EFFORT_REMINDERS: Record<Metric, string> = {
+  reps: 'Garde 2 répétitions en réserve.',
+  seconds: 'Garde quelques secondes en réserve.',
 };
 
 /** Warm-up and cool-down durations, counted in the session time (coaching practice, not sourced). */

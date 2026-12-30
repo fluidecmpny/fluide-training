@@ -179,6 +179,7 @@ async function scenario(page) {
   step('session, with a reload in the middle');
   await click('Commencer');
   await click("C'est parti");
+  await see('Garde quelques secondes en réserve');
   await page.shot('set');
   await click('Comment faire');
   await see('en réserve');

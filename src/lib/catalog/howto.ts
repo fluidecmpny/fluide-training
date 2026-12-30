@@ -22,7 +22,7 @@ export const HOW_TO: Record<string, HowTo> = {
     mistakes: ['Pieds trop près du mur : l’exercice devient trop facile.', 'Fesses en arrière, corps cassé aux hanches.'],
   },
   incline_pushup: {
-    setup: 'Mains sur un support stable (table, banc, plan de travail), un peu plus larges que les épaules. Pieds en arrière, corps aligné.',
+    setup: 'Mains sur un support stable à hauteur de hanche ou plus (table, plan de travail), un peu plus larges que les épaules. Pieds en arrière, corps aligné. Plus le support est bas, plus c’est dur : sur un banc bas, c’est plus dur que sur les genoux.',
     steps: [
       'Gaine le corps : fessiers serrés, nombril rentré.',
       'Descends la poitrine vers le bord du support, coudes à 45°.',

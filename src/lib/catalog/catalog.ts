@@ -15,7 +15,7 @@ export const PROGRESSIONS: Progression[] = [
     name: 'Pompes',
     steps: [
       { id: 'wall_pushup', name: 'Pompes murales', metric: 'reps', cue: 'Corps gainé, mains au mur à hauteur d’épaules.' },
-      { id: 'incline_pushup', name: 'Pompes inclinées', metric: 'reps', cue: 'Mains sur une table ou un banc stable, corps aligné.' },
+      { id: 'incline_pushup', name: 'Pompes inclinées', metric: 'reps', cue: 'Mains sur un support stable, à hauteur de hanche ou plus, corps aligné.' },
       { id: 'knee_pushup', name: 'Pompes sur les genoux', metric: 'reps', cue: 'Genoux au sol, hanches alignées avec le buste.' },
       { id: 'pushup', name: 'Pompes', metric: 'reps', cue: 'Coudes à 45°, poitrine jusqu’à frôler le sol.' },
       { id: 'diamond_pushup', name: 'Pompes diamant', metric: 'reps', cue: 'Mains jointes sous la poitrine, coudes serrés.' },

@@ -27,6 +27,8 @@
       Tu débutes ou tu reprends ? Commence plutôt par 3 séances, et augmente dans quelques semaines dans Réglages.
     {/if}
   </p>
+{:else}
+  <p class="muted small">Quand c'est possible, laisse un jour de repos entre deux séances.</p>
 {/if}
 <p class="muted">Durée d'une séance, en minutes</p>
 <div class="segmented" role="group" aria-label="Durée d'une séance">
