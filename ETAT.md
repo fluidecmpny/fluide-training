@@ -1,5 +1,5 @@
 # ETAT — fluide.training
-> **Dernière mise à jour** : 2026-12-28 (S21) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 8/5
+> **Dernière mise à jour** : 2026-12-30 (S22) · **Sondé par audit** : A03 (2026-12-30) · **Sessions depuis dernier audit** : 0/5
 
 ## Phase en cours
 Construction v1, refonte (D-27) : lots 1 à 3 faits ; le jeu est sorti de la v1 (D-68).
@@ -78,4 +78,4 @@ Construction v1, refonte (D-27) : lots 1 à 3 faits ; le jeu est sorti de la v1 
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Essayer la refonte visuelle (K17). S20 : audit sportif et vocabulaire faits (D-63, D-64). S21 : P1 à P4 et bibliothèque faits (D-65, D-66) ; à essayer sur iPhone (K18). S22 : audit A03 (D-68), puis sa réception et le cadrage des médailles. Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Essayer la refonte visuelle (K17). S20 : audit sportif et vocabulaire faits (D-63, D-64). S21 : P1 à P4 et bibliothèque faits (D-65, D-66) ; à essayer sur iPhone (K18). S22 : audit A03 rendu (D-68). Ensuite sa réception, propositions P1 à P5, dont les médailles (P3). Reporté sans date : trop facile / trop dur.
