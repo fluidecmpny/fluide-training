@@ -32,10 +32,8 @@ compte ni lien entre utilisateurs (D-02).
    fourchette de répétitions est atteint sur toutes les séries. Un re-test périodique recale
    le programme.
 5. **Motiver l'assiduité** : calendrier de régularité, semaines tenues d'affilée, records
-   personnels et courbes de progression. Un avatar progresse avec le pratiquant (campagne
-   solo, D-26) : il ne gagne que ce que le pratiquant gagne réellement — barreaux montés,
-   régularité, re-tests (les boss) — jamais le volume brut. Rigueur d'abord : le jeu reflète
-   la progression, il ne la remplace pas.
+   personnels et courbes de progression. Rigueur d'abord : ce qui motive reflète la
+   progression réelle, jamais le volume brut (D-68).
 
 ## Principes d'ergonomie
 
@@ -59,17 +57,17 @@ compte ni lien entre utilisateurs (D-02).
 
 ## Refonte (D-27)
 
-Quatre lots, dans cet ordre, sur les retours d'un testeur :
+Trois lots, dans cet ordre, sur les retours d'un testeur (le quatrième, le jeu, est sorti de la v1 par D-68) :
 
 1. Fiches « Comment faire » plus complètes pour chaque exercice (D-28)
 2. Matériel modifiable à tout moment et catalogue étendu (D-06, D-23)
 3. Composition des séances : séance proposée, modifiable pour le jour ou pour de bon (D-41) ; écran de séance
-4. Jeu : avatar et campagne solo (D-26), règles écrites avant le code
 
 ## Hors périmètre v1
 
 - Comptes, synchronisation entre appareils, fonctions sociales, classements (rouvrable par
   une D-nn neuve qui remplacerait D-01 / D-02, D-26)
+- Avatar et campagne solo (D-68, qui remplace D-26)
 - Nutrition, comptage de calories
 - Génération par IA
 - Application native publiée sur les stores

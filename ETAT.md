@@ -2,7 +2,7 @@
 > **Dernière mise à jour** : 2026-12-28 (S21) · **Sondé par audit** : A02 (2026-12-23) · **Sessions depuis dernier audit** : 8/5
 
 ## Phase en cours
-Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu.
+Construction v1, refonte (D-27) : lots 1 à 3 faits ; le jeu est sorti de la v1 (D-68).
 - **Marche, essayé sur iPhone** (déclarations de fluideadmin, K1 à K9) : bilan, programme A/B, séance avec échauffement et retour au calme, remplacement et retrait du jour, fiches « Comment faire », matériel modifiable, export et import, thèmes, records et courbes dans Progrès.
 - **Poussé le 24/12, essayé sur iPhone** (K10, déclaration de fluideadmin du 25/12) : composer sa séance pour le jour ou pour de bon (D-41), schéma v6 (D-42).
 - **Éprouvé le 26/12** (K4, déclaration de fluideadmin) : une séance annoncée à 45 min tient en 45 min.
@@ -13,14 +13,14 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 - **Poussé le 27/12, en ligne, vu seulement dans Chrome** : tranche d'âge (D-55), accent et profils (D-56), trois échelles de jambes sans matériel (D-58), schéma v10 (D-57). K16.
 - **Poussé le 27/12, en ligne, vu seulement dans Chrome** : refonte visuelle de tous les écrans (D-61), échelle complète dans la fiche de progrès (D-62), deux séries par exercice avant 18 ans (D-60). K17 : lisibilité à un mètre, soleil du repos, police hors ligne sur l'iPhone.
 - **Poussé le 28/12, en ligne (13d39f7, déclaration de fluideadmin), vu seulement dans Chrome** : vocabulaire de l'écran (D-63, D-64) ; un exercice haltères renommé garde ses records.
-- **Commité le 28/12, pas encore poussé à la clôture de S21, vu seulement dans Chrome** : tirage au sac à dos, ischios sans matériel, bibliothèque, niveau de fessiers et ischios au bilan, schéma v11 (D-66). K18.
+- **Poussé (constaté le 29/12, S22), vu seulement dans Chrome** : tirage au sac à dos, ischios sans matériel, bibliothèque, niveau de fessiers et ischios au bilan, schéma v11 (D-66). K18.
 - **Alertes GitHub `glob` et `minimatch`** (relevé le 28/12, S21) : outils de build seulement, 0 faille en production (`npm audit --omit=dev`). Aucun correctif en amont : `vite-plugin-pwa` 2.0.0 et `workbox-build` 7.4.1 sont déjà les dernières versions. Ne pas lancer `npm audit fix --force`, qui rétrograderait `vite-plugin-pwa` en 1.1.0. À revérifier à chaque ouverture.
 - **En ligne** : https://fluidecmpny.github.io/fluide-training/, mis à jour à chaque push de fluideadmin.
 
 ## Carte des fichiers
 | Fichier | Rôle (une ligne) | Pièce |
 |---|---|---|
-| MANDAT.md | Cap produit : vision, périmètre v1, refonte en quatre lots (D-27), garde-fous | MANDAT.md · « Un avatar progresse avec le pratiquant » |
+| MANDAT.md | Cap produit : vision, périmètre v1, refonte (D-27), jeu sorti de la v1 (D-68), garde-fous | MANDAT.md · « ce qui motive reflète la » |
 | CLAUDE.md | Consignes locales : stack, arborescence, règles, tests | CLAUDE.md · « Le moteur est pur » |
 | DECISIONS.md | Registre des décisions structurantes | DECISIONS.md · « Registre append-only des décisions structurantes » |
 | PASSATIONS/ | Passations datées, une par session | PASSATIONS/S01.md · « PASSATION — S01 → S02 » |
@@ -57,7 +57,7 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | src/lib/platform.ts | Date locale, détection iOS/installée, wake lock, bip de fin de repos, remise du fichier d'export (partage, sinon téléchargement) | platform.ts · « Everything here degrades gracefully » |
 | src/lib/backup.ts | Export et import vus de l'interface : relie l'état, le format stocké et le navigateur (D-22) | backup.ts · « Export / import flow shared by the settings » |
 | src/screens/*.svelte | Écrans : InstallGuide, Bilan, Home (aujourd'hui, D-34), Exercises (onglet « Progrès » : calendrier et liste, D-34), Settings, Session, Summary (records battus, D-35), Retest et RetestSummary (D-45) | InstallGuide.svelte · « Shown BEFORE the bilan (D-08) » |
-| src/components/SunFigure.svelte | La silhouette devant le soleil, place du futur avatar (Accueil, fin de séance) | SunFigure.svelte · « The app's signature (D-61) » |
+| src/components/SunFigure.svelte | La silhouette devant le soleil (Accueil, fin de séance) | SunFigure.svelte · « The app's signature (D-61) » |
 | src/components/RestSun.svelte | Décompte du repos, le soleil se couche (séance, re-test) | RestSun.svelte · « the sun sets as the rest runs out » |
 | src/assets/archivo-latin.woff2 | Police Archivo embarquée ; licence dans public/archivo-OFL.txt | app.css · « Archivo variable, latin subset » |
 | src/components/Stepper.svelte | Saisie −/+ grand format | Stepper.svelte · « usable with sweaty fingers » |
@@ -78,4 +78,4 @@ Construction v1, refonte en quatre lots (D-27) : lots 1 à 3 faits, reste le jeu
 | .github/workflows/deploy.yml | Build + check + tests + publication GitHub Pages à chaque push sur main ; actions épinglées par SHA (D-17) | deploy.yml · « A red check or test blocks the deploy » |
 
 ## Prochaine étape validée
-Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Essayer la refonte visuelle (K17). S20 : audit sportif et vocabulaire faits (D-63, D-64). S21 : P1 à P4 et bibliothèque faits (D-65, D-66) ; à essayer sur iPhone (K18). Ensuite règles du jeu sans code (MANDAT, lot 4), puis audit A03 et code du jeu (D-59). Reporté sans date : trop facile / trop dur.
+Essayer sur iPhone le re-test (K13), les onze nouveaux mouvements (K14) et le rythme (K15) ; essayer aussi l'âge, l'accent et les échelles de jambes (K16). Essayer la refonte visuelle (K17). S20 : audit sportif et vocabulaire faits (D-63, D-64). S21 : P1 à P4 et bibliothèque faits (D-65, D-66) ; à essayer sur iPhone (K18). S22 : audit A03 (D-68), puis sa réception et le cadrage des médailles. Reporté sans date : trop facile / trop dur.

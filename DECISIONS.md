@@ -179,7 +179,7 @@
 - **Écartée nommée** : (b), un schéma plus lourd pour combiner des objectifs du même axe (Force, Prise de muscle, Endurance).
 
 ## D-26 — Le jeu entre dans le cap : campagne solo dont les boss sont les re-tests
-- **Date** : 2026-12-20 · **Statut** : validée fluideadmin (20/12) — « va pour la campagne solo »
+- **Date** : 2026-12-20 · **Statut** : remplacée par D-68 (30/12)
 - **Contexte** : retours d'un ami testeur : un avatar façon mini-RPG qui progresse avec le pratiquant. Le MANDAT (objectif 5) dit « pas la gamification gadget » ; le but du jeu restait ouvert.
 - **Options** : (a) duels en ligne entre avatars · (b) mini-jeu de récolte pendant la séance · (c) campagne solo : caractéristiques indexées sur les familles de mouvement, boss = re-test, équipement gagné par la régularité
 - **Retenue** : (c), locale. Le jeu ne récompense que la progression réelle (barreaux, régularité), jamais le volume brut. Le MANDAT est à réécrire en conséquence. fluideadmin se dit « prêt à challenger l'aspect hors ligne, site statique » plus tard : ce serait une D-nn neuve remplaçant D-01 / D-02, rien n'est tranché ici.
@@ -477,3 +477,10 @@
 - **Options** : gainage servi en premier parmi les complémentaires · rowing à deux mains en premier niveau · laisser ainsi
 - **Retenue** : la première, déjà dans le code (`servedFirst`) ; l'ordre d'exécution ne change pas et la séance B garde sa charnière. Effet de bord : à 30 min, certaines séances A avec haltères échangent leur charnière contre du gainage.
 - **Écartée nommée** : deux mains en premier niveau, plus dur pour le dos d'un débutant.
+
+## D-68 — Le jeu sort de la v1, l'audit A03 passe devant
+- **Date** : 2026-12-30 · **Statut** : validée fluideadmin (30/12) — « ok parfait on part là dessus »
+- **Contexte** : fluideadmin doute (30/12) : « un contenu que beaucoup d'utilisateurs n'auront pas forcément envie de voir ». La demande venait d'un seul testeur ; records, courbes, semaines tenues et re-test sont arrivés depuis.
+- **Options** : campagne solo · jeu désactivable · silhouette qui évolue · sortir le jeu de la v1
+- **Retenue** : sortir le jeu (avatar et campagne). Remplace D-26, le lot 4 de D-27 et la place du jeu dans D-59. La silhouette reste comme identité visuelle (D-61). L'audit A03 vient maintenant. Le garde-fou de D-26 demeure : ne valoriser que la progression réelle et la régularité, jamais le volume brut.
+- **Écartée nommée** : le jeu désactivable, même coût pour moins de monde. Les médailles demandées le même jour ne sont pas tranchées ici : elles auront leur propre D-nn.

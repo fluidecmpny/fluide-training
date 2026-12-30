@@ -5,8 +5,8 @@ qui ne se devine pas en lisant le code. À lire avant de toucher à un écran.
 
 ## L'idée
 Le personnage de l'icône, suspendu devant un soleil couchant. Le soleil est la seule image de
-l'app : grand sur l'Accueil, il se couche pendant le repos. La silhouette tient la place du futur
-avatar (D-26).
+l'app : grand sur l'Accueil, il se couche pendant le repos. La silhouette fait partie de
+l'identité ; elle n'annonce plus d'avatar (D-68).
 
 ## Couleur
 - Fonds brun-noir en sombre, gris chaud en clair. Jamais de gris bleuté.
