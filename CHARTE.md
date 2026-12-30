@@ -29,6 +29,7 @@ l'identité ; elle n'annonce plus d'avatar (D-68).
 - Boutons en pilule, un seul bouton orange par écran.
 - Une liste de réglages ou d'exercices = des lignes (`.rows`, `.line`), pas une pile de cartes ni de boutons.
 - L'escalier (barres qui montent) représente une échelle de progression, et rien d'autre.
+- Médaille (D-71) = un disque de 56 px, orange plein une fois gagnée, simple contour avant. Jamais de dégradé.
 
 ## Écran
 - Une action principale, visible sans défiler sur l'Accueil et en séance.

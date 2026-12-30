@@ -484,3 +484,31 @@
 - **Options** : campagne solo · jeu désactivable · silhouette qui évolue · sortir le jeu de la v1
 - **Retenue** : sortir le jeu (avatar et campagne). Remplace D-26, le lot 4 de D-27 et la place du jeu dans D-59. La silhouette reste comme identité visuelle (D-61). L'audit A03 vient maintenant. Le garde-fou de D-26 demeure : ne valoriser que la progression réelle et la régularité, jamais le volume brut.
 - **Écartée nommée** : le jeu désactivable, même coût pour moins de monde. Les médailles demandées le même jour ne sont pas tranchées ici : elles auront leur propre D-nn.
+
+## D-69 — Import sûr : essayé en mémoire, données remplacées copiées, écran de secours
+- **Date** : 2026-12-30 · **Statut** : validée fluideadmin (30/12) — « ok validé, on déroule dans cet ordre », sur P1 à P5 d'A03
+- **Contexte** : un fichier abîmé à l'intérieur était accepté, écrasait l'historique, puis empêchait l'app de démarrer (A03, n°2).
+- **Options** : essai en mémoire et copie · validation de chaque champ · ne rien faire
+- **Retenue** : la première, avec un écran de secours (relancer, annuler l'import, exporter les données brutes, repartir de zéro). Pas de changement de schéma ; une clé de stockage en plus, `fluide:before-import`.
+- **Écartée nommée** : la validation de chaque champ, longue et à refaire à chaque schéma.
+
+## D-70 — Trois phrases de sécurité
+- **Date** : 2026-12-30 · **Statut** : validée fluideadmin (30/12) — même message que D-69
+- **Contexte** : la réserve de 2 répétitions n'était plus visible pendant la série depuis la refonte (A03, n°4) ; P6 et P9 de SPORT-01 attendaient depuis S20.
+- **Options** : écrire les trois phrases · laisser la réserve dans la fiche
+- **Retenue** : la réserve sous l'objectif à chaque série ; pompes inclinées « à hauteur de hanche ou plus » ; un jour de repos entre deux séances quand c'est possible, jusqu'à 4 séances par semaine.
+- **Écartée nommée** : la fiche seule, que tout le monde n'ouvre pas (même motif que D-50).
+
+## D-71 — Douze médailles d'assiduité et de progression, jamais perdues
+- **Date** : 2026-12-30 · **Statut** : validée fluideadmin (30/12) — même message que D-69
+- **Contexte** : fluideadmin veut « valoriser la régularité » (30/12) ; une séance manquée ramenait 20 semaines tenues à 1 (A03, n°3).
+- **Options** : petite collection calculée sur l'historique · points et rangs · série de semaines améliorée, sans médaille
+- **Retenue** : la première. Première séance ; 1, 4, 12, 26 et 52 semaines tenues au total ; retour après 14 jours ; 1, 5 et 15 niveaux montés ; premier sommet d'échelle ; premier nouveau test. Rien pour le volume, les records ou les séances en plus. Sur l'Accueil, « au total » remplace « d'affilée ». Un seuil en ligne peut baisser, jamais monter.
+- **Écartée nommée** : points et rangs, qui ramènent le jeu sorti par D-68 et poussent au volume.
+
+## D-72 — Suivi allégé : `proposée` modifiable, documentation groupée à la clôture
+- **Date** : 2026-12-30 · **Statut** : validée fluideadmin (30/12) — même message que D-69
+- **Contexte** : 53 % des commits ne touchaient pas l'app (A03, sonde 7) ; D-58, D-61 et D-63 avaient été retouchées avant leur validation, contre la règle.
+- **Options** : adapter la règle à l'usage · la faire respecter telle quelle
+- **Retenue** : dans ce dépôt, une entrée `proposée` peut être réécrite jusqu'à sa validation, jamais après. Les commits de documentation se groupent à la clôture.
+- **Écartée nommée** : la règle stricte, qui protège un texte que personne n'a encore validé.

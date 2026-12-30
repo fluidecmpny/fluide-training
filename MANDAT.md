@@ -31,7 +31,7 @@ compte ni lien entre utilisateurs (D-02).
 4. **Faire progresser** : la double progression fait monter d'un barreau quand le haut de la
    fourchette de répétitions est atteint sur toutes les séries. Un re-test périodique recale
    le programme.
-5. **Motiver l'assiduité** : calendrier de régularité, semaines tenues d'affilée, records
+5. **Motiver l'assiduité** : calendrier de régularité, semaines tenues au total, records, médailles (D-71)
    personnels et courbes de progression. Rigueur d'abord : ce qui motive reflète la
    progression réelle, jamais le volume brut (D-68).
 

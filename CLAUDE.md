@@ -7,6 +7,8 @@ l'état réel dans `ETAT.md` et l'historique des sessions dans `PASSATIONS/`.
 ## Ouverture de session
 
 Lire `ETAT.md` puis la dernière `PASSATIONS/S{nn}.md`. Jamais toute la chaîne des passations.
+Une entrée `proposée` de `DECISIONS.md` peut être réécrite jusqu'à sa validation, jamais après ; les
+commits de documentation se groupent à la clôture (D-72).
 
 ## Domaine
 
@@ -45,6 +47,7 @@ src/
     platform.ts  # local date, iOS detection, wake lock, beep (browser APIs, with fallbacks)
     theme.ts     # palette choice applied to the page (D-14)
     backup.ts    # export / import flow seen from the UI (D-22)
+    rehearsal.ts # an imported file is tried out in memory before replacing anything (D-69)
     app.svelte.ts # reactive app state, saved after every change
   screens/       # Svelte screens (bilan, programme, séance, suivi, réglages)
   components/    # reusable UI pieces
