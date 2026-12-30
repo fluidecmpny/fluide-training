@@ -307,6 +307,39 @@ async function scenario(page) {
   if (version !== 11 || programme.accent !== 'upper' || assessment.ageBracket !== 'adult') throw new Error('Age or accent not stored as expected');
   if (!assessment.tests.some((t) => t.progressionId === 'hinge' && t.stepId === 'single_leg_glute_bridge' && t.noMax)) throw new Error('Hinge level not stored without a max');
   if (/female|"male"|"profile"/.test(stored)) throw new Error('The answer on sex must not be stored (D-56)');
+
+  step('damaged import refused, rescue screen when the app cannot start (D-69)');
+  await click('Réglages');
+  const pick = (text) =>
+    page.evaluate(`(() => {
+      const input = document.querySelector('input[type=file]');
+      const files = new DataTransfer();
+      files.items.add(new File([${JSON.stringify(text)}], 'backup.json'));
+      input.files = files.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+  await pick(JSON.stringify({ ...JSON.parse(stored), programme: {} }));
+  await see('Tes données n’ont pas bougé');
+  await pick(stored);
+  await click('Remplacer mes données');
+  await hidden('Remplacer mes données');
+  if ((await page.evaluate(`localStorage.getItem('fluide:before-import')`)) !== stored) throw new Error('The replaced data was not copied');
+  const breakApp = () => page.evaluate(`localStorage.setItem('fluide:data', '{"version":11,"programme":{},"history":[]}')`);
+  await page.expectErrors(async () => {
+    await breakApp();
+    await page.reload();
+    await see("L'app n'arrive pas à s'ouvrir");
+    await page.shot('rescue');
+  });
+  await click("Revenir à mes données d'avant");
+  await see('Au programme');
+  await page.expectErrors(async () => {
+    await breakApp();
+    await page.reload();
+    await click('Repartir de zéro');
+  });
+  await click('Oui, repartir de zéro');
+  await see('Continuer dans le navigateur');
 }
 
 if (!CHROME) {
@@ -374,6 +407,12 @@ try {
       writeFileSync(join(process.env.SMOKE_SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
     },
     // The marker proves the page seen afterwards is the reloaded one.
+    /** Errors logged during `action` are wanted: there must be some, and they are not counted. */
+    expectErrors: async (action) => {
+      const before = errors.length;
+      await action();
+      if (errors.splice(before).length === 0) throw new Error('Expected a console error');
+    },
     reload: async () => {
       await evaluate('window.beforeReload = true');
       await send('Page.reload');

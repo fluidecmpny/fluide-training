@@ -24,11 +24,12 @@ import {
   type SessionMinutes,
 } from './engine';
 import type { Programme } from './engine';
+import { rehearse } from './rehearsal';
 import { finishSession } from './session/finish';
 import { abandonRemaining, logSet, skipRest, startSession } from './session/flow';
 import { finishRetest, logMax, skipRemaining, startRetest } from './session/retest';
 import type { SessionRecord } from './session/types';
-import { exportJson, load, save, type KeyValueStore, type StoredData, type ThemePreference } from './storage/storage';
+import { exportJson, load, replaceWithImport, save, type KeyValueStore, type StoredData, type ThemePreference } from './storage/storage';
 
 /** Today's session as chosen on the home screen (D-31, D-41). */
 export interface DayChoice {
@@ -105,12 +106,17 @@ export class AppState {
     this.#persist();
   }
 
-  /** Replaces everything on this phone with an imported file (already checked by importJson). */
+  /**
+   * Replaces everything on this phone with an imported file (D-69): tried out in memory, then the
+   * current data is copied, then the file is saved, and only then shown. Throws, with nothing
+   * replaced, if the file would stop the app or if the storage is full.
+   */
   importData(data: StoredData): void {
+    rehearse(data);
+    replaceWithImport(this.#store, this.data, data);
     this.data = data;
     this.lastSummary = null;
     this.lastRetest = null;
-    this.#persist();
     this.#syncProgramme();
   }
 

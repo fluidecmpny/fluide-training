@@ -10,6 +10,8 @@ export const STORAGE_KEY = 'fluide:data';
 export const CORRUPTED_KEY = 'fluide:corrupted';
 /** Where the stored text is copied, untouched, before it is migrated to a newer version (D-25). */
 export const PRE_MIGRATION_KEY = 'fluide:pre-migration';
+/** Where the data replaced by an import is copied, untouched (D-69). */
+export const BEFORE_IMPORT_KEY = 'fluide:before-import';
 export const CURRENT_VERSION = 11;
 
 /** Sombre · Clair · Auto (D-14). Auto follows the phone's setting. */
@@ -116,7 +118,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Brings any stored version up to the current one, then checks the overall shape.
  * Throws on unknown or future versions and on malformed data.
- * TODO: deep validation of assessment/programme contents (today: top-level shape only).
+ * Top-level shape only: an imported file is also tried out in memory (rehearsal.ts, D-69).
  */
 export function migrate(raw: unknown): StoredData {
   if (!isRecord(raw) || typeof raw.version !== 'number' || !Number.isInteger(raw.version)) {
@@ -181,6 +183,52 @@ export function save(store: KeyValueStore, data: StoredData): void {
   store.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+/**
+ * Replaces everything with an imported document (D-69). What was there is copied first, unless it
+ * held neither a programme nor a session: an empty app must not erase an earlier copy. If a write
+ * fails (storage full), it throws and the data in place has not moved.
+ */
+export function replaceWithImport(store: KeyValueStore, current: StoredData, imported: StoredData): void {
+  const text = store.getItem(STORAGE_KEY);
+  if (text !== null && (current.programme !== null || current.history.length > 0)) store.setItem(BEFORE_IMPORT_KEY, text);
+  save(store, imported);
+}
+
+// --- Rescue screen (D-69): the app does not start, so everything here works on raw text ---
+
+export interface RescueStatus {
+  /** The stored text, as it is. Null if there is none. */
+  raw: string | null;
+  /** Data replaced by the last import is still there, and is not what is stored now. */
+  canUndoImport: boolean;
+}
+
+export function rescueStatus(store: KeyValueStore): RescueStatus {
+  const raw = store.getItem(STORAGE_KEY);
+  const before = store.getItem(BEFORE_IMPORT_KEY);
+  return { raw, canUndoImport: before !== null && before !== raw };
+}
+
+/** Keeps the text that stops the app aside, as `load` does with unreadable data. */
+function setAside(store: KeyValueStore): void {
+  const text = store.getItem(STORAGE_KEY);
+  if (text !== null) store.setItem(CORRUPTED_KEY, text);
+}
+
+/** Puts back the data the last import replaced. */
+export function undoImport(store: KeyValueStore): void {
+  const before = store.getItem(BEFORE_IMPORT_KEY);
+  if (before === null) throw new Error('No data from before an import');
+  setAside(store);
+  store.setItem(STORAGE_KEY, before);
+}
+
+/** Back to an empty app. */
+export function startOver(store: KeyValueStore): void {
+  setAside(store);
+  save(store, emptyData());
+}
+
 export function exportJson(data: StoredData): string {
   return JSON.stringify(data, null, 2);
 }
@@ -199,6 +247,11 @@ export function importJson(text: string): StoredData {
 /** Name of an export file made on `today` (YYYY-MM-DD). */
 export function exportFileName(today: string): string {
   return `fluide-training-${today}.json`;
+}
+
+/** Name of a file made from the raw stored text, by the rescue screen. */
+export function rawFileName(today: string): string {
+  return `fluide-training-secours-${today}.json`;
 }
 
 /** Days without an export after which the home screen reminds the user (D-24, not sourced). */

@@ -31,7 +31,12 @@
   }
 
   function confirm(): void {
-    if (pending) app.importData(pending);
+    try {
+      if (pending) app.importData($state.snapshot(pending) as StoredData);
+    } catch {
+      // The file was already tried out when picked: what is left is a full storage.
+      error = 'L’import n’a pas pu se faire : ce téléphone manque peut-être de place. Tes données n’ont pas bougé.';
+    }
     pending = null;
   }
 </script>
